@@ -1,0 +1,1294 @@
+﻿<!DOCTYPE html>
+<html>
+<head prefix="og: http://ogp.me/ns# fb: http://ogp.me/ns/fb# article: http://ogp.me/ns/article#">
+<meta charset="utf-8">
+<meta http-equiv='X-UA-Compatible' content='IE=edge'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0'>
+<title>Machine Learning cơ bản</title>
+  <link rel="stylesheet" href="../../../../bootstrap/3.3.7/css/bootstrap.min.css">
+  <script src="../../../../ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+  <script src="../../../../bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <link href="../../../../css?family=Open+Sans+Condensed:300" rel="stylesheet">
+  <!-- <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> -->
+  <link href="../../../../css-1?family=Roboto|Source+Sans+Pro" rel="stylesheet">
+  <link href="../../../../css-2?family=Ubuntu" rel="stylesheet">
+  <link href="../../../../css-3?family=Fira+Sans" rel="stylesheet">
+
+<!-- Include CSS SCSS -->
+
+   <link rel="stylesheet" type="text/css" href="../../../../style/post.css">
+   <link rel="stylesheet" type="text/css" href="../../../../css%20%281%29/monokai.css">
+   <link rel="stylesheet" type="text/css" href="../../../../css%20%281%29/mystyle.css">
+   <!-- <link rel="stylesheet" type="text/css" href="/css/github.css" /> -->
+
+
+<title>Bài 30: Ôn tập Xác Suất cho Machine Learning</title>
+<!-- <script>
+var pageProperties = {
+    
+    category: "Bayesian-Models",
+    
+    url: "/2017/07/09/prob/",
+    title: "Bài 30: Ôn tập Xác Suất cho Machine Learning",
+    scripts: [
+        
+    ],
+};
+
+</script>
+<script src="/scripts/modules.js" async></script>
+ -->
+
+<link rel="icon" type="image/png" href="../../../../tiepvupsu/tiepvupsu.github.io/master/assets/latex/new_logo9.png" sizes="32x32">
+<link rel="canonical" href="index.htm">
+<meta name="author" content="Tiep Vu ">
+
+
+   <meta property="og:title" content="Bài 30: Ôn tập Xác Suất cho Machine Learning">
+   <meta property="og:site_name" content="Tiep Vu's blog">
+   <meta property="og:url" content="https://machinelearningcoban.com/2017/07/09/prob/">
+   <meta property="og:description" content="">
+   
+   <meta property="og:type" content="article">
+   <meta property="article:published_time" content="2017-07-09">
+   
+
+   <meta property="article:author" content="Tiep Vu">
+   <meta property="article:section" content="Bayesian-Models">
+   
+      <meta property="article:tag" content="Probability">
+   
+
+
+<link rel="alternate" type="application/atom+xml" title="Tiep Vu's blog - Atom feed" href="../../../../feed.xml">
+
+
+
+<!-- Google Analytics -->
+
+<script>
+(function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+(i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+})(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+ga('create', 'UA-89509207-1', 'auto');
+// ga('send', 'pageview');
+ga('send', 'pageview', {
+'page': '/2017/07/09/prob/',
+'title': 'Bài 30: Ôn tập Xác Suất cho Machine Learning'
+});
+</script>
+
+
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KTCD8BX');</script>
+<!-- End Google Tag Manager -->
+</head>
+
+<body>
+	<div id="fb-root"></div>
+<script>(function(d, s, id) {
+  var js, fjs = d.getElementsByTagName(s)[0];
+  if (d.getElementById(id)) return;
+  js = d.createElement(s); js.id = id;
+  js.src = "//connect.facebook.net/en_US/sdk.js#xfbml=1&version=v2.9";
+  fjs.parentNode.insertBefore(js, fjs);
+}(document, 'script', 'facebook-jssdk'));</script>
+    <br>
+    <div class="container">
+      	<div class="row">
+	        <div class="col-md-2 hidden-xs hidden-sm">
+	          	<a href="../../../../index.htm">
+            <!-- <img width="80%" src="/images/logo.svg" /> -->
+            <!-- <img width="100%" src="/images/logoTet.png" /> -->
+            <!-- <img width="100%" src="/images/logo2.png" /> -->
+            <!-- <img width="100%" style="padding-bottom: 3mm;" src="/images/logo_new.png" /> </a> -->
+            <img width="100%" style="padding-bottom: 3mm;" src="../../../../assets/latex/new_logo92.png"> </a>
+          <!-- <img width="100%" style="padding-bottom: 3mm;" src="/assets/latex/new_logo2_rau.png" /> </a> -->
+
+            <br>
+            <a href="../../../../buymeacoffee/index.htm">
+            <img width="100%" style="padding-bottom: 3mm;" src="../../../../images/Buymeacoffee_blue.png">
+
+            <br>
+            <a href="../../../../ebook/index.htm">
+            <img width="100%" style="padding-bottom: 3mm;" src="../../../../images/ebook_logo.png">
+
+
+            <!-- <script type='text/javascript' src='https://ko-fi.com/widgets/widget_2.js'></script><script type='text/javascript'>kofiwidget2.init('Buy Me a Coffee', '#074B80', 
+            'A40822MV');kofiwidget2.draw();</script>  --><!-- 
+            <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_top">
+            <input type="hidden" name="cmd" value="_donations">
+            <input type="hidden" name="business" value="vuhuutiep@gmail.com">
+            <input type="hidden" name="lc" value="US">
+            <input type="hidden" name="item_name" value="I find machinelearningcoban.com helpful. I'd like to buy Tiep Vu a coffee ^^. (Thank you so much for your support.)">
+            <input type="hidden" name="no_note" value="0">
+            <input type="hidden" name="currency_code" value="USD">
+            <input type="hidden" name="bn" value="PP-DonationsBF:Buymeacoffee.png:NonHostedGuest">
+            <input type="image" src="/images/Buymeacoffee_blue.png" border="0" style="padding-bottom: -9mm;" width = 100% name="submit" alt="PayPal - The safer, easier way to pay online!">
+            </form> -->
+
+            <!-- <script type='text/javascript' src='https://ko-fi.com/widgets/widget_2.js'></script><script type='text/javascript'>kofiwidget2.init('Buy Me a Coffee', '#805007', 'A40822MV');kofiwidget2.draw();</script>  -->
+
+          </a>
+
+          <!-- Google search -->
+         <!--  <table border="0">
+          <div id = "top-widget" style="width: 292px; margin-left: -13.5px; margin-top: -10px; margin-bottom: -15px;">
+         <script>
+           (function() {
+             var cx = '012053542614118746585:ktgei4l2oek';
+             var gcse = document.createElement('script');
+             gcse.type = 'text/javascript';
+             gcse.async = true;
+             gcse.src = 'https://cse.google.com/cse.js?cx=' + cx;
+             var s = document.getElementsByTagName('script')[0];
+             s.parentNode.insertBefore(gcse, s);
+           })();
+         </script>
+         <gcse:search></gcse:search>
+          </div>
+          </table> -->
+
+          <!-- <nav>
+          
+            <div class="header">Popular</div>
+            <ul>
+              <li> (**): > 10k views</li>
+              <li> (*) : > 5k views</li>
+            </ul>
+          </nav> -->
+          
+
+          
+          <nav>
+          
+            <div class="header">Latest by category</div>
+            <ul>
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="../../../08/08/nbc/index.htm">32. Naive Bayes Classifier</a></li>
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="../../17/mlemap/index.htm">31. Maximum Likelihood và Maximum A Posteriori</a></li>
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="index.htm">30. Ôn tập Xác Suất</a></li>
+                  
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+            </ul>
+          </nav>
+          
+
+
+
+          <nav>
+            <div class="header">Latest</div>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../lifesofar2/index.htm">Con đường học PhD của tôi</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/10/03/conv2d.html">37. Tích chập hai chiều</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/09/11/forum/index.htm">Diễn đàn</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/07/06/deeplearning/index.htm">36. Keras</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/06/22/deeplearning/index.htm">35. Lược sử Deep Learning</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/03/22/phuonghoagiang/index.htm">Con đường học Khoa học dữ liệu của một sinh viên Kinh tế</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/01/14/id3/index.htm">34. Decision Trees (1): ID3</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../08/31/evaluation/index.htm">33. Đánh giá hệ thống phân lớp</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../10/20/fundaml_vectors/index.htm">FundaML 3: Các mảng ngẫu nhiên</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../10/20/fundaml_matrices/index.htm">FundaML 2: Ma trận</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../10/12/fundaml_vectors/index.htm">FundaML 1: Mảng một chiều</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../09/24/fundaml/index.htm">FundaML.com</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../08/08/nbc/index.htm">32. Naive Bayes Classifier</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../08/05/phdlife/index.htm">Viết và nhận xét các bài báo khoa học</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../17/mlemap/index.htm">31. Maximum Likelihood và Maximum A Posteriori</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../lifesofar/index.htm">Con đường học Toán của tôi</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="index.htm">30. Ôn tập Xác Suất</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../02/tl/index.htm">Q2. Transfer Learning</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/30/lda/index.htm">29. Linear Discriminant Analysis</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/22/qns1/index.htm">Q1. Quick Notes 1</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/21/pca2/index.htm">28. Principal Component Analysis (2/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/15/pca/index.htm">27. Principal Component Analysis (1/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/07/svd/index.htm">26. Singular Value Decomposition</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../05/31/matrixfactorization/index.htm">25. Matrix Factorization Collaborative Filtering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../05/24/collaborativefiltering/index.htm">24. Neighborhood-Based Collaborative Filtering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../05/17/contentbasedrecommendersys/index.htm">23. Content-based Recommendation Systems</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/28/multiclasssmv/index.htm">22. Multi-class SVM</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/22/kernelsmv/index.htm">21. Kernel SVM</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/13/softmarginsmv/index.htm">20. Soft Margin SVM</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/09/smv/index.htm">19. Support Vector Machine</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/02/duality/index.htm">18. Duality</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../03/19/convexopt/index.htm">17. Convex Optimization Problems</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../03/12/convexity/index.htm">16. Convex sets và convex functions</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../03/04/overfitting/index.htm">15. Overfitting</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../02/24/mlp/index.htm">14. Multi-layer Perceptron và Backpropagation</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../02/17/softmax/index.htm">13. Softmax Regression</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../02/11/binaryclassifiers/index.htm">12. Binary Classifiers</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../general/2017/02/06/featureengineering/index.htm">11. Feature Engineering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../02/02/howdoIcreatethisblog/index.htm"></a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/27/logisticregression/index.htm">10. Logistic Regression</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/21/perceptron/index.htm">9. Perceptron Learning Algorithm</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/16/gradientdescent2/index.htm">8. Gradient Descent (2/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/12/gradientdescent/index.htm">7. Gradient Descent (1/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/08/knn/index.htm">6. K-nearest neighbors</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/04/kmeans2/index.htm">5. K-means Clustering - Applications</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/01/kmeans/index.htm">4. K-means Clustering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2016/12/28/linearregression/index.htm">3. Linear Regression</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2016/12/27/categories/index.htm">2. Phân nhóm các thuật toán Machine Learning</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2016/12/26/introduce/index.htm">1. Giới thiệu về Machine Learning</a></li>
+              
+            
+          </nav>
+
+          
+          
+          <!-- <img style = "transform: scaleX(1); width:100%; margin-left:00px;position: absolute;" src = "/images/mai.jpg"> -->
+         
+         <!--   
+            <nav>
+              <div class="header">Previous by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #074B80;" href="/2017/07/02/tl/">Quick Note 2: Transfer Learning cho bài toán phân loại ảnh</a></li>
+              </ul>
+            </nav>
+           
+           
+            <nav>
+              <div class="header">Next by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #074B80;" href="/lifesofar/">Con đường học Toán của tôi</a></li>
+              </ul>
+            </nav>
+            -->
+		       
+	        </div>
+	        <div class="col-md-8 col-xs-12" style="z-index: 1">
+	        	 <!-- <br> -->
+ <nav class="navbar navbar-inverse" style="background-color: #074B80">
+  <div class="container-fluid">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#myNavbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span> 
+      </button>
+      <a class="navbar-brand" href="../../../../index.htm"><span style="color: #fff">Machine Learning cơ bản</span></a>
+        <!-- <form class="navbar-form navbar-left" role="search">
+            <div class="form-group" align="right">
+                <input type="text" class="form-control" placeholder="Search">
+            </div>
+            <button type="submit" class="btn btn-default">
+                <span></span>
+            </button>
+        </form> -->
+        
+
+
+    </div>
+    <div class="collapse navbar-collapse navbar-right" id="myNavbar">
+      <ul class="nav navbar-nav">
+        <li><a href="../../../../about/index.htm"><span style="color: #fff"> About</span></a></li>
+        <li><a href="../../../../index/index.htm"><span style="color: #fff">Index</span></a></li>
+        <li><a href="../../../../tags/index.htm"><span style="color: #fff">Tags</span></a></li>
+        <li><a href="../../../../categories/index.htm"><span style="color: #fff">Categories</span></a></li>
+        <li><a href="../../../../archive/index.htm"><span style="color: #fff">Archive</span></a></li>
+        <li><a href="../../../../math/index.htm"><span style="color: #fff">Math</span></a></li>
+        <!-- <li><a href="https://docs.google.com/forms/d/e/1FAIpQLScq3GkxM1I2fDevR7gth-O9QqxM7grf4AFc0WT1hFORv4flaw/viewform"><span style = "color: #fff">Survey</span></a></li> -->
+        <li><a href="../../../../copyrights/index.htm"><span style="color: #fff">Copyrights</span></a></li>
+        <!-- <li><a href="/faqs/"><span style = "color: #fff">FAQs</span></a></li> -->
+        <li><a href="../../../../ebook/index.htm"><span style="color: #fff">ebook</span></a></li>
+        <li><a href="../../../../search/index.htm"><span style="color: #fff">Search</span></a></li>
+        <!-- <li><a href="https://github.com/tiepvupsu/tiepvupsu.github.io/blob/master/assets/latex/book.pdf"><span style = "color: #fff">Book</span></a></li> -->
+        <!-- <li><a href="https://www.facebook.com/groups/257768141347267/"><span style = "color: #fff">Forum</span></a></li> -->
+        <!-- <li><a href="/subscribe/">Subscribe</a></li> -->
+
+        <li> 
+      </li></ul>
+    </div>
+  </div>
+</nav>
+
+	            <!-- <div class = "row"> -->
+   <!-- <div class = "col-xs-12 hidden-md hidden-lg"> -->
+      <!-- previous and next posts -->
+      <div class="PageNavigation">
+         
+            <a class="prev" style="color: #074B80;" href="../../02/tl/index.htm">&laquo; Quick Note 2: Transfer Learning cho bài toán phân loại ảnh</a>
+         <!-- <hr> -->
+         
+         
+            <a class="next" style="float: right; color: #074B80;" href="../../../../lifesofar/index.htm">Con đường học Toán của tôi &raquo;</a>
+         <hr>
+         
+      </div>
+  <!-- </div> -->
+<!-- </div> -->
+<h1 itemprop="name" class="post-title">Bài 30: Ôn tập Xác Suất cho Machine Learning</h1>
+
+
+<ul class="tags">
+   
+      <a href="../../../../tags/index.htm#Probability" class="tag">Probability</a>
+   
+</ul>
+
+
+
+<span class="post-date" style="color: gray; font-style: italic;">Jul 9, 2017
+            </span>
+<!-- Main content -->
+<br>
+<br>
+
+
+
+<div itemprop="articleBody">
+   <p><strong>Trong trang này:</strong></p>
+
+<!-- MarkdownTOC -->
+
+<ul>
+  <li><a href="#-gioi-thieu">1. Giới thiệu</a></li>
+  <li><a href="#-xac-suat">2. Xác Suất</a>
+    <ul>
+      <li><a href="#-random-variables">2.1. Random variables</a></li>
+      <li><a href="#-joint-probability">2.2. Joint probability</a></li>
+      <li><a href="#-marginalization">2.3. Marginalization</a></li>
+      <li><a href="#-conditional-probability">2.4. Conditional probability</a></li>
+      <li><a href="#-quy-tac-bayes">2.5. Quy tắc Bayes</a></li>
+      <li><a href="#-independence">2.6. Independence</a></li>
+      <li><a href="#-ky-vong">2.7. Kỳ vọng</a></li>
+    </ul>
+  </li>
+  <li><a href="#-mot-vai-xac-suat-thuong-gap">3. Một vài phân phối thường gặp</a>
+    <ul>
+      <li><a href="#-bernouli-distribution">3.1. Bernoulli distribution</a></li>
+      <li><a href="#-categorical-distribution">3.2. Categorical distribution</a></li>
+      <li><a href="#-univariate-normal-distribution-phan-phoi-chuan-mot-bien">3.3. Univariate normal distribution (Phân phối chuẩn một biến)</a></li>
+      <li><a href="#-multivariate-normal-distribution">3.4. Multivariate normal distribution</a></li>
+      <li><a href="#-beta-distribution">3.5. Beta distribution</a></li>
+      <li><a href="#-dirichlet-distribution">3.6. Dirichlet distribution</a></li>
+    </ul>
+  </li>
+  <li><a href="#-thao-luan">4. Thảo luận</a></li>
+  <li><a href="#-tai-lieu-tham-khao">5. Tài liệu tham khảo</a></li>
+</ul>
+
+<!-- /MarkdownTOC -->
+
+<p><a name="-gioi-thieu"></a></p>
+
+<p><a name="-gioi-thieu"></a></p>
+<h2 id="1-giới-thiệu">1. Giới thiệu</h2>
+
+<p><a name="random-variables"></a>
+Cho tới thời điểm này, kế hoạch viết về phần Machine Learning cơ bản của tôi đã thực hiện được 1 nửa. Trong nửa đầu của blog, các bạn đã làm quen (lại) rất nhiều với Đại số tuyến tính và Tối ưu.</p>
+
+<p>Nhìn chung, tôi đều viết các thuật toán Machine Learning dưới dạng các bài toán tối ưu và cách giải mỗi bài toán đó.</p>
+
+<p>Các bài viết trong nửa đầu có thể chia thành các Phần:</p>
+
+<ol>
+  <li>
+    <p>Bài 1-6: Làm quen với Machine Learning. Một vài thuật toán Machine Learning cơ bản chưa cần nhiều tới tối ưu.</p>
+  </li>
+  <li>
+    <p>Bài 7-8: Gradient Descent. Thuật toán tối ưu đơn giản mà hiệu quả cho các bài toán tối ưu không ràng buộc.</p>
+  </li>
+  <li>
+    <p>Bài 9-15: Neural Networks. Phần này giúp các bạn nắm được các thành phần cơ bản của một Neural Network và các Networks cơ bản nhất, chủ yếu cho các bài toán classification. Các bài toán tối ưu đều là không ràng buộc, các hàm mất mát hầu hết là không lồi, nghiệm tìm được là các local optimal.</p>
+  </li>
+  <li>
+    <p>Bài 16-18: Convex Optimization. Phần này bắt đầu sâu hơn một chút về Tối ưu. Định nghĩa về tập lồi, hàm lồi, bài toán tối ưu lồi và bài toán đối ngẫu. Đây là nền tảng cho rất nhiều thuật toán cơ bản Machine Learning sau này.</p>
+  </li>
+  <li>
+    <p>Bài 19-22: Support Vector Machine. Đây là một trong những thuật toán đẹp nhất và ‘intuitive’ nhất trong Machine Learning. Nếu bạn vào wiki tìm ‘Machine Learning’ thì sẽ thấy hình đại diện chính là SVM và Kernel SVM. Một trong những điều lý thú của SVM là bài toán tối ưu là lồi và nghiệm tìm được là duy nhất, cũng là global optimal.</p>
+  </li>
+  <li>
+    <p>Bài 23-25: Recommendation Systems. Đây là một lớp các bài toán thực tế và quan trọng của Machine Learning. Tôi chủ động thêm phần này vào vì làm giảm lượng toán đã đề cập quá nhiều trong Phần 4 và 5. Các thuật toán và bài toán trong phần này khá đơn giản nhưng kết quả khá tốt.</p>
+  </li>
+  <li>
+    <p>Bài 26-29: Dimensionality Reduction. Phần này cũng rất quan trọng trong Machine Learning. PCA gần như được dùng trong hầu hết các bài toán ML, trong khi LDA hiệu quả trong các bài toán classification. SVD, sau này các bạn sẽ thấy, được dùng rất nhiều vì những tính chất đẹp của nó.</p>
+  </li>
+</ol>
+
+<p>Trong nửa còn lại, tôi sẽ đi vào một mảng lớn khác của ML trong đó các kiến thức về xác suất thống kê được áp dụng rất nhiều, tôi tạm gọi phần này là Bayesian Machine Learning. Các bạn sẽ từ từ được ôn lại kiến thức về Xác Suất Thống Kê và làm quen với các thuật toán Machine Learning cơ bản khác.</p>
+
+<p>Trong bài viết này, tôi sẽ ôn tập lại những kiến thức về Xác Suất thường được sử dụng trong Machine Learning. Mục 2 sẽ nhắc lại về biến ngẫu nhiên, xác suất đồng thời, xác suất biên, xác suất có điều kiện, và quy tắc Bayes. Mục 3 sẽ nhác lại một vài phân bố xác suất thường dùng.</p>
+
+<p><em>Phần này được viết dựa trên Chương 2 và 3 của cuốn <a href="http://www.computervisionmodels.com">Computer Vision:  Models, Learning, and Inference - Simon J.D. Prince</a>.</em>
+<a name="-xac-suat"></a></p>
+
+<p><a name="-xac-suat"></a></p>
+<h2 id="2-xác-suất">2. Xác Suất</h2>
+
+<p><a name="-random-variables"></a></p>
+
+<p><a name="-random-variables"></a></p>
+<h3 id="21-random-variables">2.1. Random variables</h3>
+
+<p>Một <em>biến ngẫu nhiên</em> (random variable) \(x\) là một đại lượng dùng để đo những đại lượng không xác định. Biến này có thể ký hiệu kết quả/đầu ra (outcome) của một thí nghiệm (ví dụ như tung đồng xu) hoặc một đại lượng biến đổi trong tự nhiên (ví dụ như nhiệt độ trong ngày). Nếu chúng ta quan sát rất nhiều đầu ra \( \{x_i\}_{i=1}^I\) của các thí nghiệm này, ta có thể nhận được những giá trị khác nhau ở mỗi thí nghiệm. Tuy nhiên, sẽ có những giá trị xảy ra nhiều lần hơn những giá trị khác. Thông tin về đầu ra được đo bởi <em>phân phối xác suất</em> (probability distribution) \(p(x)\) của biến ngẫu nhiên.</p>
+
+<p>Một biến ngẫu nhiên có thể là <em>rời rạc</em> (discrete) hoặc <em>liên tục</em> (continuous). Một biến ngẫu nhiên rời rạc sẽ lấy giá trị trong một tập hợp cho trước. Ví dụ tung đồng xu thì có hai khả năng là <em>head</em> và <em>tail</em> (tên gọi này bắt nguồn từ đồng xu Mỹ, một mặt có hình mặt người, được gọi là <em>head</em>, trái ngược với mặt này được gọi là mặt <em>tail</em>, cách gọi này hay hơn cách gọi <em>xấp ngửa</em> vì ta không có quy định rõ ràng thế nào là xấp ngay ngửa).Tập các giá trị này có thể là <em>có thứ tự</em> (khi tung xúc xắc) hoặc <em>không có thứ tự</em> (unorderd), ví dụ khi đầu ra là các giá trị <em>nắng</em>, <em>mưa</em>, <em>bão</em>, etc. Mỗi đầu ra có một giá trị xác suất tương ứng với nó. Các giá trị xác suất này không âm và có tổng bằng một:</p>
+
+<p>\[
+\text{if}~ x ~\text{is discrete:}\quad \sum_{x} p(x) = 1 ~~~~ (1)
+\]</p>
+
+<p>Biến ngẫu nhiên liên tục lấy các giá trị là tập con của các số thực. Những giá trị này có thể là hữu hạn, ví dụ thời gian làm bài của mỗi thí sinh trong một bài thi 180 phút, hoặc vô hạn, ví dụ thời gian để chiếc xe bus tiếp theo tới. Không như biến ngẫu nhiên rời rạc, xác suất để đầu ra bằng <em>chính xác</em> một giá trị nào đó, theo lý thuyết, là bằng 0. Thay vào đó, ta có thể hình dung xác suất để đầu ra nằm trong một khoảng giá trị nào đó; và việc này được mô tả bởi <em>hàm mật đô xác suất</em> (probability density function - pdf). Hàm mật độ xác suất luôn cho giá trị dương, và tích phân của nó trên toàn miền <em>possible outcome</em> phải bằng 1.</p>
+
+<p>\[
+\text{if}~ x ~\text{is continuous:}\quad \int p(x)dx = 1 ~~~~ (2)
+\]
+Để giảm thiểu ký hiệu, hàm mật độ xác suất của một biến ngẫu nhiên liên tục \(x\) cũng được ký hiệu là \(p(x)\).</p>
+
+<p><strong>Chú ý: Nếu \(x\) là biến ngẫu nhiên rời rạc, \(p(x)\) luôn luôn nhỏ hơn hoặc bằng 1. Trong khi đó, nếu \(x\) là biến ngẫu nhiên liên tục, \(p(x)\) có thể nhận giá trị dương bất kỳ, điều này vẫn đảm bảo là tích phân của hàm mật độ xác suất theo toàn bộ giá trị có thể có của \(x\) bằng 1. Với biến ngẫu nhiên rời rạc, \(p(x)\) được hiểu là <em>mật độ xác suất</em> tại \(x\).</strong></p>
+
+<p><a name="-joint-probability"></a></p>
+
+<p><a name="-joint-probability"></a></p>
+<h3 id="22-joint-probability">2.2. Joint probability</h3>
+<p>Xét hai biến ngẫu nhiên \(x\) và \(y\). Nếu ta quan sát rất nhiều cặp đầu ra của \(x\) và \(y\), thì có những tổ hợp hai đầu ra xảy ra thường xuyên hơn những tổ hợp khác. Thông tin này được biểu diễn bằng một phân phối được gọi là <em>joint probability</em> của \(x\) và \(y\), và được viết là \(p(x, y)\). Dấu phẩy trong \(p(x, y)\) có thể đọc là <em>và</em>, vậy \(p(x, y)\) là xác suất của \(x\) <em>và</em> \(y\). \(x\) và \(y\) có thể là hai biến ngẫu nhiên rời rạc, liên tục, hoặc một rời rạc, một liên tục. Luôn nhớ rằng tổng các xác suất trên mọi cặp giá trị có thể xảy ra \((x, y)\) bằng 1.</p>
+
+<p>\[
+\begin{eqnarray}
+\text{both are discrete} \quad \quad &amp; \sum_{x, y} p(x, y) &amp;=&amp; 1 \newline
+\text{both are continuous} &amp; \int p(x, y) dx dy &amp;=&amp; 1\newline
+x ~\text{is discrete}, ~ y ~\text{is continuous} &amp; \sum_{x} \int p(x, y) dy = \int \left(\sum_{x} p(x, y) \right)dy &amp;=&amp; 1
+\end{eqnarray}
+\]</p>
+
+<p>Xét ví dụ trong Hình 1, phần có nền màu lục nhạt. \(x\) là biến ngẫu nhiên chỉ điểm thi môn Toán của học sinh trong một trường trong kỳ thi Quốc gia, \(y\) là biến ngẫu nhiên chỉ điểm thi môn Vật Lý cũng trong kỳ thi đó. \(p(x = x^*, y = y^*)\) là tỉ lệ giữa tần suất số học sinh được \(x^*\) điểm trong môn Toán và \(y^*\) điểm trong môn Vật Lý và toàn bộ số học sinh. Tỉ lệ này có thể coi là xác suất khi số học sinh trong trường là lớn. Ở đây \(x^*\) và \(y^*\) là các số xác định. Thông thường, xác suất này được viết gọn lại thành \(p(x^*, y^*)\), và \(p(x, y)\) được dùng như một hàm tổng quát để mô tả các xác suất. Giả sử thêm rằng điểm các môn là các số tự nhiên từ 1 đến 10.</p>
+
+<p>Các ô vuông màu lam thể hiện xác suất \(p(x, y)\) với diện tích ô vuông càng to thể hiện xác suất đó càng lớn. Chú ý rằng tổng các xác suất này bằng 1.</p>
+
+<p><em>Các bạn có thể thấy rằng xác suất để một học sinh được 10 điểm một Toán và 1 điểm môn Lý rất thấp, điều tương tự xảy ra với 10 điểm môn Lý và 1 điểm môn Toán. Ngược lại, xác suất để một học sinh được khoảng 7 điểm cả hai môn là cao nhất.</em></p>
+
+<hr>
+
+<div class="imgcap">
+<img src="../../../../assets/30_prob/joint.png" align="center" width="800">
+</div>
+
+<p><br></p>
+<div class="thecap" style="text-align: justify">Hình 1: Joint probability (phần trung tâm có nền mùa lục nhạt), Marginalization (phía trên và bên trái) và Conditional probability (phía dưới và bên phải).</div>
+<hr>
+
+<p>Thông thường, chúng ta sẽ làm việc với các bài toán ở đó joint probability xác định trên nhiều hơn 2 biến ngẫu nhiên. Chẳng hạn, \(p(x, y, z)\) thể hiện joint probability của 3 biến ngẫu nhiên \(x,y\) và \(z\). Khi có nhiều biến ngẫu nhiên, ta có thể viết chúng dưới dạng vector. Ta có thể viết \(p(\mathbf{x})\) để thể hiện joint probability của biến ngẫu nhiên nhiều chiều \(\mathbf{x} = [x_1, x_2, \dots, x_n]^T\). Khi có nhiều tập các biến ngẫu nhiên, ví dụ \(\mathbf{x}\) và \(\mathbf{y}\), ta có thể biết \(p(\mathbf{x}, \mathbf{y})\) để thể hiện joint probability của tất cả các thành phần trong hai biến ngẫu nhiên nhiều chiều này.</p>
+
+<p><a name="-marginalization"></a></p>
+
+<p><a name="-marginalization"></a></p>
+<h3 id="23-marginalization">2.3. Marginalization</h3>
+<p>Nếu biết joint probability của nhiều biến ngẫu nhiên, ta cũng có thể xác định được phân bố xác suất của từng biến bằng cách lấy tổng (với biến ngẫu nhiên rời rạc) hoặc tích phân (với biến ngẫu nhiên liên tục) theo tất cả các biến còn lại:</p>
+
+<p>\[
+\begin{eqnarray}
+  p(x) &amp;=&amp; \sum_{y}p(x, y) \quad &amp; (3) \newline
+  p(y) &amp;=&amp; \sum_{x}p(x, y) &amp; (4)
+\end{eqnarray}
+\]
+Và với biến liên tục:
+\[
+\begin{eqnarray}
+  p(x) &amp;=&amp; \int p(x, y)dy \quad &amp; (5)\newline
+  p(y) &amp;=&amp; \int p(x, y)dx &amp; (6)
+\end{eqnarray}
+\]</p>
+
+<p>Với nhiều biến hơn, chẳng hạn 4 biến rời rạc \(x, y, z, w\):
+\[
+\begin{eqnarray}
+  p(x) &amp;=&amp; \sum_{ y, z, w}p(x, y, z, w) \quad &amp; (7) \newline
+  p(x, y) &amp;=&amp; \sum_{z, w}p(x, y, z, w) &amp; (8)
+\end{eqnarray}
+\]
+Cách xác định xác suất của một biến dựa trên joint probability được gọi là <em>marginalization</em>. Và phân phối đó được gọi là <em>marginal probability</em>.</p>
+
+<p>Từ đây trở đi, nếu không nói gì thêm, tôi sẽ dùng ký hiệu \(\sum\) để chỉ chung cho cả hai loại biến. Nếu biến ngẫu nhiên là liên tục, bạn đọc ngầm hiểu rằng dấu \(\sum\) cần được thay bằng dấu tích phân \(\int\), biến lấy vi phân chính là biến được viết dưới dấu \(\sum\). Chẳng hạn, trong \((8)\), nếu \(z\) là liên tục, \(w\) là rời rạc, công thức đúng sẽ là:</p>
+
+<p>\[
+  p(x, y) = \sum_{w}\left( \int p(x, y, z, w)dz \right) = \int \left( \sum_{w} p(x, y, z, w)\right) dz
+\]</p>
+
+<p>Quay lại ví dụ trong Hình 1 với hai biến ngẫu nhiên rời rạc \(x, y\). Lúc này, \(p(x)\) được hiểu là xác suất để một học sinh đạt được \(x\) điểm môn toán. Xác suất này được thể hiện ở khu vực có nền màu tím nhạt, phía trên. Có hai cách tính xác suất này, nhắc lại rằng xác suất ở đây thực ra là tỉ lệ giữa số học sinh đạt \(x\) điểm môn toán và toàn bộ số học sinh. Cách thứ nhất, dựa trên cách vừa định nghĩa, là đếm số học sinh được \(x\) điểm môn toán và tổng số học sinh. Cách tính thứ hai là dựa trên Joint probability đã biết về xác suất để một học sinh được \(x\) điểm môn Toán và \(y\) điểm môn Lý. Số lượng học sinh đạt \(x = x^*\) điểm môn Toán sẽ bằng tổng số lượng học sinh đạt \(x = x^*\) điểm môn Toán <em>và</em> \(y\) điểm môn Lý, với \(y\) là một giá trị bất kỳ từ 1 đến 10. Vậy nên để tính xác suất \(p(x)\), ta chỉ cần tính tổng của toàn bộ \(p(x, y)\) với \(y\) chạy từ 1 đến 10. Điều tương tự xảy ra nếu ta muốn tính \(p(y)\) (xem phần bên trái của khu vực nền tím nhạt).</p>
+
+<p>Dựa trên nhận xét này, mỗi giá trị của \(p(x)\) chính bằng tổng các giá trị
+trong cột thứ \(x\) của Hình vuông trung tâm. Mỗi giá trị của \(p(y)\) sẽ
+bằng tổng các giá trị trong hàng thứ \(y\) tính từ đưới lên của Hình vuông
+trung tâm. Chú ý rằng tổng các xác suất luôn bằng 1. Từ hình ta cũng có thể
+thấy điểm môn Lý tuân theo phân phối chuẩn, đề khá tốt; còn đề thi môn Toán có
+vẻ hơi dễ vì <em>phổ</em> điểm bị lệch sang phải. <em>Số liệu này chỉ là ví dụ nên các
+bạn có thể thấy một vài điểm bất thường.</em></p>
+
+<p><a name="-conditional-probability"></a></p>
+
+<p><a name="-conditional-probability"></a></p>
+<h3 id="24-conditional-probability">2.4. Conditional probability</h3>
+<p><em>Xác suất có điều kiện.</em></p>
+
+<p>Dựa vào <em>phổ</em> điểm của các học sinh, liệu ta có thể tính được xác suất để một học sinh được điểm 10 môn Lý, biết rằng học sinh đó được điểm 1 môn Toán (<em>ai cũng có quyền hy vọng</em>). Hoặc biết rằng bây giờ đang là tháng 7, tính xác suất để nhiệt độ hôm nay cao hơn 30 độ C.</p>
+
+<p>Xác suất có điều kiện (conditional probability) của một biến ngẫu nhiên \(x\) biết rằng biến ngẫu nhiên \(y\) có giá trị \(y^*\) được ký hiệu là \(p(x| y = y^*)\) (đọc là <em>probability of \(x\) given that \(y\) takes value \(y^*\)</em>).</p>
+
+<p>Conditional probability \(p(x | y = y^*)\) có thể được tính dựa trên joint probobability \(p(x, y)\). Quay lại Hình 1 với vùng có nền màu nâu nhạt. Nếu biết rằng \(y = 9\), xác suất \(p(x | y = 9)\) có thể tính được dựa trên hàng thứ 9 của hình vuông trung tâm, tức hàng \(p(x, y = 9)\). Trong hàng này, những ô vuông lớn hơn thể hiện xác suất lớn hơn. Tương ứng như thế, \(p(x | y = 9) \) cũng lớn nếu \(p(x, y= 9)\) lớn. Chú ý rằng tổng các xác suất \(\sum_{x} p(x, y = 9)\) nhỏ hơn 1 và bằng tổng các xác suất trên hàng thứ 9 này. Để có <em>đúng</em> xác suất, tức tổng các xác suất có điều kiện bằng 1, ta cần chia mỗi đại lượng \(p(x, y = 9)\) cho tổng của toàn hàng này. Tức là:</p>
+
+<p>\[
+\displaystyle
+  p(x | y = 9) = \frac{p(x, y = 9)}{\sum_x p(x, y = 9)} = \frac{p(x, y = 9)}{p(y = 9)}
+\]
+Tổng quát:
+\[
+\displaystyle
+  p(x|y = y^*) = \frac{p(x, y = y^*)}{\sum_{x} p(x, y = y^*)} = \frac{p(x, y = y^*)}{p(y = y^*)}  ~~~~ (9)
+\]
+ở đây ta đã sử dụng công thức marginal probability ở \((4)\) cho mẫu số. Thông thường, ta có thể viết xác suất có điều kiện mà không cần chỉ rõ giá trị \(y = y^*\) và có công thức gọn hơn:
+\[
+  p(x |y) = \frac{p(x, y)}{p(y)}~~~ (10)
+\]
+Tương tự:
+\[
+  p(y | x) = \frac{p(y, x)}{p(x)}
+\]</p>
+
+<p>và ta sẽ có quan hệ:
+\[
+  p(x, y) = p(x|y)p(y) = p(y | x) p(x) ~~~ (11)
+\]</p>
+
+<p>Khi có nhiều hơn hai biến ngẫu nhiên, ta có các công thức:
+\[
+\begin{eqnarray}
+  p(x, y, z, w)
+  &amp; = &amp; p(x, y, z | w) p(w) &amp; (12)\newline
+  &amp; = &amp; p(x, y | z, w)p(z, w) = p(x, y | z, w) p(z | w) p(w) \quad &amp; (13) \newline
+  &amp; = &amp; p(x | y, z, w)p(y | z, w) p(z | w) p(w) &amp; (14)
+\end{eqnarray}
+\]</p>
+
+<p>Công thức \((14)\) có dạng <em>chuỗi</em> (chain) và được sử dụng nhiều sau này.</p>
+
+<p><a name="-quy-tac-bayes"></a></p>
+
+<p><a name="-quy-tac-bayes"></a></p>
+<h3 id="25-quy-tắc-bayes">2.5. Quy tắc Bayes</h3>
+<p>Công thức \((11)\) biểu diễn joint probability theo hai cách. Từ đây ta có thể suy ra quan hệ giữa hai conditional probabilities \(p(x |y)\) và \(p(y | x)\):
+\[
+  p(y |x) p(x) = p(x | y) p(y)
+\]
+Biến đối một chút:
+\[
+\displaystyle
+\begin{eqnarray}
+  p(y | x)
+  &amp; = &amp; \frac{p(x |y) p(y)}{p(x)}  &amp; (15)\newline
+  &amp; = &amp; \frac{p(x |y) p(y)}{\sum_{y} p(x, y)} &amp; (16)\newline
+  &amp; = &amp; \frac{p(x |y) p(y)}{\sum_{y} p(x | y) p(y)} \quad &amp; (17)
+\end{eqnarray}
+\]
+ở đây, mẫu số của \((16)\) và \((17)\) đã lần lượt sử dụng các công thức về marginal \((3)\) và conditional probability \((11)\). Từ \((17)\) ta có thể thấy rằng \(p(y | x)\) hoàn toàn có thể tính được nếu ta biết mọi \(p(x | y)\) và \(p(y)\). Tuy nhiên, việc tính trực tiếp xác suất này thường là phức tạp. Thay vào đó, ta có thể đi tìm mô hình phù hợp của \(p(\mathbf{x} | y)\) trên training data sao cho <em>những gì đã thực sự xảy ra có xác suất cao nhất có thể</em> (Chỗ này có thể hơi khó hình dung, tôi sẽ nói cụ thể về việc này trong bài tiếp theo). Dựa trên training data, các tham số của mô hình này có thể tìm được qua một bài toán tối ưu.</p>
+
+<p><strong>Ba công thức \((15) - (17)\) thường được gọi là <em>Quy tắc Bayes</em> (Bayes’ rule). Quy tắc này rất quan trọng trong Machine Learning!</strong></p>
+
+<p>Trong Machine Learning, chúng ta thường mô tả quan hệ giữa hai biến \(x\) và \(y\) dưới dạng xác suất có điều kiện \(p(x|y)\). Ví dụ, biết rằng đầu vào là một bức ảnh ở dạng vector \(\mathbf{x}\), xác suất để bức ảnh chứa một chiếc xe là bao nhiêu. Khi đó, ta phải tính \(p(y | \mathbf{x})\).</p>
+
+<p><a name="-independence"></a></p>
+
+<p><a name="-independence"></a></p>
+<h3 id="26-independence">2.6. Independence</h3>
+
+<p>Nếu biết giá trị của một biến ngẫu nhiên \(x\) không mang lại thông tin về việc suy ra giá trị của biến ngẫu nhiên \(y\) (và ngược lại), thì ta nói rằng hai biến ngẫu nhiên là <em>độc lập</em> (independence). Chẳng hạn, chiều cao của một học sinh và điểm thi môn Toán của học sinh đó có thể coi là hai biến ngẫu nhiên <em>độc lập</em>.</p>
+
+<p>Khi hai biến ngẫu nhiên \(x\) và \(y\) là <em>độc lập</em>, ta sẽ có:
+\[
+\begin{eqnarray}
+  p(x | y) &amp;=&amp; p(x) \quad &amp; (18) \newline
+  p(y | x) &amp;=&amp; p(y) &amp; (19)
+\end{eqnarray}
+\]</p>
+
+<p>Thay vào biểu thức Conditional Probability trong \((11)\), ta có:
+\[
+  p(x, y) = p(x | y) p(y) = p(x) p(y) ~~~ (20)
+\]</p>
+
+<p><a name="-ky-vong"></a></p>
+
+<p><a name="-ky-vong"></a></p>
+<h3 id="27-kỳ-vọng">2.7. Kỳ vọng</h3>
+
+<p>Kỳ vọng (expectation) của một biến ngẫu nhiên được định nghĩa là:
+\[
+\begin{eqnarray}
+  \text{E}[x] = \sum_x x p(x) \quad &amp; \text{if}~ x ~ \text{is discrete} \quad &amp; (21)\newline
+  \text{E}[x] = \int x p(x) dx \quad &amp; \text{if}~ x ~ \text{is continuous} &amp; (22)
+\end{eqnarray}
+\]</p>
+
+<p>Giả sử \(f(.)\) là một hàm số trả về một giá trị với mỗi giá trị \(x^*\) của biến ngẫu nhiên \(x\). Khi đó, nếu \(x\) là biến ngẫu nhiên rời rạc, ta sẽ có:
+\[
+  \text{E}[f(x)] = \sum_x f(x) p(x) ~~~ (23)
+\]</p>
+
+<p>Công thức cho biến ngẫu nhiên liên tục cũng được viết tương tự.</p>
+
+<p>Với joint probability:
+\[
+  \text{E}[f(x, y)] = \sum_{x,y} f(x, y) p(x, y) dx dy  ~~~ (24)
+\]</p>
+
+<p>Có 3 quy tắc cần nhớ về kỳ vọng:</p>
+
+<ol>
+  <li>
+    <p>Kỳ vọng của một hằng số theo một biến ngẫu nhiên \(x\) bất kỳ bằng chính hằng số đó:
+\[
+  \text{E}[\alpha] = \alpha ~~~ (25)
+\]</p>
+  </li>
+  <li>
+    <p>Kỳ vọng có tính chất tuyến tính:
+\[
+\begin{eqnarray}
+  \text{E}[\alpha x] &amp; = &amp; \alpha \text{E}[x] \quad &amp; (26)\newline
+  \text{E}[f(x) + g(x)] &amp; = &amp; \text{E}[f(x)] + \text{E}[g(x)] &amp; (27)
+\end{eqnarray}
+\]</p>
+  </li>
+  <li>
+    <p>Kỳ vọng của tích hai biến ngẫu nhiên bằng tích kỳ vọng của hai biến đó <strong>nếu</strong> <em>hai biến ngẫu nhiên đó là độc lập</em>. Điều ngược lại không đúng, tôi sẽ bàn nếu có dịp:</p>
+  </li>
+</ol>
+
+<p>\[
+  \text{E}[f(x) g(y)] = \text{E}[f(x)] \text{E}[g(y)] ~~~ (28)
+\]</p>
+
+<p><a name="-mot-vai-xac-suat-thuong-gap"></a></p>
+
+<p><a name="-mot-vai-xac-suat-thuong-gap"></a></p>
+<h2 id="3-một-vài-phân-phối-thường-gặp">3. Một vài phân phối thường gặp</h2>
+<p><a name="-bernouli-distribution"></a></p>
+
+<p><a name="-bernouli-distribution"></a></p>
+<h3 id="31-bernoulli-distribution">3.1. Bernoulli distribution</h3>
+
+<p>Bernoulli distribution là một phân bố rời rạc mô tả biến ngẫu nhiên nhị phân: nó mô tả trường hợp khi đầu ra chỉ nhận một trong hai giá trị \(x \in \{0, 1\}\). Hai giá trị này có thể là <em>head</em> và <em>tail</em> khi tung đồng xu; có thể là <em>fraud transaction</em> và <em>normal transaction</em> trong bài toán xác định giao dịch lừa đảo trong tín dụng; có thể là <em>người</em> và <em>không phải người</em> trong bài toán tìm xem trong một bức ảnh có người hay không.</p>
+
+<p>Bernoulli distribution được mô tả bằng một tham số \(\lambda \in [0, 1]\) và là xác suất để \(x = 1\). Phân bố của mỗi đầu ra sẽ là:
+\[
+  p(x = 1) = \lambda, ~~~~ p(x = 0) = 1 - p(x = 1) = 1 - \lambda ~~~ (29)
+\]</p>
+
+<p>Hai đẳng thức này thường được viết gọn lại:
+\[
+  p(x) = \lambda^x (1 - \lambda)^{1 - x} ~~~~ (29)
+\]</p>
+
+<p>với giả định rằng \(0 ^0 = 1\).</p>
+
+<p><em>Có thể bạn chưa quen với cách viết này, hồi đầu tôi cũng hơi ngạc nhiên. Nhưng bạn cứ thử thay \(x\) bằng 0 và 1 vào là sẽ hiểu.</em></p>
+
+<p>Bernoulli distribution được ký hiệu ngắn gọn dưới dạng:
+\[
+  p(x) = \text{Bern}_x [\lambda] ~~~~~ (30)
+\]</p>
+
+<p><a name="-categorical-distribution"></a></p>
+
+<p><a name="-categorical-distribution"></a></p>
+<h3 id="32-categorical-distribution">3.2. Categorical distribution</h3>
+<p>Cũng là biến ngẫu nhiên rời rạc, nhưng trong hầu hết các trường hợp, đầu ra có thể là một trong nhiều hơn hai giá trị khác nhau. Ví dụ, một bức ảnh có thể chứa một chiếc xe, một người, hoặc một con mèo. Khi đó, ta dùng phân bố tổng quát của Bernoulli distribution và được gọi là <em>Categorical distribution</em>. Các đầu ra được mô tả bởi 1 phần tử trong tập \(\{1, 2, \dots, K\}\).</p>
+
+<p>Nếu có \(K\) đầu ra có thể đạt được, Categorical distribution sẽ được mô tả bởi \(K\) tham số, viết dưới dạng vector: \(\lambda = [\lambda_1, \lambda_2, \dots, \lambda_K]\) với các \(\lambda_k\) không âm và có tổng bằng 1. Mỗi giá trị \(\lambda_k\) thể hiện xác suất để đầu ra nhận giá trị \(k\):
+\[
+  p(x = k) = \lambda_k
+\]
+Viết gọn lại:
+\[
+  p(x) = \text{Cat}_x [\lambda]
+\]</p>
+
+<p>Biểu diễn theo cách khác, ta có thể coi như đầu ra là một vector ở dạng <em>one-hot</em> vector, tức \(\mathbf{x} \in \{\mathbf{e}_1, \mathbf{e}_2, \dots, \mathbf{e}_K\}\) với \(\mathbf{e}_k\) là vector đơn vị thứ \(k\), tức tất cả các phần tử bằng 0, trừ phần tử thứ \(k\) bằng 1. Khi đó, ta sẽ có:
+\[
+p(\mathbf{x} = \mathbf{e}_k) = \prod_{j=1}^K \lambda_j^{x_j} = \lambda_k ~~~~ (31)
+\]
+Cách viết này được sử dụng rất nhiều trong Machine Learning.</p>
+
+<p><a name="-univariate-normal-distribution-phan-phoi-chuan-mot-bien"></a></p>
+
+<p><a name="-univariate-normal-distribution-phan-phoi-chuan-mot-bien"></a></p>
+<h3 id="33-univariate-normal-distribution-phân-phối-chuẩn-một-biến">3.3. Univariate normal distribution (Phân phối chuẩn một biến)</h3>
+<p>Phân phối chuẩn 1 biến (univariate normal hoặc Gaussian distribution) được định nghĩa trên các biến liên tục nhận giá trị \(x \in (-\infty, \infty)\).</p>
+
+<p>Phân phối này được mô tả bởi hai tham số: <em>mean</em> \(\mu\) và <em>variance</em> \(\sigma^2\). Giá trị \(\mu\) có thể là bất kỳ số thực nào, thể hiện vị trí của <em>peak</em>, tức tại đó mà hàm mật độ xác suất đạt giá trị cao nhất. Giá trị \(\sigma^2\) là một giá trị dương, với \(\sigma\) thể hiện <em>độ rộng</em> của phân bố này. \(\sigma\) lớn chứng tỏ khoảng giá trị đầu ra biến đổi mạnh, và ngược lại.</p>
+
+<p>Hàm mật độ xác suất của phân phối này được định nghĩa là:
+\[
+  p(x) = \frac{1}{\sqrt{2\pi \sigma^2}}\exp \left( -\frac{(x - \mu)^2}{2\sigma^2}\right)~~~~ (32)
+\]
+Dạng gọn hơn:
+\[
+  p(x) = \text{Norm}_x [\mu, \sigma^2]
+\]</p>
+
+<p>Ví dụ về đồ thị hàm mật độ xác suất của univariate normal distribution được cho trên Hình 2a).</p>
+<hr>
+
+<div>
+<table width="100%" style="border: 0px solid white">
+    <tr>
+        <td width="40%" style="border: 0px solid white" align="center">
+        <img style="display:block;" width="100%" src="../../../../assets/30_prob/uni_norm.png">
+         <br>
+        a)
+         </td>
+         <td width="50%" style="border: 0px solid white" align="center">
+         <img style="display:block;" width="100%" src="../../../../assets/30_prob/bivariate.png">
+          <br>
+         b)
+          </td>
+    </tr>
+</table>
+</div>
+
+<div class="thecap" style="text-align: justify">Hình 2: Ví dụ về hàm mật độ xác suất. a) Univariate normal distribution. b) Bivariate normal distribution. Các level-sets của Bivariate normal distribution đều là các hình ellipse.</div>
+<hr>
+
+<p><a name="-multivariate-normal-distribution"></a></p>
+
+<p><a name="-multivariate-normal-distribution"></a></p>
+<h3 id="34-multivariate-normal-distribution">3.4. Multivariate normal distribution</h3>
+<p>Đây là trường hợp tổng quát của normal distribution khi biến là nhiều chiều, giả sử là \(D\) chiều. Có hai tham số mô tả phân phối này: <em>mean vector</em> \(\mu \in \mathbb{R}^D\) và <em>covariance matrix</em> \(\Sigma \in \mathbb{S}_{++}^D \) là một ma trận <em>đối xứng xác định dương</em>.</p>
+
+<p>Hàm mật độ xác suất có dạng:
+\[
+  p(\mathbf{x}) = \frac{1}{(2\pi)^{D/2} |\Sigma|^{1/2}} \exp \left(\frac{1}{2} (\mathbf{x} - \mu)^T \Sigma^{-1} (\mathbf{x} - \mu)\right) ~~~ (33)
+\]
+với \(|\Sigma|\) là định thức của ma trận hiệp phương sai \(\Sigma\).</p>
+
+<p>Hoặc viết gọn:
+\[
+  p(\mathbf{x}) = \text{Norm}_{\mathbf{x}}[\mu, \Sigma]
+\]</p>
+
+<p>Ví dụ về hàm mật độ xác suất của một bivariate normal distribution (2 biến) được cho trên Hình 2b). Các level-sets của mặt này đều là các hình Ellipse đồng tâm. 
+<a name="-beta-distribution"></a></p>
+
+<p><a name="-beta-distribution"></a></p>
+<h3 id="35-beta-distribution">3.5. Beta distribution</h3>
+<p>Beta distribution là một phân phối liên tục được định nghĩa trên một biến ngẫu nhiên \(\lambda \in [0, 1]\). Phân phối này phù hợp với miệc mô tả sự <em>biến động</em> (uncertainty) của tham số \(\lambda\) trong Bernoulli distribution. Nhắc lại, Beta distribution được dùng để mô tả <em>tham số</em> cho một distribution khác. Các bạn sẽ thấy rõ hơn trong một ví dụ ở bài tiếp theo.</p>
+
+<p>Beta distribution được mô tả bởi hai tham số <em>dương</em> \(\alpha, \beta \in (0, \infty)\). Hàm mật độ xác suất của nó là:
+\[
+  p(\lambda) = \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha) \Gamma(\beta)} \lambda^{\alpha - 1} ( 1 - \lambda) ^{\beta - 1} ~~~ (34)
+\]</p>
+
+<p>với \(\Gamma(.)\) là <em>gamma function</em>:
+\[
+  \Gamma(z) = \int_0^{\infty} t^{z-1}\exp(-t) dt
+\]
+và có liên quan tới giai thừa khi \(z\) là số tự nhiên:
+\[
+  \Gamma[z] = (z-1)!
+\]</p>
+
+<p><strong>Tôi giới thiệu <em>gamma function</em> để bạn đọc tham khảo. Trên thực tế, việc tính giá trị của <em>gamma function</em> không thực sự quan trọng vì nó chỉ mang tính chuẩn hoá để tổng xác suất bằng 1.</strong></p>
+
+<p>Dạng gọn của Beta distribution:
+\[
+  p(\lambda) = \text{Beta}_{\lambda}[\alpha, \beta]
+\]</p>
+
+<p>Hình 3 minh hoạ các hàm mật độ xác suất của Beta distribution với các cặp giá trị \((\alpha, \beta)\) khác nhau.</p>
+<hr>
+
+<div>
+<table width="100%" style="border: 0px solid white">
+    <tr>
+        <td height="100%" style="border: 0px solid white" align="center">
+        <img style="display:block;" width="100%" src="../../../../assets/30_prob/beta1.png">
+         <br>
+        a)
+         </td>
+         <td height="100%" style="border: 0px solid white" align="center">
+         <img style="display:block;" width="100%" src="../../../../assets/30_prob/beta2.png">
+          <br>
+         b)
+          </td>
+         <td height="100%" style="border: 0px solid white" align="center">
+         <img style="display:block;" width="100%" src="../../../../assets/30_prob/beta3.png">
+          <br>
+         c)
+         </td>
+    </tr>
+</table>
+</div>
+
+<p><br></p>
+<div class="thecap" style="text-align: justify">Hình 3: Ví dụ về hàm mật độ xác suất của Beta distribution. a) \(\alpha = \beta\), đồ thị hàm số là đối xứng. b) \(\alpha &lt; \beta\), đồ thị hàm số lệch sang trái, chứng tỏ xác suất \(\lambda\) nhỏ là lớn. c) \(\alpha &gt; \beta\), đồ thị hàm số lệch sang phải, chứng tỏ xác suất \(\lambda\) lớn là lớn.</div>
+<hr>
+
+<ul>
+  <li>
+    <p>Trong Hình 3a), \(\alpha =\beta\). Đồ thị là đối xứng qua đường thẳng \(\lambda = 0.5\). Khi \(\alpha = \beta = 1\), thay vào \((34)\) ta thấy \(p(\lambda) = 1\) với mọi \(\lambda\). Trong trường hợp này, Beta distribution trở thành uniform distribution (phân phối đều). Khi \(\alpha = \beta &gt; 1\), các hàm số đạt giá trị cao tại gần trung tâm, tức là khả năng cao là \(\lambda\) sẽ nhận giá trị xung quanh điểm 0.5. Khi \(\alpha = \beta &lt; 1\), hàm số đạt giá trị cao tại các điểm gần 0 và 1. Điều này chứng tỏ Bernoulli distribution tương ứng với các \(\lambda\) này bị thiên lệch nhiều.</p>
+  </li>
+  <li>
+    <p>Trong hình 3b), khi \(\alpha &lt; \beta\), ta thấy rằng đồ thị có xu hướng lệch trái. Các giá trị \((\alpha, \beta)\) này nên được sử dụng nếu ta dự đoán rằng \(\lambda\) là một số nhỏ hơn \(0.5\).</p>
+  </li>
+  <li>
+    <p>Trong Hình 3c), khi \(\alpha &gt; \beta\), điều ngược lại xảy ra.</p>
+  </li>
+</ul>
+
+<p><a name="-dirichlet-distribution"></a></p>
+
+<p><a name="-dirichlet-distribution"></a></p>
+<h3 id="36-dirichlet-distribution">3.6. Dirichlet distribution</h3>
+
+<p>Dirichlet distribution chính là trưởng hợp tổng quát của Beta distribution khi được dùng để mô tả tham số của Categorical distribution (nhắc lại rằng Categorical distribution là trường hợp tổng quát của Bernoulli distribution).</p>
+
+<p>Dirichlet distribution được định nghĩa trên \(K\) biến liên tục \(\lambda_1, \dots, \lambda_K\) trong đó các \(\lambda_k\) không âm và có tổng bằng 1. Bởi vậy, nó phù hợp để mô tả tham số của Categorical distribution.</p>
+
+<p>Có \(K\) tham số <em>dương</em> để mô tả một Dirichlet distribution: \(\alpha_1, \dots, \alpha_K\).
+<!-- Mỗi tham số này chính là để mô tả kỳ vọng \\(\text{E}[\lambda_1], \dots, \text{E}[\lambda_K]\\).  --></p>
+
+<p>Hàm mật độ xác suất:
+\[
+  p(\lambda_1, \dots, \lambda_K) = \frac{\Gamma(\sum_{k=1}^K \alpha_k)}{\prod_{k=1}^K\Gamma(\alpha_k)} \prod_{k=1}^K \lambda_k^{\alpha_k - 1}~~~ (35)
+\]</p>
+
+<p>Viết gọn:
+\[
+  p(\lambda_1, \dots, \lambda_K) = \text{Dir}_{\lambda_1, \dots, \lambda_K}[\alpha_1, \dots, \alpha_K]
+\]</p>
+
+<p><a name="-thao-luan"></a></p>
+
+<p><a name="-thao-luan"></a></p>
+<h2 id="4-thảo-luận">4. Thảo luận</h2>
+<p>Về Xác suất thống kê, còn rất nhiều điều chúng ta cần lưu ý. Tạm thời, tôi ôn tập lại những kiến thức này để phục vụ cho một số bài viết tiếp theo. Khi nào có phần nào cần nhắc lại, tôi sẽ ôn tập thêm cho các bạn.</p>
+
+<p><a name="-tai-lieu-tham-khao"></a></p>
+
+<p><a name="-tai-lieu-tham-khao"></a></p>
+<h2 id="5-tài-liệu-tham-khảo">5. Tài liệu tham khảo</h2>
+<p>[1] Chapter 2, 3 của <a href="http://www.computervisionmodels.com">Computer Vision:  Models, Learning, and Inference - Simon J.D. Prince</a></p>
+
+</div>
+
+<hr> 
+<em>Nếu có câu hỏi, Bạn có thể để lại comment bên dưới hoặc trên <a href="https://www.facebook.com/groups/257768141347267/">Forum</a> để nhận được câu trả lời sớm hơn.</em>
+<br>
+<em>Bạn đọc có thể ủng hộ blog qua <a href="../../../../buymeacoffee/index.htm">'Buy me a cofee'</a> ở góc trên bên trái của blog.
+</em>
+
+<br>
+<em>Tôi vừa hoàn thành cuốn ebook 'Machine Learning cơ bản', bạn có thể đặt sách <a href="../../../../ebook/index.htm">tại đây</a>.
+
+Cảm ơn bạn.</em>
+
+<hr>
+
+<!-- previous and next posts -->
+<div class="PageNavigation">
+   
+      <a class="prev" style="color: #204081;" href="../../02/tl/index.htm">&laquo; Quick Note 2: Transfer Learning cho bài toán phân loại ảnh</a>
+   
+   
+      <a class="next" style="float: right; color: #204081;" href="../../../../lifesofar/index.htm">Con đường học Toán của tôi &raquo;</a>
+   
+</div>
+
+
+<!-- disqus comments -->
+
+      <hr>
+   
+<div id="disqus_thread"></div>
+<script type="text/javascript">
+  var disqus_shortname  = 'tiepvu';
+  var disqus_identifier = 'tiepvupsu.github.io' + '/2017/07/09/prob/';
+
+  (function() {
+    var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+    dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+    (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+  })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+    <script id="dsq-count-scr" src="../../../../count.js" async></script>
+
+
+
+
+
+   <!-- Start of StatCounter Code for Default Guide -->
+<script type="text/javascript">
+var sc_project=11390555; 
+var sc_invisible=0; 
+var sc_security="9524e67c"; 
+var sc_text=2; 
+var scJsHost = (("https:" == document.location.protocol) ?
+"https://secure." : "http://www.");
+document.write("Total visits: <sc"+"ript type='text/javascript' src='" +
+scJsHost+
+"statcounter.com/counter/counter.js'> </"+"script>");
+</script>
+<noscript><div class="statcounter"><a title="web analytics" href="http://statcounter.com/" target="_blank"><img class="statcounter" src="../../../../11390555/0/9524e67c/0/index.htm" alt="web
+analytics"></a> </div></noscript>
+<!-- End of StatCounter Code for Default Guide -->
+
+<!-- <script type="text/javascript" src="//cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script> -->
+
+<script type="text/javascript" async src="../../../../ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-MML-AM_CHTML">
+</script>
+<!-- 
+<script type="text/javascript" async
+  src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?...">
+</script> -->
+	        </div>
+	        <div class="col-md-2 hidden-xs hidden-sm">
+	        	
+          <!-- Google search -->
+<!--           <table border="0">
+          <div id = "top-widget" style="width: 252px; margin-left: -13.5px; margin-top: -10px; margin-bottom: -15px;">
+         <script>
+           (function() {
+             var cx = '012053542614118746585:ktgei4l2oek';
+             var gcse = document.createElement('script');
+             gcse.type = 'text/javascript';
+             gcse.async = true;
+             gcse.src = 'https://cse.google.com/cse.js?cx=' + cx;
+             var s = document.getElementsByTagName('script')[0];
+             s.parentNode.insertBefore(gcse, s);
+           })();
+         </script>
+         <gcse:search></gcse:search>
+          </div>
+          </table> -->
+
+          
+
+         <!--  
+          <nav>
+          
+            <div class="header">Latest by category</div>
+            <ul>
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2017/08/08/nbc/">Bài 32: Naive Bayes Classifier</a></li>
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2017/07/17/mlemap/">Bài 31: Maximum Likelihood và Maximum A Posteriori estimation</a></li>
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2017/07/09/prob/">Bài 30: Ôn tập Xác Suất cho Machine Learning</a></li>
+                  
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+            </ul>
+          </nav>
+          
+
+
+
+          <nav>
+            <div class="header">Latest</div>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/lifesofar2/">Con đường học PhD của tôi</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/10/03/conv2d">Bài 37: Tích chập hai chiều</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/09/11/forum/">Giới thiệu Diễn đàn Machine Learning cơ bản</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/07/06/deeplearning/">Bài 36. Giới thiệu về Keras</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/06/22/deeplearning/">Bài 35: Lược sử Deep Learning</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/03/22/phuonghoagiang/">Bạn đọc viết: Con đường học Khoa học dữ liệu của một sinh viên Kinh tế</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/01/14/id3/">Bài 34: Decision Trees (1): Iterative Dichotomiser 3</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/08/31/evaluation/">Bài 33: Các phương pháp đánh giá một hệ thống phân lớp</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/10/20/fundaml_vectors/">FundaML 3: Làm việc với các mảng ngẫu nhiên</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/10/20/fundaml_matrices/">FundaML 2: Làm việc với ma trận</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/10/12/fundaml_vectors/">FundaML 1: Làm việc với mảng một chiều</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/09/24/fundaml/">Giới thiệu trang web FundaML.com</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/08/08/nbc/">Bài 32: Naive Bayes Classifier</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/08/05/phdlife/">PhD life 1: Quá trình viết và nhận xét các bài báo khoa học</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/07/17/mlemap/">Bài 31: Maximum Likelihood và Maximum A Posteriori estimation</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/lifesofar/">Con đường học Toán của tôi</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/07/09/prob/">Bài 30: Ôn tập Xác Suất cho Machine Learning</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/07/02/tl/">Quick Note 2: Transfer Learning cho bài toán phân loại ảnh</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/06/30/lda/">Bài 29: Linear Discriminant Analysis</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/06/22/qns1/">Quick Notes 1</a></li>
+              
+            </ul>
+          </nav> -->
+
+          <aside class="social">
+          <div class="header">Share</div>
+          <div class="share-page">
+    <!-- <b>Share this on:</b>  <br> -->
+
+    <!-- Facebook -->
+    <!-- <a href="https://facebook.com/sharer/sharer.php?u=https://machinelearningcoban.com/2017/07/09/prob/" rel="nofollow" target="_blank" title="Share on Facebook"><img src = "/assets/images/facebook.png" width="25"></a> -->
+
+    <div class="fb-share-button" data-href="https://machinelearningcoban.com/2017/07/09/prob/" data-layout="button_count" data-size="small" data-mobile-iframe="true"><a class="fb-xfbml-parse-ignore" target="_blank" href="https://facebook.com/sharer/sharer.php?u=https://machinelearningcoban.com/2017/07/09/prob/">Share</a></div>
+
+
+    <!-- Twitter -->
+    <!-- <a href="https://twitter.com/intent/tweet?text=Bài 30: Ôn tập Xác Suất cho Machine Learning&url=https://machinelearningcoban.com/2017/07/09/prob/&via=&related=" rel="nofollow" target="_blank" title="Share on Twitter" width="25" ><img src = "/assets/images/twitter.png" width="25"></a> -->
+
+    <!-- Google -->
+    <!-- <a href="https://plus.google.com/share?url=https://machinelearningcoban.com/2017/07/09/prob/" rel="nofollow" target="_blank" title="Share on Google+"><img src = "/assets/images/google.png" width="25"></a> -->
+
+    
+    <!-- LinkedIn -->
+    <!-- <a href="http://www.linkedin.com/shareArticle?mini=true&amp;url=https://machinelearningcoban.com/2017/07/09/prob/" target="_blank"> <img src="/assets/images/linkedin.png" alt="LinkedIn" width="25"/> -->
+    <!-- </a> -->
+
+    <!-- Email -->
+    <a href="../../../../cdn-cgi/l/email-protection.html#7a45290f18101f190e472913170a161f5a29121b081f5a380f0e0e1514095c1b170a4138151e0347335f484a091b0d5f484a0e1213095f484a1b141e5f484a0e12150f1d120e5f484a151c5f484a03150f5b5f484a5a120e0e0a09405555171b191213141f161f1b081413141d1915181b145419151755484a4b4d554a4d554a43550a08151855">
+        <img src="../../../../assets/images/email.png" alt="Email" width="25">
+    </a>
+    <!-- Print -->
+    <a href="javascript:;" onclick="window.print()">
+        <img src="../../../../assets/images/print.png" alt="Print" width="25">
+    </a>
+   </div>
+          </aside>
+          
+           <nav>
+            <div class="header">Diễn đàn</div>
+            <a href="https://forum.machinelearningcoban.com">
+            <img width="100%" src="../../../../assets/latex/new_logo9-2.png">  </a>
+          </nav>
+          
+          <nav>
+            <div class="header">Interactive Learning</div>
+            <a href="https://fundaml.com">
+            <img width="100%" src="../../../../images/fundaml_web.png">  </a>
+          </nav>
+
+          <nav>
+          <div class="header" with="100%">Facebook page</div>
+          <!-- <a href = "https://www.facebook.com/machinelearningbasicvn/" target="_blank" title="Follow us"><img src = "/assets/images/facebook.png" width="30"></a> -->
+          <!-- facebook page -->
+
+         <div class="fb-page" data-href="https://www.facebook.com/machinelearningbasicvn/" data-width="250" data-small-header="false" data-adapt-container-width="true" data-hide-cover="false" data-show-facepile="false"><blockquote cite="https://www.facebook.com/machinelearningbasicvn/" class="fb-xfbml-parse-ignore"><a style="color: #204081" href="https://www.facebook.com/machinelearningbasicvn/">Machine Learning cơ bản</a></blockquote></div>
+          <!--end facebook page -->
+
+          </nav>
+          <nav>
+            <div class="header">Facebook group</div>
+            <a href="https://www.facebook.com/groups/257768141347267/">
+            <img width="100%" src="../../../../assets/14_mlp/multi_layers.png">  </a>
+          </nav>
+          
+
+
+          <nav>
+
+          <div class="header">Recommended books</div>
+            <ul>
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=1&cad=rja&uact=8&ved=0ahUKEwjd7Y_Q-tzTAhVISyYKHUXyCekQFggvMAA&url=http%3A%2F%2Fusers.isr.ist.utl.pt%2F~wurmd%2FLivros%2Fschool%2FBishop%2520-%2520Pattern%2520Recognition%2520And%2520Machine%2520Learning%2520-%2520Springer%2520%25202006.pdf&usg=AFQjCNEVQzQ_dEpxG4P7NamTWUXnVXzCng&sig2=H1WVtom4rq3uh8UfbGX4oA">"Pattern recognition and Machine Learning.", C. Bishop </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://github.com/tpn/pdfs/blob/master/The%20Elements%20of%20Statistical%20Learning%20-%20Data%20Mining%2C%20Inference%20and%20Prediction%20-%202nd%20Edition%20(ESLII_print4).pdf">"The Elements of Statistical Learning", T. Hastie et al.  </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://www.computervisionmodels.com/">"Computer Vision:  Models, Learning, and Inference", Simon J.D. Prince </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://stanford.edu/~boyd/cvxbook/">"Convex Optimization", Boyd and Vandenberghe</a></li>
+
+            </ul>
+          </nav>
+
+          <nav>
+          <div class="header">Recommended courses</div>
+
+          <ul>
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.coursera.org/learn/machine-learning?utm_source=gg&utm_medium=sem&campaignid=693373197&adgroupid=36745103515&device=c&keyword=machine%20learning%20andrew%20ng&matchtype=e&network=g&devicemodel=&adpostion=1t1&creativeid=156061453588&hide_mobile_promo&gclid=Cj0KEQjwt6fHBRDtm9O8xPPHq4gBEiQAdxotvNEC6uHwKB5Ik_W87b9mo-zTkmj9ietB4sI8-WWmc5UaAi6a8P8HAQ">"Machine Learning", Andrew Ng </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://web.stanford.edu/class/cs224n/">CS224n: Natural Language Processing with Deep Learning</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://cs231n.stanford.edu/">CS231n: Convolutional Neural Networks for Visual Recognition</a></li>           
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://web.stanford.edu/class/cs246/">CS246: Mining Massive Data Sets</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://web.stanford.edu/class/cs20si/syllabus.html">CS20SI: Tensorflow for Deep Learning Research </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.edx.org/course/introduction-computer-science-mitx-6-00-1x-10">Introduction to Computer Science and Programming Using Python</a></li>           
+
+            </ul>
+          </nav>
+
+          <nav>
+          <div class="header">Others</div>
+          <ul>
+              <li> <a style="text-align: left; color: #074B80;" href="https://github.com/ZuzooVn/machine-learning-for-software-engineers">Top-down learning path: Machine Learning for Software Engineers</a></li>
+              
+              <li> <a style="text-align: left; color: #074B80;" href="../../../02/02/howdoIcreatethisblog/index.htm">Blog này được tạo như thế nào?</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://thepresentwriter.com/chung-toi-da-apply-va-hoc-tien-si-nhu-the-nao-phan-1/">Chúng tôi đã apply và học tiến sỹ như thế nào? (1/2)</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://thepresentwriter.com/chung-toi-da-apply-va-hoc-tien-si-nhu-the-nao-phan-2/">Chúng tôi đã apply và học tiến sỹ như thế nào? (2/2)</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://machinelearningmastery.com/inspirational-applications-deep-learning/">8 Inspirational Applications of Deep Learning</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="../../../../~dattorro/matrixcalc.pdf">Matrix calculus</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://github.com/aymericdamien/TensorFlow-Examples">TensorFlow-Examples</a></li>
+              
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.forbes.com/sites/quora/2017/04/05/eight-easy-steps-to-get-started-learning-artificial-intelligence/#53c29fa5b117">Eight Easy Steps To Get Started Learning Artificial Intelligence</a></li>
+              <li> <a style="text-align: left; color: #074B80;" href="https://adeshpande3.github.io/adeshpande3.github.io/The-9-Deep-Learning-Papers-You-Need-To-Know-About.html">The 9 Deep Learning Papers You Need To Know About</a></li>
+
+                     
+
+            </ul>
+          </nav>
+          <!-- <img style = "transform: scaleX(1); width:100%; margin-left:00px;position: absolute;" src = "/images/mai.jpg"> -->
+         
+         <!--   
+            <nav>
+              <div class="header">Previous by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #074B80;" href="/2017/07/02/tl/">Quick Note 2: Transfer Learning cho bài toán phân loại ảnh</a></li>
+              </ul>
+            </nav>
+           
+           
+            <nav>
+              <div class="header">Next by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #204081;" href="/lifesofar/">Con đường học Toán của tôi</a></li>
+              </ul>
+            </nav>
+            -->
+	        <!-- <img style = "transform: scaleX(1); width:250%; margin-left:-100px;" src = "/images/dao.jpg"> -->
+	        <!-- <a href ="https://www.facebook.com/masspvn/?fref=nf&pnref=story">MaSSP</a> -->
+	        </div>
+      	</div>
+    </div>
+<script data-cfasync="false" src="../../../../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script></body>
+
+</html>

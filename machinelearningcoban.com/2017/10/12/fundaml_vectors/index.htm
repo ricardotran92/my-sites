@@ -1,0 +1,1389 @@
+﻿<!DOCTYPE html>
+<html>
+<head prefix="og: http://ogp.me/ns# fb: http://ogp.me/ns/fb# article: http://ogp.me/ns/article#">
+<meta charset="utf-8">
+<meta http-equiv='X-UA-Compatible' content='IE=edge'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0'>
+<title>Machine Learning cơ bản</title>
+  <link rel="stylesheet" href="../../../../bootstrap/3.3.7/css/bootstrap.min.css">
+  <script src="../../../../ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+  <script src="../../../../bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <link href="../../../../css?family=Open+Sans+Condensed:300" rel="stylesheet">
+  <!-- <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> -->
+  <link href="../../../../css-1?family=Roboto|Source+Sans+Pro" rel="stylesheet">
+  <link href="../../../../css-2?family=Ubuntu" rel="stylesheet">
+  <link href="../../../../css-3?family=Fira+Sans" rel="stylesheet">
+
+<!-- Include CSS SCSS -->
+
+   <link rel="stylesheet" type="text/css" href="../../../../style/post.css">
+   <link rel="stylesheet" type="text/css" href="../../../../css%20%281%29/monokai.css">
+   <link rel="stylesheet" type="text/css" href="../../../../css%20%281%29/mystyle.css">
+   <!-- <link rel="stylesheet" type="text/css" href="/css/github.css" /> -->
+
+
+<title>FundaML 1: Làm việc với mảng một chiều</title>
+<!-- <script>
+var pageProperties = {
+    
+    category: "FundaML",
+    
+    url: "/2017/10/12/fundaml_vectors/",
+    title: "FundaML 1: Làm việc với mảng một chiều",
+    scripts: [
+        
+    ],
+};
+
+</script>
+<script src="/scripts/modules.js" async></script>
+ -->
+
+<link rel="icon" type="image/png" href="../../../../tiepvupsu/tiepvupsu.github.io/master/assets/latex/new_logo9.png" sizes="32x32">
+<link rel="canonical" href="index.htm">
+<meta name="author" content="Tiep Vu ">
+
+
+   <meta property="og:title" content="FundaML 1: Làm việc với mảng một chiều">
+   <meta property="og:site_name" content="Tiep Vu's blog">
+   <meta property="og:url" content="https://machinelearningcoban.com/2017/10/12/fundaml_vectors/">
+   <meta property="og:description" content="">
+   
+   <meta property="og:type" content="article">
+   <meta property="article:published_time" content="2017-10-28">
+   
+
+   <meta property="article:author" content="Tiep Vu">
+   <meta property="article:section" content="FundaML">
+   
+      <meta property="article:tag" content="Numpy">
+   
+
+
+<link rel="alternate" type="application/atom+xml" title="Tiep Vu's blog - Atom feed" href="../../../../feed.xml">
+
+
+
+<!-- Google Analytics -->
+
+<script>
+(function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+(i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+})(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+ga('create', 'UA-89509207-1', 'auto');
+// ga('send', 'pageview');
+ga('send', 'pageview', {
+'page': '/2017/10/12/fundaml_vectors/',
+'title': 'FundaML 1: Làm việc với mảng một chiều'
+});
+</script>
+
+
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KTCD8BX');</script>
+<!-- End Google Tag Manager -->
+</head>
+
+<body>
+	<div id="fb-root"></div>
+<script>(function(d, s, id) {
+  var js, fjs = d.getElementsByTagName(s)[0];
+  if (d.getElementById(id)) return;
+  js = d.createElement(s); js.id = id;
+  js.src = "//connect.facebook.net/en_US/sdk.js#xfbml=1&version=v2.9";
+  fjs.parentNode.insertBefore(js, fjs);
+}(document, 'script', 'facebook-jssdk'));</script>
+    <br>
+    <div class="container">
+      	<div class="row">
+	        <div class="col-md-2 hidden-xs hidden-sm">
+	          	<a href="../../../../index.htm">
+            <!-- <img width="80%" src="/images/logo.svg" /> -->
+            <!-- <img width="100%" src="/images/logoTet.png" /> -->
+            <!-- <img width="100%" src="/images/logo2.png" /> -->
+            <!-- <img width="100%" style="padding-bottom: 3mm;" src="/images/logo_new.png" /> </a> -->
+            <img width="100%" style="padding-bottom: 3mm;" src="../../../../assets/latex/new_logo92.png"> </a>
+          <!-- <img width="100%" style="padding-bottom: 3mm;" src="/assets/latex/new_logo2_rau.png" /> </a> -->
+
+            <br>
+            <a href="../../../../buymeacoffee/index.htm">
+            <img width="100%" style="padding-bottom: 3mm;" src="../../../../images/Buymeacoffee_blue.png">
+
+            <br>
+            <a href="../../../../ebook/index.htm">
+            <img width="100%" style="padding-bottom: 3mm;" src="../../../../images/ebook_logo.png">
+
+
+            <!-- <script type='text/javascript' src='https://ko-fi.com/widgets/widget_2.js'></script><script type='text/javascript'>kofiwidget2.init('Buy Me a Coffee', '#074B80', 
+            'A40822MV');kofiwidget2.draw();</script>  --><!-- 
+            <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_top">
+            <input type="hidden" name="cmd" value="_donations">
+            <input type="hidden" name="business" value="vuhuutiep@gmail.com">
+            <input type="hidden" name="lc" value="US">
+            <input type="hidden" name="item_name" value="I find machinelearningcoban.com helpful. I'd like to buy Tiep Vu a coffee ^^. (Thank you so much for your support.)">
+            <input type="hidden" name="no_note" value="0">
+            <input type="hidden" name="currency_code" value="USD">
+            <input type="hidden" name="bn" value="PP-DonationsBF:Buymeacoffee.png:NonHostedGuest">
+            <input type="image" src="/images/Buymeacoffee_blue.png" border="0" style="padding-bottom: -9mm;" width = 100% name="submit" alt="PayPal - The safer, easier way to pay online!">
+            </form> -->
+
+            <!-- <script type='text/javascript' src='https://ko-fi.com/widgets/widget_2.js'></script><script type='text/javascript'>kofiwidget2.init('Buy Me a Coffee', '#805007', 'A40822MV');kofiwidget2.draw();</script>  -->
+
+          </a>
+
+          <!-- Google search -->
+         <!--  <table border="0">
+          <div id = "top-widget" style="width: 292px; margin-left: -13.5px; margin-top: -10px; margin-bottom: -15px;">
+         <script>
+           (function() {
+             var cx = '012053542614118746585:ktgei4l2oek';
+             var gcse = document.createElement('script');
+             gcse.type = 'text/javascript';
+             gcse.async = true;
+             gcse.src = 'https://cse.google.com/cse.js?cx=' + cx;
+             var s = document.getElementsByTagName('script')[0];
+             s.parentNode.insertBefore(gcse, s);
+           })();
+         </script>
+         <gcse:search></gcse:search>
+          </div>
+          </table> -->
+
+          <!-- <nav>
+          
+            <div class="header">Popular</div>
+            <ul>
+              <li> (**): > 10k views</li>
+              <li> (*) : > 5k views</li>
+            </ul>
+          </nav> -->
+          
+
+          
+          <nav>
+          
+            <div class="header">Latest by category</div>
+            <ul>
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="../../20/fundaml_vectors/index.htm">FundaML 3: Các mảng ngẫu nhiên</a></li>
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="../../20/fundaml_matrices/index.htm">FundaML 2: Ma trận</a></li>
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="index.htm">FundaML 1: Mảng một chiều</a></li>
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="../../../09/24/fundaml/index.htm">FundaML.com</a></li>
+                  
+                
+              
+                
+              
+                
+              
+            </ul>
+          </nav>
+          
+
+
+
+          <nav>
+            <div class="header">Latest</div>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../lifesofar2/index.htm">Con đường học PhD của tôi</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/10/03/conv2d.html">37. Tích chập hai chiều</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/09/11/forum/index.htm">Diễn đàn</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/07/06/deeplearning/index.htm">36. Keras</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/06/22/deeplearning/index.htm">35. Lược sử Deep Learning</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/03/22/phuonghoagiang/index.htm">Con đường học Khoa học dữ liệu của một sinh viên Kinh tế</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/01/14/id3/index.htm">34. Decision Trees (1): ID3</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../08/31/evaluation/index.htm">33. Đánh giá hệ thống phân lớp</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../20/fundaml_vectors/index.htm">FundaML 3: Các mảng ngẫu nhiên</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../20/fundaml_matrices/index.htm">FundaML 2: Ma trận</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="index.htm">FundaML 1: Mảng một chiều</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../09/24/fundaml/index.htm">FundaML.com</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../08/08/nbc/index.htm">32. Naive Bayes Classifier</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../08/05/phdlife/index.htm">Viết và nhận xét các bài báo khoa học</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../07/17/mlemap/index.htm">31. Maximum Likelihood và Maximum A Posteriori</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../lifesofar/index.htm">Con đường học Toán của tôi</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../07/09/prob/index.htm">30. Ôn tập Xác Suất</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../07/02/tl/index.htm">Q2. Transfer Learning</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/30/lda/index.htm">29. Linear Discriminant Analysis</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/22/qns1/index.htm">Q1. Quick Notes 1</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/21/pca2/index.htm">28. Principal Component Analysis (2/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/15/pca/index.htm">27. Principal Component Analysis (1/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/07/svd/index.htm">26. Singular Value Decomposition</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../05/31/matrixfactorization/index.htm">25. Matrix Factorization Collaborative Filtering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../05/24/collaborativefiltering/index.htm">24. Neighborhood-Based Collaborative Filtering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../05/17/contentbasedrecommendersys/index.htm">23. Content-based Recommendation Systems</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/28/multiclasssmv/index.htm">22. Multi-class SVM</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/22/kernelsmv/index.htm">21. Kernel SVM</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/13/softmarginsmv/index.htm">20. Soft Margin SVM</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/09/smv/index.htm">19. Support Vector Machine</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/02/duality/index.htm">18. Duality</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../03/19/convexopt/index.htm">17. Convex Optimization Problems</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../03/12/convexity/index.htm">16. Convex sets và convex functions</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../03/04/overfitting/index.htm">15. Overfitting</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../02/24/mlp/index.htm">14. Multi-layer Perceptron và Backpropagation</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../02/17/softmax/index.htm">13. Softmax Regression</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../02/11/binaryclassifiers/index.htm">12. Binary Classifiers</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../general/2017/02/06/featureengineering/index.htm">11. Feature Engineering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../02/02/howdoIcreatethisblog/index.htm"></a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/27/logisticregression/index.htm">10. Logistic Regression</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/21/perceptron/index.htm">9. Perceptron Learning Algorithm</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/16/gradientdescent2/index.htm">8. Gradient Descent (2/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/12/gradientdescent/index.htm">7. Gradient Descent (1/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/08/knn/index.htm">6. K-nearest neighbors</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/04/kmeans2/index.htm">5. K-means Clustering - Applications</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/01/kmeans/index.htm">4. K-means Clustering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2016/12/28/linearregression/index.htm">3. Linear Regression</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2016/12/27/categories/index.htm">2. Phân nhóm các thuật toán Machine Learning</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2016/12/26/introduce/index.htm">1. Giới thiệu về Machine Learning</a></li>
+              
+            
+          </nav>
+
+          
+          
+          <!-- <img style = "transform: scaleX(1); width:100%; margin-left:00px;position: absolute;" src = "/images/mai.jpg"> -->
+         
+         <!--   
+            <nav>
+              <div class="header">Previous by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #074B80;" href="/2017/09/24/fundaml/">Giới thiệu trang web FundaML.com</a></li>
+              </ul>
+            </nav>
+           
+           
+            <nav>
+              <div class="header">Next by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #074B80;" href="/2017/10/20/fundaml_matrices/">FundaML 2: Làm việc với ma trận</a></li>
+              </ul>
+            </nav>
+            -->
+		       
+	        </div>
+	        <div class="col-md-8 col-xs-12" style="z-index: 1">
+	        	 <!-- <br> -->
+ <nav class="navbar navbar-inverse" style="background-color: #074B80">
+  <div class="container-fluid">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#myNavbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span> 
+      </button>
+      <a class="navbar-brand" href="../../../../index.htm"><span style="color: #fff">Machine Learning cơ bản</span></a>
+        <!-- <form class="navbar-form navbar-left" role="search">
+            <div class="form-group" align="right">
+                <input type="text" class="form-control" placeholder="Search">
+            </div>
+            <button type="submit" class="btn btn-default">
+                <span></span>
+            </button>
+        </form> -->
+        
+
+
+    </div>
+    <div class="collapse navbar-collapse navbar-right" id="myNavbar">
+      <ul class="nav navbar-nav">
+        <li><a href="../../../../about/index.htm"><span style="color: #fff"> About</span></a></li>
+        <li><a href="../../../../index/index.htm"><span style="color: #fff">Index</span></a></li>
+        <li><a href="../../../../tags/index.htm"><span style="color: #fff">Tags</span></a></li>
+        <li><a href="../../../../categories/index.htm"><span style="color: #fff">Categories</span></a></li>
+        <li><a href="../../../../archive/index.htm"><span style="color: #fff">Archive</span></a></li>
+        <li><a href="../../../../math/index.htm"><span style="color: #fff">Math</span></a></li>
+        <!-- <li><a href="https://docs.google.com/forms/d/e/1FAIpQLScq3GkxM1I2fDevR7gth-O9QqxM7grf4AFc0WT1hFORv4flaw/viewform"><span style = "color: #fff">Survey</span></a></li> -->
+        <li><a href="../../../../copyrights/index.htm"><span style="color: #fff">Copyrights</span></a></li>
+        <!-- <li><a href="/faqs/"><span style = "color: #fff">FAQs</span></a></li> -->
+        <li><a href="../../../../ebook/index.htm"><span style="color: #fff">ebook</span></a></li>
+        <li><a href="../../../../search/index.htm"><span style="color: #fff">Search</span></a></li>
+        <!-- <li><a href="https://github.com/tiepvupsu/tiepvupsu.github.io/blob/master/assets/latex/book.pdf"><span style = "color: #fff">Book</span></a></li> -->
+        <!-- <li><a href="https://www.facebook.com/groups/257768141347267/"><span style = "color: #fff">Forum</span></a></li> -->
+        <!-- <li><a href="/subscribe/">Subscribe</a></li> -->
+
+        <li> 
+      </li></ul>
+    </div>
+  </div>
+</nav>
+
+	            <!-- <div class = "row"> -->
+   <!-- <div class = "col-xs-12 hidden-md hidden-lg"> -->
+      <!-- previous and next posts -->
+      <div class="PageNavigation">
+         
+            <a class="prev" style="color: #074B80;" href="../../../09/24/fundaml/index.htm">&laquo; Giới thiệu trang web FundaML.com</a>
+         <!-- <hr> -->
+         
+         
+            <a class="next" style="float: right; color: #074B80;" href="../../20/fundaml_matrices/index.htm">FundaML 2: Làm việc với ma trận &raquo;</a>
+         <hr>
+         
+      </div>
+  <!-- </div> -->
+<!-- </div> -->
+<h1 itemprop="name" class="post-title">FundaML 1: Làm việc với mảng một chiều</h1>
+
+
+<ul class="tags">
+   
+      <a href="../../../../tags/index.htm#Numpy" class="tag">Numpy</a>
+   
+</ul>
+
+
+
+<span class="post-date" style="color: gray; font-style: italic;">Oct 28, 2017
+            </span>
+<!-- Main content -->
+<br>
+<br>
+
+
+
+<div itemprop="articleBody">
+   <p><strong>Tất cả các bài tập trong bài viết này có thể được thực hiện trực tiếp trên trình duyện qua trang web <a href="https://fundaml.com">FundaML</a></strong>
+<!-- MarkdownTOC --></p>
+
+<ul>
+  <li><a href="#-gioi-thieu-ve-numpy">0. Giới thiệu về Numpy</a>
+    <ul>
+      <li><a href="#-cai-dat-numpy">0.1. Cài đặt Numpy</a></li>
+    </ul>
+  </li>
+  <li><a href="#-khoi-tao-mang--chieu">1.1 Khởi tạo mảng 1 chiều</a>
+    <ul>
+      <li><a href="#-khai-bao-vector">1.1.1. Khai báo vector</a></li>
+    </ul>
+  </li>
+  <li><a href="#-kieu-du-lieu-cua-mang">1.2. Kiểu dữ liệu của mảng</a>
+    <ul>
+      <li><a href="#-kieu-du-lieu">1.2.1. Kiểu dữ liệu</a></li>
+    </ul>
+  </li>
+  <li><a href="#-khoi-tao-cac-mang-mot-chieu-dac-biet">1.3. Khởi tạo các mảng một chiều đặc biệt</a>
+    <ul>
+      <li><a href="#-mang-toan-gia-tri--hoac-">1.3.1. Mảng toàn giá trị 0 hoặc 1</a></li>
+      <li><a href="#-cap-so-cong">1.3.2. Cấp số cộng</a></li>
+    </ul>
+  </li>
+  <li><a href="#-truy-cap-mang-mot-chieu">1.4. Truy cập mảng một chiều</a>
+    <ul>
+      <li><a href="#-kich-thuoc-cua-mang">1.4.1. Kích thước của mảng</a></li>
+      <li><a href="#-chi-so">1.4.2. Chỉ số</a></li>
+      <li><a href="#-doc-tung-phan-tu-cua-vector">1.4.3. Đọc từng phần tử của vector</a></li>
+      <li><a href="#-chi-so-nguoc">1.4.4. Chỉ số ngược</a></li>
+      <li><a href="#-thay-doi-gia-tri-mot-phan-tu-cua-mang">1.4.5. Thay đổi giá trị một phần tử của mảng</a></li>
+    </ul>
+  </li>
+  <li><a href="#-truy-cap-nhieu-phan-tu-cua-mang-mot-chieu">1.5. Truy cập nhiều phần tử của mảng một chiều</a>
+    <ul>
+      <li><a href="#-doc">1.5.1. Đọc</a></li>
+      <li><a href="#-ghi">1.5.2. Ghi</a></li>
+      <li><a href="#-doc-them">1.5.3. Đọc thêm</a></li>
+    </ul>
+  </li>
+  <li><a href="#-tinh-toan-giua-cac-mang-mot-chieu-va-so-vo-huong">1.6. Tính toán giữa các mảng một chiều và số vô hướng</a>
+    <ul>
+      <li><a href="#-phep-toan-giua-mang-mot-chieu-voi-mot-so-vo-huong">1.6.1. Phép toán giữa mảng một chiều với một số vô hướng.</a></li>
+      <li><a href="#-phep-toan-giua-hai-mang-mot-chieu">1.6.2. Phép toán giữa hai mảng một chiều</a></li>
+      <li><a href="#-cac-ham-toan-hoc">1.6.3. Các hàm toán học</a></li>
+    </ul>
+  </li>
+  <li><a href="#-norm-">1.7. Norm 1</a></li>
+  <li><a href="#-ham-softmax-cho-mang-mot-chieu">1.8. Hàm Softmax cho mảng một chiều</a></li>
+  <li><a href="#-tich-vo-huong-cua-hai-vectors---norm-">1.9. Tích vô hướng của hai vectors - Norm 2</a></li>
+  <li><a href="#-min-max-armin-argmax-cua-mang-mot-chieu">1.10. min, max, armin, argmax của mảng một chiều</a>
+    <ul>
+      <li><a href="#-min-max">1.10.1. min, max</a></li>
+      <li><a href="#-argmin-argmax">1.10.2. argmin, argmax</a></li>
+    </ul>
+  </li>
+  <li><a href="#softmax-ii---phien-ban-on-dinh">Softmax II - Phiên bản ổn định</a></li>
+</ul>
+
+<!-- /MarkdownTOC -->
+
+<p><a name="-gioi-thieu-ve-numpy"></a></p>
+
+<h2 id="0-giới-thiệu-về-numpy">0. Giới thiệu về Numpy</h2>
+<p>Mặc dù các bài học trong khoá này có thể được thực hiện trực tiếp trên trình
+duyệt, tôi vẫn khuyến khích các bạn cài đặt Python và Numpy vào trong máy
+tính cá nhân để việc lập trình được thuận tiện hơn.</p>
+
+<p>Tôi giả sử các bạn đã từng sử dụng Python và có kiến thức cơ bản về Python.
+Nếu bạn chưa học Python bao giờ, dưới đây là một vài khoá học và trang web mà
+tôi thấy có chất lượng tốt:</p>
+
+<ol>
+  <li><a href="https://www.edx.org/course/introduction-computer-science-mitx-6-00-1x-10">Introduction to Computer Science and Programming Using Python</a></li>
+  <li><a href="https://www.learnpython.org/">learnpython.org</a></li>
+</ol>
+
+<p><strong>Chú ý rằng phiên bản Python được sử dụng ở đây là Python 3.</strong></p>
+
+<p><a name="-cai-dat-numpy"></a></p>
+
+<h3 id="01-cài-đặt-numpy">0.1. Cài đặt Numpy</h3>
+<p>Numpy là một thư viện của Python hỗ trợ cho việc tính toán các mảng nhiều
+chiều, có kích thước lớn với các hàm số đã được tối ưu áp dụng lên các mảng
+nhiều chiều đó. Numpy đặc biệt hữu ích khi thực hiện các hàm số liên quan tới
+Đại Số Tuyến Tính.</p>
+
+<p><em>Bạn đọc có thể tham khảo <a href="https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=1&cad=rja&uact=8&ved=0ahUKEwiJpuTO-NTVAhWCUBQKHdmqDJ0QFggoMAA&url=http%3A%2F%2Fwww.numpy.org%2F&usg=AFQjCNEN-XKZnvvnUV0ZkdbbQbR-GHVEzg">tài liệu về
+numpy.</a></em></p>
+
+<p>Để cài đặt Numpy và các thư viện thường dùng trong Machine Learning, bạn có
+thể tham khảo các bài hướng dẫn bằng Tiếng Việt dưới đây:</p>
+
+<ul>
+  <li><a href="../../../../faqs/index.htm#-huong-dan-cai-dat-python-va-cac-thu-vien-tren-macos">Hướng dẫn cài đặt python và các thư viện trên MacOS và Linux</a></li>
+  <li><a href="../../../../faqs/index.htm#-huong-dan-cai-dat-python-va-cac-thu-vien-tren-windows">Hướng dẫn cài đặt python và các thư viện trên Windows</a></li>
+</ul>
+
+<p>Sau khi cài đặt xong, trong Python, chúng ta cần khai báo:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span>
+</code></pre></div></div>
+<p>để có thể bắt đầu sử dụng các hàm số của numpy.</p>
+
+<p>Vì numpy là thư viện được sử dụng thường xuyên nên nó thường được khai báo
+gọn lại thành <code class="language-plaintext highlighter-rouge">np</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">np</code> có thể thay bằng các từ khác (không phải từ khoá), tuy nhiên, bạn được
+khuyến khích đặt là <code class="language-plaintext highlighter-rouge">np</code> vì các tài liệu hướng dẫn đều ngầm quy ước với nhau
+như thế.</p>
+
+<p><strong>Có một điểm đặc biệt cần lưu ý: biến numpy là các biến <em>mutable</em>. Bạn cần phân biệt rõ biến <a href="https://en.wikibooks.org/wiki/Python_Programming/Data_Types#Mutable_vs_Immutable_Objects">mutable và immutable trong Python</a>.</strong></p>
+
+<p>Tiếp theo, chúng ta sẽ làm quen với cách sử dụng numpy từ đơn giản tới ít đơn
+giản hơn. Các bạn có thể di chuyển giữa các bài học thông qua nút “Lesson
+Outline” và hai nút điều hướng ở đầu trang <a href="https://fundaml.com">FundaML</a>.</p>
+
+<p><a name="-khoi-tao-mang--chieu"></a></p>
+
+<h2 id="11-khởi-tạo-mảng-1-chiều">1.1 Khởi tạo mảng 1 chiều</h2>
+<p><a name="-khai-bao-vector"></a></p>
+
+<h3 id="111-khai-báo-vector">1.1.1. Khai báo vector</h3>
+<p>Trong Numpy, vector được hiểu là một mảng 1 chiều.</p>
+
+<p>Ví dụ: để có một vector <code class="language-plaintext highlighter-rouge">x = [1, 2, 3]</code>, chúng ta thực hiện như sau:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">x</span>
+<span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+</code></pre></div></div>
+<p><strong>Chúng ta ngầm hiểu rằng thư viện numpy đã được khai báo bởi:</strong> <code class="language-plaintext highlighter-rouge">import numpy as np</code>.</p>
+
+<p>Các dòng <em>không</em> bắt đầu với <code class="language-plaintext highlighter-rouge">&gt;&gt;&gt;</code> là các dòng hiển thị đầu ra.</p>
+
+<p>Xin nhắc lại, Numpy không quy ước vector hàng hay vector cột mà chỉ coi một vector là một mảng một chiều. Nếu bạn thực sự muốn có một vector cột, bạn cần phải coi nó là một
+ma trận có số chiều thứ hai bằng 1, và khi đó phải khai báo với numpy rằng đó là một mảng hai chiều. Chúng ta sẽ quay lại vấn đề này trong bài Ma trận.</p>
+
+<p>Để hiểu thêm về hàm<code class="language-plaintext highlighter-rouge">np.array</code>, bạn có thể xem thêm <a href="https://docs.scipy.org/doc/numpy/reference/generated/numpy.array.html">numpy.array</a>, hoặc gõ trực tiếp vào cửa sổ dòng lệnh:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">help</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Cú pháp <code class="language-plaintext highlighter-rouge">help(func)</code> khi được thực hiện trên cửa sổ dòng lệnh (terminal), với <code class="language-plaintext highlighter-rouge">func</code> là tên hàm số, sẽ hiển thị hướng dẫn sử dụng hàm số đó.</p>
+
+<hr>
+<blockquote>
+  <p><strong>Bài tập</strong>: Khởi tạo một vector <code class="language-plaintext highlighter-rouge">x = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]</code>. Chú ý chỉ sửa code giữa các dòng bắt đầu bởi <code class="language-plaintext highlighter-rouge"># TODO:</code> và <code class="language-plaintext highlighter-rouge"># -- end TODO --</code>.</p>
+</blockquote>
+
+<hr>
+
+<p><a name="-kieu-du-lieu-cua-mang"></a></p>
+
+<h2 id="12-kiểu-dữ-liệu-của-mảng">1.2. Kiểu dữ liệu của mảng</h2>
+
+<p><a name="-kieu-du-lieu"></a></p>
+
+<h3 id="121-kiểu-dữ-liệu">1.2.1. Kiểu dữ liệu</h3>
+<p>Nếu khai báo:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="k">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+<span class="o">&lt;</span><span class="k">class</span> <span class="err">'</span><span class="nc">numpy</span><span class="p">.</span><span class="n">int64</span><span class="s">'&gt;
+</span></code></pre></div></div>
+
+<p>ta sẽ thấy các thành phần của <code class="language-plaintext highlighter-rouge">a</code> mặc định là kiểu số nguyên <code class="language-plaintext highlighter-rouge">numpy.int64</code>. Chú ý rằng <code class="language-plaintext highlighter-rouge">type(var)</code> trả về kiểu dữ liệu của biến <code class="language-plaintext highlighter-rouge">var</code>.
+Để khai báo <code class="language-plaintext highlighter-rouge">a</code> là mảng với các thành phần là thực, ta cần viết đưới dạng:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">])</span> 
+<span class="o">&gt;&gt;&gt;</span> <span class="c1"># or np.array([1., 2.]) or np.array([1., 2])
+</span><span class="o">&gt;&gt;&gt;</span> <span class="k">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">a</span><span class="p">))</span>
+<span class="o">&lt;</span><span class="k">class</span> <span class="err">'</span><span class="nc">numpy</span><span class="p">.</span><span class="n">float64</span><span class="s">'&gt;
+</span></code></pre></div></div>
+
+<p>Ta cũng có thể <em>ép</em> kiểu, ví dụ kiểu dữ liệu thực <code class="language-plaintext highlighter-rouge">numpy.float64</code>, ta có thể sử dụng từ khoá <code class="language-plaintext highlighter-rouge">dtype</code> như dưới đây:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">dtype</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">float64</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="k">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+<span class="o">&lt;</span><span class="k">class</span> <span class="err">'</span><span class="nc">numpy</span><span class="p">.</span><span class="n">float64</span><span class="s">'&gt;
+</span></code></pre></div></div>
+
+<hr>
+
+<p>Phần này không có bài tập.</p>
+
+<hr>
+
+<p><a name="-khoi-tao-cac-mang-mot-chieu-dac-biet"></a></p>
+
+<h2 id="13-khởi-tạo-các-mảng-một-chiều-đặc-biệt">1.3. Khởi tạo các mảng một chiều đặc biệt</h2>
+<p><a name="-mang-toan-gia-tri--hoac-"></a></p>
+
+<h3 id="131-mảng-toàn-giá-trị-0-hoặc-1">1.3.1. Mảng toàn giá trị 0 hoặc 1</h3>
+
+<p>Vector \(\mathbf{0}\) là một vector đặc biệt được dùng rất thường xuyên để khởi tạo. Để tạo một vector \(\mathbf{0}\) có số phần tử là <code class="language-plaintext highlighter-rouge">d</code>, ta dùng hàm <a href="https://docs.scipy.org/doc/numpy/reference/generated/numpy.zeros.html"><code class="language-plaintext highlighter-rouge">numpy.zeros</code></a>.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;&gt;</span> <span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span> 
+<span class="o">&gt;&gt;&gt;</span> <span class="n">np</span><span class="p">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">array</span><span class="p">([</span> <span class="mf">0.</span><span class="p">,</span>  <span class="mf">0.</span><span class="p">,</span>  <span class="mf">0.</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p>Tương tự như thế, với mảng toàn giá trị 1, ta sẽ dùng hàm <a href="https://docs.scipy.org/doc/numpy-1.13.0/reference/generated/numpy.ones.html"><code class="language-plaintext highlighter-rouge">numpy.ones</code></a>:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">np</span><span class="p">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">array</span><span class="p">([</span> <span class="mf">1.</span><span class="p">,</span>  <span class="mf">1.</span><span class="p">,</span>  <span class="mf">1.</span><span class="p">,</span>  <span class="mf">1.</span><span class="p">,</span>  <span class="mf">1.</span><span class="p">])</span> 
+</code></pre></div></div>
+
+<p>Ngoài ra, numpy còn cung cấp hai hàm đặc biệt <code class="language-plaintext highlighter-rouge">numpy.zeros_like</code> và <code class="language-plaintext highlighter-rouge">numpy.ones_like</code> giúp tạo các mảng 0 và mảng 1 có số chiều giống như chiều của biến số.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">np</span><span class="p">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">np</span><span class="p">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p><a name="-cap-so-cong"></a></p>
+
+<h3 id="132-cấp-số-cộng">1.3.2. Cấp số cộng</h3>
+<p>Để tạo mảng các số nguyên từ <code class="language-plaintext highlighter-rouge">0</code> đến <code class="language-plaintext highlighter-rouge">n-1</code> (<code class="language-plaintext highlighter-rouge">n</code> số tổng cộng) ta dùng hàm <code class="language-plaintext highlighter-rouge">np.arange(n)</code>:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span> 
+</code></pre></div></div>
+
+<p>Để tạo mảng các số nguyên từ <code class="language-plaintext highlighter-rouge">m</code> đến <code class="language-plaintext highlighter-rouge">n-1</code>, ta cũng dùng hàm này ở dạng <code class="language-plaintext highlighter-rouge">np.arange(m, n)</code>:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
+<span class="n">array</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p>Để tạo một cấp số cộng với phần tử đầu là <code class="language-plaintext highlighter-rouge">a</code>, công sai <code class="language-plaintext highlighter-rouge">d</code> dương, phần tử cuối là số lớn nhất <em>nhỏ hơn</em> <code class="language-plaintext highlighter-rouge">b</code>, ta dùng <code class="language-plaintext highlighter-rouge">np.arange(a, b, d)</code>.</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">)</span>
+<span class="n">array</span><span class="p">([</span> <span class="mf">0.</span> <span class="p">,</span>  <span class="mf">0.1</span><span class="p">,</span>  <span class="mf">0.2</span><span class="p">,</span>  <span class="mf">0.3</span><span class="p">,</span>  <span class="mf">0.4</span><span class="p">,</span>  <span class="mf">0.5</span><span class="p">,</span>  <span class="mf">0.6</span><span class="p">,</span>  <span class="mf">0.7</span><span class="p">,</span>  <span class="mf">0.8</span><span class="p">,</span>  <span class="mf">0.9</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p>Nếu <code class="language-plaintext highlighter-rouge">d</code> là 1 số âm và <code class="language-plaintext highlighter-rouge">b &lt; a</code> thì phần tử cuối là phần tử nhỏ nhất của cấp số cộng <em>lớn hơn</em> <code class="language-plaintext highlighter-rouge">b</code>:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.9</span><span class="p">)</span>
+<span class="n">array</span><span class="p">([</span> <span class="mf">5.</span> <span class="p">,</span>  <span class="mf">4.1</span><span class="p">,</span>  <span class="mf">3.2</span><span class="p">,</span>  <span class="mf">2.3</span><span class="p">,</span>  <span class="mf">1.4</span><span class="p">])</span>
+</code></pre></div></div>
+
+<hr>
+<p><strong>Bài tập 1:</strong>
+Xây dựng mảng các luỹ thừa của 2 nhỏ hơn 1025, bao gồm cả <code class="language-plaintext highlighter-rouge">1 = 2**0</code>.
+<em>Gợi ý: Nếu <code class="language-plaintext highlighter-rouge">a</code> là một mảng và <code class="language-plaintext highlighter-rouge">b</code> là một số thì <code class="language-plaintext highlighter-rouge">b**a</code> sẽ trả về một mảng cùng kích thước với <code class="language-plaintext highlighter-rouge">a</code> mà phần tử có chỉ số <code class="language-plaintext highlighter-rouge">i</code> bằng <code class="language-plaintext highlighter-rouge">b**a[i]</code>, với <code class="language-plaintext highlighter-rouge">**</code> là toán tử luỹ thừa.</em></p>
+
+<p><strong>Bài tập 2:</strong>
+Xây dựng mảng gồm 10 phần tử, trong đó 9 phần tử đầu bằng 3, phần tử cuối cùng bằng 1.5.</p>
+
+<hr>
+
+<p><a name="-truy-cap-mang-mot-chieu"></a></p>
+
+<h2 id="14-truy-cập-mảng-một-chiều">1.4. Truy cập mảng một chiều</h2>
+<p><a name="-kich-thuoc-cua-mang"></a></p>
+
+<h3 id="141-kích-thước-của-mảng">1.4.1. Kích thước của mảng</h3>
+<p>Kích thước của một mảng numpy <code class="language-plaintext highlighter-rouge">x</code> nói chung được xác định bằng <a href="https://docs.scipy.org/doc/numpy/reference/generated/numpy.ndarray.shape.html"><code class="language-plaintext highlighter-rouge">numpy.array.shape</code></a>. Ví dụ:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="k">print</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="p">(</span><span class="mi">3</span><span class="p">,)</span>
+</code></pre></div></div>
+
+<p>Kết quả trả về là một <a href="https://www.tutorialspoint.com/python/python_tuples.htm">tuple</a>. 
+Nếu <code class="language-plaintext highlighter-rouge">x</code> là một mảng một chiều, kết quả trả về sẽ có dạng <code class="language-plaintext highlighter-rouge">(d,)</code> trong đó <code class="language-plaintext highlighter-rouge">d</code>, là phần tử đầu tiên-và duy nhất- của tuple này, 
+là số phẩn tử của <code class="language-plaintext highlighter-rouge">x</code>. Chú ý rằng sau số <code class="language-plaintext highlighter-rouge">3</code> còn dấu <code class="language-plaintext highlighter-rouge">,</code> nữa để chắc chắn rằng kết quả là 1 tuple.</p>
+
+<p>Để lấy giá trị <code class="language-plaintext highlighter-rouge">d</code> này, ta dùng:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">d</span> <span class="o">=</span> <span class="n">x</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</code></pre></div></div>
+
+<p><a name="-chi-so"></a></p>
+
+<h3 id="142-chỉ-số">1.4.2. Chỉ số</h3>
+
+<p>Mỗi thành phần trong mảng 1 chiều tương ứng với một chỉ số. Chỉ số trong numpy, cũng giống như chỉ số trong python, bắt đầu bằng 0. Nếu mảng 1 chiều có <code class="language-plaintext highlighter-rouge">d</code> phần tử thì các chỉ số chạy từ <code class="language-plaintext highlighter-rouge">0</code> đến <code class="language-plaintext highlighter-rouge">d - 1</code></p>
+
+<p><a name="-doc-tung-phan-tu-cua-vector"></a></p>
+
+<h3 id="143-đọc-từng-phần-tử-của-vector">1.4.3. Đọc từng phần tử của vector</h3>
+<p>Giả sử:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p>thì thành phần đầu tiên (bằng <code class="language-plaintext highlighter-rouge">1</code>) được truy cập bằng <code class="language-plaintext highlighter-rouge">x[0]</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="k">print</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="mi">1</span>
+</code></pre></div></div>
+
+<p>Các thành phần tiếp theo được truy cập bằng <code class="language-plaintext highlighter-rouge">x[1]</code> và <code class="language-plaintext highlighter-rouge">x[2]</code>, theo thứ tự đó.</p>
+
+<p><a name="-chi-so-nguoc"></a></p>
+
+<h3 id="144-chỉ-số-ngược">1.4.4. Chỉ số ngược</h3>
+<p>Trong Python có một điểm đặc biệt là <em>Chỉ số ngược</em>. Cho một mảng 1 chiều <code class="language-plaintext highlighter-rouge">x</code> có <code class="language-plaintext highlighter-rouge">d</code> phần tử. 
+Để truy cập vào phần tử cuối cùng của mảng này, không cần biết <code class="language-plaintext highlighter-rouge">d</code> là bao nhiêu, ta có thể dùng chỉ số <code class="language-plaintext highlighter-rouge">-1</code>.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">d</span> <span class="o">=</span> <span class="n">x</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="k">print</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">d</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">x</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> 
+<span class="mi">0</span>
+</code></pre></div></div>
+
+<p>Tương tự như thế, phần từ thứ hai từ cuối sẽ được truy cập bằng chỉ số <code class="language-plaintext highlighter-rouge">-2</code>, …</p>
+
+<p><strong>Chú ý:</strong> Nếu một mảng một chiều <code class="language-plaintext highlighter-rouge">x</code> có số chiều là <code class="language-plaintext highlighter-rouge">d</code> thì chỉ số <code class="language-plaintext highlighter-rouge">i</code> trong <code class="language-plaintext highlighter-rouge">x[i]</code> phải là một số nguyên thoả mãn <code class="language-plaintext highlighter-rouge">-d &lt;= i &lt;= d-1</code>. Nếu <code class="language-plaintext highlighter-rouge">i</code> nằm ngoài khoảng này, khi sử dụng <code class="language-plaintext highlighter-rouge">x[i]</code> sẽ có lỗi <code class="language-plaintext highlighter-rouge">index ... is out of bound...</code>.</p>
+
+<p><a name="-thay-doi-gia-tri-mot-phan-tu-cua-mang"></a></p>
+
+<h3 id="145-thay-đổi-giá-trị-một-phần-tử-của-mảng">1.4.5. Thay đổi giá trị một phần tử của mảng</h3>
+
+<p>Để thay giá trị một phần tử của mảng, ta dùng câu lệnh đơn giản:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="k">print</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+<span class="n">array</span><span class="p">([</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+</code></pre></div></div>
+
+<hr>
+
+<p><strong>Bài tập:</strong> Thay toàn bộ các phần tử của mảng bằng trung bình cộng các phần tử trong mảng đó, sử dụng vòng <code class="language-plaintext highlighter-rouge">for</code>. Hàm này không trả về 
+biến nào mà chỉ thay đổi các giá trị của biến đầu vào <code class="language-plaintext highlighter-rouge">x</code>.</p>
+
+<hr>
+
+<p><a name="-truy-cap-nhieu-phan-tu-cua-mang-mot-chieu"></a></p>
+
+<h2 id="15-truy-cập-nhiều-phần-tử-của-mảng-một-chiều">1.5. Truy cập nhiều phần tử của mảng một chiều</h2>
+
+<p>Để truy cập nhiều phần tử của một mảng một chiều một lúc, chúng ta có nhiều cách khác nhau:</p>
+
+<p><a name="-doc"></a></p>
+
+<h3 id="151-đọc">1.5.1. Đọc</h3>
+<p>Ví dụ:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">a</span> <span class="o">=</span> <span class="mf">0.5</span><span class="o">*</span><span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">a</span>
+<span class="n">array</span><span class="p">([</span> <span class="mf">0.</span> <span class="p">,</span>  <span class="mf">0.5</span><span class="p">,</span>  <span class="mf">1.</span> <span class="p">,</span>  <span class="mf">1.5</span><span class="p">,</span>  <span class="mf">2.</span> <span class="p">,</span>  <span class="mf">2.5</span><span class="p">,</span>  <span class="mf">3.</span> <span class="p">,</span>  <span class="mf">3.5</span><span class="p">,</span>  <span class="mf">4.</span> <span class="p">,</span>  <span class="mf">4.5</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">ids</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">]</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">a</span><span class="p">[</span><span class="n">ids</span><span class="p">]</span>
+<span class="n">array</span><span class="p">([</span> <span class="mf">0.5</span><span class="p">,</span>  <span class="mf">1.5</span><span class="p">,</span>  <span class="mf">2.</span> <span class="p">,</span>  <span class="mf">4.</span> <span class="p">])</span>
+</code></pre></div></div>
+<p>Trong ví dụ này, <code class="language-plaintext highlighter-rouge">ids</code> là một <code class="language-plaintext highlighter-rouge">list</code> trong Python, các phần tử của nó đều là các số nguyên nằm trong khoảng <code class="language-plaintext highlighter-rouge">[-10, 9]</code> nên chúng có thể coi là các chỉ số của mảng <code class="language-plaintext highlighter-rouge">a</code> được. 
+<code class="language-plaintext highlighter-rouge">a[ids]</code> trả về một mảng numpy, là mảng con của <code class="language-plaintext highlighter-rouge">a</code> với các phần tử có chỉ số được chỉ ra trong <code class="language-plaintext highlighter-rouge">list</code> các chỉ số <code class="language-plaintext highlighter-rouge">ids</code>.</p>
+
+<p><code class="language-plaintext highlighter-rouge">ids</code> cũng có thể là một mảng <code class="language-plaintext highlighter-rouge">numpy</code> chứa các số nguyên khac là chỉ số hợp lệ của <code class="language-plaintext highlighter-rouge">a</code>.</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">np_ids</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="c1"># [1, 3, 5]
+</span><span class="n">array</span><span class="p">([</span> <span class="mf">0.5</span><span class="p">,</span>  <span class="mf">1.5</span><span class="p">,</span>  <span class="mf">2.5</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p>Ngoài ra, cách đánh chỉ số của mảng <code class="language-plaintext highlighter-rouge">numpy</code> cũng sử dụng các quy tắc khác giống như cách đánh chỉ số của một <code class="language-plaintext highlighter-rouge">list</code>:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">a</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="c1"># return first three elements
+</span><span class="n">array</span><span class="p">([</span> <span class="mf">0.</span> <span class="p">,</span>  <span class="mf">0.5</span><span class="p">,</span>  <span class="mf">1.</span> <span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">a</span><span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">:]</span> <span class="c1"># return last three elements
+</span><span class="n">array</span><span class="p">([</span> <span class="mf">3.5</span><span class="p">,</span>  <span class="mf">4.</span> <span class="p">,</span>  <span class="mf">4.5</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">4</span><span class="p">]</span> <span class="c1"># return elements with indexes 1, 2, 3 
+</span><span class="n">array</span><span class="p">([</span> <span class="mf">0.5</span><span class="p">,</span>  <span class="mf">1.</span> <span class="p">,</span>  <span class="mf">1.5</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p><a name="-ghi"></a></p>
+
+<h3 id="152-ghi">1.5.2. Ghi</h3>
+<p>Ta cũng có thể thay đổi giá trị của nhiều phần tử trong mảng. Ví dụ:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">a</span><span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">]]</span> <span class="o">=</span> <span class="mi">1</span> <span class="c1"># &lt;=&gt; a[1] = a[3] = a[5] = 1
+</span><span class="o">&gt;&gt;&gt;</span> <span class="n">a</span>
+<span class="n">array</span><span class="p">([</span> <span class="mf">0.</span> <span class="p">,</span>  <span class="mf">1.</span> <span class="p">,</span>  <span class="mf">1.</span> <span class="p">,</span>  <span class="mf">1.</span> <span class="p">,</span>  <span class="mf">2.</span> <span class="p">,</span>  <span class="mf">1.</span> <span class="p">,</span>  <span class="mf">3.</span> <span class="p">,</span>  <span class="mf">3.5</span><span class="p">,</span>  <span class="mf">4.</span> <span class="p">,</span>  <span class="mf">4.5</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">a</span><span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">:]</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">])</span> <span class="c1"># &lt;=&gt; a[-3] = 0, a[-2] = -1, a[-1] = -2
+</span><span class="o">&gt;&gt;&gt;</span> <span class="n">a</span>
+<span class="n">array</span><span class="p">([</span> <span class="mf">0.</span><span class="p">,</span>  <span class="mf">1.</span><span class="p">,</span>  <span class="mf">1.</span><span class="p">,</span>  <span class="mf">1.</span><span class="p">,</span>  <span class="mf">2.</span><span class="p">,</span>  <span class="mf">1.</span><span class="p">,</span>  <span class="mf">3.</span><span class="p">,</span>  <span class="mf">0.</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">a</span><span class="p">[::</span><span class="mi">2</span><span class="p">]</span> <span class="c1"># return all elements with even indexes 
+</span><span class="n">array</span><span class="p">([</span> <span class="mf">0.</span><span class="p">,</span>  <span class="mf">1.</span><span class="p">,</span>  <span class="mf">2.</span><span class="p">,</span>  <span class="mf">3.</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">a</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="c1"># reverse an array 
+</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">2.</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.</span><span class="p">,</span>  <span class="mf">0.</span><span class="p">,</span>  <span class="mf">3.</span><span class="p">,</span>  <span class="mf">1.</span><span class="p">,</span>  <span class="mf">2.</span><span class="p">,</span>  <span class="mf">1.</span><span class="p">,</span>  <span class="mf">1.</span><span class="p">,</span>  <span class="mf">1.</span><span class="p">,</span>  <span class="mf">0.</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p><a name="-doc-them"></a></p>
+
+<h3 id="153-đọc-thêm">1.5.3. Đọc thêm</h3>
+<p><a href="https://www.tutorialspoint.com/numpy/numpy_indexing_and_slicing.htm">Numpy Indexing and Slicing</a></p>
+
+<hr>
+
+<p><strong>Bài tập:</strong>
+Cho trước một số tự nhiên <code class="language-plaintext highlighter-rouge">n</code>. Tạo một mảng có <code class="language-plaintext highlighter-rouge">n</code> phần tử mà các phần tử có chỉ số chẵn (bắt đầu từ 0) là một cấp số cộng bắt đầu từ 2, công sai bằng -0.5; các phần tử có chỉ số lẻ bằng -1.</p>
+
+<p>Ví dụ:</p>
+
+<p>Với <code class="language-plaintext highlighter-rouge">n=4</code>, kết quả trả về là mảng <code class="language-plaintext highlighter-rouge">[ 2.  -1.   1.5 -1. ]</code>.
+Với <code class="language-plaintext highlighter-rouge">n=5</code>, kết quả trả về là mảng <code class="language-plaintext highlighter-rouge">[ 2.  -1.   1.5 -1.   1. ]</code>.</p>
+
+<hr>
+
+<p><a name="-tinh-toan-giua-cac-mang-mot-chieu-va-so-vo-huong"></a></p>
+
+<h2 id="16-tính-toán-giữa-các-mảng-một-chiều-và-số-vô-hướng">1.6. Tính toán giữa các mảng một chiều và số vô hướng</h2>
+<p><a name="-phep-toan-giua-mang-mot-chieu-voi-mot-so-vo-huong"></a></p>
+
+<h3 id="161-phép-toán-giữa-mảng-một-chiều-với-một-số-vô-hướng">1.6.1. Phép toán giữa mảng một chiều với một số vô hướng.</h3>
+
+<p>Để cộng/trừ/nhân/chia/luỹ thừa <strong>mọi phần tử</strong> một mảng 1 chiều <code class="language-plaintext highlighter-rouge">x</code> với một số vô hướng <code class="language-plaintext highlighter-rouge">a</code> ta chỉ cần lấy <code class="language-plaintext highlighter-rouge">x ? a</code>, hoặc <code class="language-plaintext highlighter-rouge">a ? x</code> trong đó <code class="language-plaintext highlighter-rouge">?</code> có thể thay bằng các phép tính cộng <code class="language-plaintext highlighter-rouge">+</code>, trừ <code class="language-plaintext highlighter-rouge">-</code>, nhân <code class="language-plaintext highlighter-rouge">*</code>, chia <code class="language-plaintext highlighter-rouge">/</code>, và luỹ thừa <code class="language-plaintext highlighter-rouge">**</code>.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">a</span> <span class="o">=</span> <span class="mi">3</span> 
+<span class="o">&gt;&gt;&gt;</span> <span class="n">x</span> <span class="o">+</span> <span class="n">a</span>
+<span class="n">array</span><span class="p">([</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="mi">6</span><span class="o">/</span><span class="n">x</span>
+<span class="n">array</span><span class="p">([</span><span class="mf">6.</span><span class="p">,</span> <span class="mf">3.</span><span class="p">,</span> <span class="mf">2.</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="mi">3</span><span class="o">**</span><span class="n">x</span>
+<span class="n">array</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">27</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p>Chú ý rằng về mặt toán học, <strong>không có phép chia cho vector</strong>. Tuy nhiên, trong Python, ta vẫn hiểu phép chia một số cho một mảng sẽ tương đương với lấy số đó chia cho từng phần tử trong mảng.</p>
+
+<p><a name="-phep-toan-giua-hai-mang-mot-chieu"></a></p>
+
+<h3 id="162-phép-toán-giữa-hai-mảng-một-chiều">1.6.2. Phép toán giữa hai mảng một chiều</h3>
+
+<p>Để có thể tính toán được hai mảng một chiều, số phần tử của hai mảng phải như nhau. Kết quả cũng là một mảng một chiều cùng chiều với hai mảng đó. Các phép toán <code class="language-plaintext highlighter-rouge">+, -, *, /, **</code> sẽ được thực hiện theo kiểu <em>element-wise</em>, tức lấy từng cặp phần tử tương ứng của hai mảng để tính toán rồi lấy kết quả. Ví dụ:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">x</span> <span class="o">*</span> <span class="n">y</span>
+<span class="n">array</span><span class="p">([</span><span class="mi">4</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">18</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">x</span> <span class="o">**</span> <span class="n">y</span>
+<span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">729</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p><a name="-cac-ham-toan-hoc"></a></p>
+
+<h3 id="163-các-hàm-toán-học">1.6.3. Các hàm toán học</h3>
+<p>Các hàm toán học trong numpy như: <code class="language-plaintext highlighter-rouge">np.abs, np.log, np.exp, np.sin, np.cos, np.tan</code> cũng áp dụng lên từng phần tử của mảng. Hàm <code class="language-plaintext highlighter-rouge">np.log</code> là logarit tự nhiên, hàm <code class="language-plaintext highlighter-rouge">np.exp</code> là hàm \(e^x\).</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">np</span><span class="p">.</span><span class="n">exp</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">array</span><span class="p">([</span>  <span class="mf">2.71828183</span><span class="p">,</span>   <span class="mf">7.3890561</span> <span class="p">,</span>  <span class="mf">20.08553692</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p>Hàm <code class="language-plaintext highlighter-rouge">np.sum(x)</code> sẽ trả về tổng các phần tử của mảng một chiều <code class="language-plaintext highlighter-rouge">x</code>.</p>
+
+<hr>
+
+<p><strong>Bài tập:</strong> Cho một mảng 1 chiều <code class="language-plaintext highlighter-rouge">x</code>, tính mảng <code class="language-plaintext highlighter-rouge">y</code> và <code class="language-plaintext highlighter-rouge">z</code> sao cho <code class="language-plaintext highlighter-rouge">y[i] = pi/2 - x[i]</code> và <code class="language-plaintext highlighter-rouge">z[i] = cos(x[i]) - sin(x[i])</code>. Sau đó trả về tổng các phần tử của <code class="language-plaintext highlighter-rouge">z</code></p>
+
+<hr>
+
+<p><a name="-norm-"></a></p>
+
+<h2 id="17-norm-1">1.7. Norm 1</h2>
+
+<p>Norm 1 của một vector \(\mathbf{x} \in \mathbb{R}^d\), kỹ hiệu là \(||\mathbf{x}||_1\), được định nghĩa tổng trị tuyệt đối các phần tử của vector đó: 
+\[
+||\mathbf{x}||_1 = |x_0| + |x_1| + \dots + |x_{d-1}| = \sum_{i = 0}^{d-1} |x_i |
+\]</p>
+
+<hr>
+<p><strong>Bài tập:</strong></p>
+
+<p>Viết hàm số tính tổng trị tuyệt đối các phần tử của một mảng một chiều.</p>
+
+<p>(Gợi ý: <code class="language-plaintext highlighter-rouge">np.abs</code>.)</p>
+
+<hr>
+
+<p><a name="-ham-softmax-cho-mang-mot-chieu"></a></p>
+
+<h2 id="18-hàm-softmax-cho-mảng-một-chiều">1.8. Hàm Softmax cho mảng một chiều</h2>
+<p><a href="../../../02/17/softmax/index.htm">Softmax Regression</a> là một trong số những thuật toán được sử dụng nhiều nhất trong các bài toán Classification. 
+Khi triển khai mô hình này, chúng ta cần lập trình hàm softmax. Cho một vector \(\mathbf{z} \in \mathbb{R}^d\). Hàm softmax khi áp dụng lên vector \(\mathbf{z}\) sẽ 
+tạo ra một vector \(\mathbf{a}\) cùng chiều với \(\mathbf{z}\) và phần tử thứ \(i\) (tính từ 0) của nó được xác định bởi: 
+\[
+a_i = \frac{\exp(z_i)}{\sum_{j=0}^{d-1} \exp(z_j)}
+\]
+với:
+\[
+\exp(u) = e^u
+\]
+Bạn đọc có thể chứng minh được các phần tử của \(\mathbf{a}\) đều nằm trong khoảng \((0, 1)\) và có tổng bằng 1. Vì vậy, vector \(\mathbf{a}\) còn được coi là vector
+xác suất, mỗi phần tử ứng với xác suất của một điểm dữ liệu thuộc vào một class nào đó.</p>
+
+<hr>
+<p><strong>Bài tập:</strong> 
+Hãy lập trình hàm softmax.</p>
+
+<p><em>Gợi ý:</em> Sử dụng hàm <code class="language-plaintext highlighter-rouge">np.exp()</code>.</p>
+
+<hr>
+
+<p><a name="-tich-vo-huong-cua-hai-vectors---norm-"></a></p>
+
+<h2 id="19-tích-vô-hướng-của-hai-vectors---norm-2">1.9. Tích vô hướng của hai vectors - Norm 2</h2>
+<p>Tích vô hướng (inner product) của hai vectors <code class="language-plaintext highlighter-rouge">x</code> và <code class="language-plaintext highlighter-rouge">y</code> có cùng số phần tử được định nghĩa như là: <code class="language-plaintext highlighter-rouge">np.sum(x*y)</code>, tức lấy <code class="language-plaintext highlighter-rouge">x</code> nhân với <code class="language-plaintext highlighter-rouge">y</code> theo element-wise rồi tính tổng các phần tử:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span> 
+<span class="o">&gt;&gt;&gt;</span> <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">np</span><span class="p">.</span><span class="nb">sum</span><span class="p">(</span><span class="n">x</span><span class="o">*</span><span class="n">y</span><span class="p">)</span>
+<span class="mf">3.0</span>
+</code></pre></div></div>
+
+<p>Trong numpy, còn hai cách khác để tính tích vô hướng:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">np</span><span class="p">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">x</span><span class="p">.</span><span class="n">dot</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="mf">3.0</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">np</span><span class="p">.</span><span class="n">dot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="mf">3.0</span>
+</code></pre></div></div>
+
+<hr>
+<p><strong>Bài tập</strong>: Tính norm 2 của một vector - vector này được biểu diễn dưới dạng mảng numpy một chiều. Norm 2 của một vector \(\mathbf{x}\), được ký hiệu là \(||\mathbf{x}||_2\), được định nghĩa là căn bậc hai của tổng bình phương các phần tử của nó. 
+\[
+||\mathbf{x}||_2 = \sqrt{x_0^2 + x_1^2 + \dots + x_{d-1}^2}
+\]
+trong đó: \(x_1, \dots, x_{d-1}\) là các phần tử của vector \(\mathbf{x} \in \mathbb{R}^d\).</p>
+
+<p>Norm 2 được sử dụng rất nhiều trong Machine Learning. Có một hàm khác giúp trực tiếp tính norm, chúng ta sẽ tìm hiểu sau.</p>
+
+<p>Tìm hiểu thêm: <a href="../../../../math/index.htm#-norms-chuan">Norm của vector và ma trận</a></p>
+
+<hr>
+
+<p><a name="-min-max-armin-argmax-cua-mang-mot-chieu"></a></p>
+
+<h2 id="110-min-max-armin-argmax-của-mảng-một-chiều">1.10. min, max, armin, argmax của mảng một chiều</h2>
+<p><a name="-min-max"></a></p>
+
+<h3 id="1101-min-max">1.10.1. min, max</h3>
+
+<p>Để tìm giá trị lớn nhất hay nhỏ nhất của mảng một chiều, chúng ta đơn giản sử dụng hàm <code class="language-plaintext highlighter-rouge">np.min</code> hoặc <code class="language-plaintext highlighter-rouge">np.max</code>. Ví dụ:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span> 
+<span class="o">&gt;&gt;&gt;</span> <span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">a</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mi">2</span> 
+<span class="o">&gt;&gt;&gt;</span> <span class="n">np</span><span class="p">.</span><span class="nb">min</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+<span class="o">-</span><span class="mi">2</span> 
+<span class="o">&gt;&gt;&gt;</span> <span class="n">np</span><span class="p">.</span><span class="nb">max</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+<span class="mi">8</span>
+</code></pre></div></div>
+<p>hoặc:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">a</span><span class="p">.</span><span class="nb">min</span><span class="p">()</span>
+<span class="o">-</span><span class="mi">2</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">a</span><span class="p">.</span><span class="nb">max</span><span class="p">()</span>
+<span class="mi">8</span>
+</code></pre></div></div>
+
+<p><a name="-argmin-argmax"></a></p>
+
+<h3 id="1102-argmin-argmax">1.10.2. argmin, argmax</h3>
+<p>Để tìm <strong>chỉ số</strong> mà tại đó mảng một chiều đạt giá trị nhỏ nhất hay lớn nhất, ta có thể sử dụng <code class="language-plaintext highlighter-rouge">np.argmin</code>, hoặc <code class="language-plaintext highlighter-rouge">np.argmax</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">np</span><span class="p">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+<span class="mi">9</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">np</span><span class="p">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+<span class="mi">8</span>
+</code></pre></div></div>
+<p>hoặc:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">&gt;&gt;&gt;</span> <span class="n">a</span><span class="p">.</span><span class="n">argmin</span><span class="p">()</span>
+<span class="mi">9</span>
+<span class="o">&gt;&gt;&gt;</span> <span class="n">a</span><span class="p">.</span><span class="n">argmax</span><span class="p">()</span>
+<span class="mi">8</span>
+</code></pre></div></div>
+
+<hr>
+<p><strong>Bài tập:</strong>
+Trong bài toán classification, sử dụng <a href="../../../02/17/softmax/index.htm">Softmax Regression</a>, giả sử ta đã tính 
+được xác suất để một điểm dữ liệu thuộc vào mỗi class. Các xác suất này được lưu dưới dạng một mảng một chiều mà phần tử thứ <code class="language-plaintext highlighter-rouge">i</code> là 
+xác suất để điểm dữ liệu rơi vào lớp <code class="language-plaintext highlighter-rouge">i</code>. Nhãn của dữ liệu được dự đoán là chỉ số của lớp mà điểm dữ liệu rơi vào với xác suất cao nhất. 
+Hãy viết một hàm số xác định chỉ số đó.</p>
+
+<p>Chú ý: Mảng chứa xác suất này thường được tính bằng cách áp dụng hàm softmax vào <em>score vector</em>. Hàm softmax giữ nguyên thứ tự của vector 
+đầu vào, vì vậy chỉ số của lớp có xác suất cao nhất cũng là chỉ số của lớp có score cao nhất. (Mời bạn đọc thêm 
+bài <a href="../../../02/17/softmax/index.htm">Softmax Regression</a> để biết thêm chi tiết).</p>
+
+<hr>
+
+<p><a name="softmax-ii---phien-ban-on-dinh"></a></p>
+
+<h2 id="softmax-ii---phiên-bản-ổn-định">Softmax II - Phiên bản ổn định</h2>
+<p>Nhắc lại công thức tính softmax của một vector \(\mathbf{z} \in \mathbb{R}^C\) (ở đây \(C\) là số lượng <em>lớp</em> trong bài toán phân lớp):
+\[
+a_i = \frac{\exp(z_i)}{\sum_{j=0}^{C-1} \exp(z_j)}, ~~ \forall i = 0, 1, \dots, C-1\]</p>
+
+<p>(Xem lại <a href="#/course/5990a766cdc6e32b3b4d0666/lesson/5990aa22cdc6e32b3b4d0667/6">Hàm Softmax cho mảng một chiều</a>.)</p>
+
+<p>Khi một trong các \(z_i\) quá lớn, việc tính toán \(\exp(z_i)\) có thể gây ra hiện tượng tràn số (overflow), ảnh hưởng lớn tới kết quả của hàm softmax. 
+Có một cách khắc phục hiện tượng này bằng cách dựa trên quan sát sau:</p>
+
+<p>\[
+\begin{eqnarray}
+\frac{\exp(z_i)}{\sum_{j=0}^{C-1} \exp(z_j)} = \frac{\exp(-b)\exp(z_i)}{\exp(-b)\sum_{j=0}^{C-1} \exp(z_j)}
+= \frac{\exp(z_i-b)}{\sum_{j=0}^{C-1} \exp(z_j-b)}
+\end{eqnarray}
+\]
+với \(b\) là một hằng số bất kỳ.</p>
+
+<p>Vậy một phương pháp đơn giản giúp khắc phục hiện tượng overflow là trừ tất cả các \(z_i\) đi một giá trị đủ lớn. 
+Trong thực nghiệm, giá trị đủ lớn này thường được chọn là \(c = \max_i z_i\), tức giá trị lớn nhất của \(z_i\).
+Vậy chúng ta có thể viết lại hàm <code class="language-plaintext highlighter-rouge">softmax</code> phía trên bằng cách trừ mỗi phần tử của \(\mathbf{z}\) đi giá trị lớn nhất giữa chúng. Ta có phiên bản ổn định hơn được gọi là <code class="language-plaintext highlighter-rouge">softmax_stable</code>.</p>
+
+<p>Đọc thêm <a href="../../../02/17/softmax/index.htm">Softmax Regression</a>.</p>
+
+<hr>
+
+<p><strong>Bài tập:</strong> 
+Dựa vào công thức phía trên, hay viết hàm <code class="language-plaintext highlighter-rouge">softmax_stable</code>, lấy đầu vào là một mảng một chiều (là score vector \(\mathbf{z}\)), trả về một mảng một chiều bao gồm toàn bộ các \(a_i\) theo công thức.
+So sánh kết quả tìm được với kết quả của hàm <code class="language-plaintext highlighter-rouge">softmax</code> đã thực hiện trước đây.</p>
+
+<p><strong>Sau khi đã ‘Nộp bài’ và nhận được kết quả chính xác</strong>, bạn hãy thử làm một thí nghiệm nhỏ dưới đây:</p>
+<ol>
+  <li>Thay dòng <code class="language-plaintext highlighter-rouge">offset = 1000</code> bằng <code class="language-plaintext highlighter-rouge">offset = 0</code>, chạy lại chương trình.</li>
+  <li>Sau khi chạy chương trình, cả hai hàm <code class="language-plaintext highlighter-rouge">softmax</code> và <code class="language-plaintext highlighter-rouge">softmax_stable</code> vẫn tính được ra kết quả. <code class="language-plaintext highlighter-rouge">nan</code> ở trên xảy ra vì \(e^{1000}\) là một số rất lớn, Python không lưu được số này nên 
+trả về <em>Not a Number</em>.</li>
+</ol>
+
+<p>Nói cách khác, hàm <code class="language-plaintext highlighter-rouge">softmax_stable</code> <strong>stable</strong> hơn hàm <code class="language-plaintext highlighter-rouge">softmax</code>.</p>
+
+<p><strong>Chú ý:</strong> Bạn có thể nhìn thấy thông báo ‘Kết quả không chính xác’, đừng quan tâm. Đây là câu trả về khi đáp án của bạn khác với đáp án <strong>ban đầu</strong>, tức khi <code class="language-plaintext highlighter-rouge">offset = 1000</code>.</p>
+
+<hr>
+
+
+</div>
+
+<hr> 
+<em>Nếu có câu hỏi, Bạn có thể để lại comment bên dưới hoặc trên <a href="https://www.facebook.com/groups/257768141347267/">Forum</a> để nhận được câu trả lời sớm hơn.</em>
+<br>
+<em>Bạn đọc có thể ủng hộ blog qua <a href="../../../../buymeacoffee/index.htm">'Buy me a cofee'</a> ở góc trên bên trái của blog.
+</em>
+
+<br>
+<em>Tôi vừa hoàn thành cuốn ebook 'Machine Learning cơ bản', bạn có thể đặt sách <a href="../../../../ebook/index.htm">tại đây</a>.
+
+Cảm ơn bạn.</em>
+
+<hr>
+
+<!-- previous and next posts -->
+<div class="PageNavigation">
+   
+      <a class="prev" style="color: #204081;" href="../../../09/24/fundaml/index.htm">&laquo; Giới thiệu trang web FundaML.com</a>
+   
+   
+      <a class="next" style="float: right; color: #204081;" href="../../20/fundaml_matrices/index.htm">FundaML 2: Làm việc với ma trận &raquo;</a>
+   
+</div>
+
+
+<!-- disqus comments -->
+
+      <hr>
+   
+<div id="disqus_thread"></div>
+<script type="text/javascript">
+  var disqus_shortname  = 'tiepvu';
+  var disqus_identifier = 'tiepvupsu.github.io' + '/2017/10/12/fundaml_vectors/';
+
+  (function() {
+    var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+    dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+    (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+  })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+    <script id="dsq-count-scr" src="../../../../count.js" async></script>
+
+
+
+
+
+   <!-- Start of StatCounter Code for Default Guide -->
+<script type="text/javascript">
+var sc_project=11485457; 
+var sc_invisible=0; 
+var sc_security="15e00109"; 
+var sc_text=2; 
+var scJsHost = (("https:" == document.location.protocol) ?
+"https://secure." : "http://www.");
+document.write("Total visits: <sc"+"ript type='text/javascript' src='" +
+scJsHost+
+"statcounter.com/counter/counter.js'> </"+"script>");
+</script>
+<noscript><div class="statcounter"><a title="web analytics" href="http://statcounter.com/" target="_blank"><img class="statcounter" src="../../../../11485457/0/15e00109/0/index.htm" alt="web
+analytics"></a> </div></noscript>
+<!-- End of StatCounter Code for Default Guide -->
+
+<!-- <script type="text/javascript" src="//cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script> -->
+
+<script type="text/javascript" async src="../../../../ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-MML-AM_CHTML">
+</script>
+<!-- 
+<script type="text/javascript" async
+  src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?...">
+</script> -->
+	        </div>
+	        <div class="col-md-2 hidden-xs hidden-sm">
+	        	
+          <!-- Google search -->
+<!--           <table border="0">
+          <div id = "top-widget" style="width: 252px; margin-left: -13.5px; margin-top: -10px; margin-bottom: -15px;">
+         <script>
+           (function() {
+             var cx = '012053542614118746585:ktgei4l2oek';
+             var gcse = document.createElement('script');
+             gcse.type = 'text/javascript';
+             gcse.async = true;
+             gcse.src = 'https://cse.google.com/cse.js?cx=' + cx;
+             var s = document.getElementsByTagName('script')[0];
+             s.parentNode.insertBefore(gcse, s);
+           })();
+         </script>
+         <gcse:search></gcse:search>
+          </div>
+          </table> -->
+
+          
+
+         <!--  
+          <nav>
+          
+            <div class="header">Latest by category</div>
+            <ul>
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2017/10/20/fundaml_vectors/">FundaML 3: Làm việc với các mảng ngẫu nhiên</a></li>
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2017/10/20/fundaml_matrices/">FundaML 2: Làm việc với ma trận</a></li>
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2017/10/12/fundaml_vectors/">FundaML 1: Làm việc với mảng một chiều</a></li>
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2017/09/24/fundaml/">Giới thiệu trang web FundaML.com</a></li>
+                  
+                
+              
+                
+              
+                
+              
+            </ul>
+          </nav>
+          
+
+
+
+          <nav>
+            <div class="header">Latest</div>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/lifesofar2/">Con đường học PhD của tôi</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/10/03/conv2d">Bài 37: Tích chập hai chiều</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/09/11/forum/">Giới thiệu Diễn đàn Machine Learning cơ bản</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/07/06/deeplearning/">Bài 36. Giới thiệu về Keras</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/06/22/deeplearning/">Bài 35: Lược sử Deep Learning</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/03/22/phuonghoagiang/">Bạn đọc viết: Con đường học Khoa học dữ liệu của một sinh viên Kinh tế</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/01/14/id3/">Bài 34: Decision Trees (1): Iterative Dichotomiser 3</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/08/31/evaluation/">Bài 33: Các phương pháp đánh giá một hệ thống phân lớp</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/10/20/fundaml_vectors/">FundaML 3: Làm việc với các mảng ngẫu nhiên</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/10/20/fundaml_matrices/">FundaML 2: Làm việc với ma trận</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/10/12/fundaml_vectors/">FundaML 1: Làm việc với mảng một chiều</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/09/24/fundaml/">Giới thiệu trang web FundaML.com</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/08/08/nbc/">Bài 32: Naive Bayes Classifier</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/08/05/phdlife/">PhD life 1: Quá trình viết và nhận xét các bài báo khoa học</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/07/17/mlemap/">Bài 31: Maximum Likelihood và Maximum A Posteriori estimation</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/lifesofar/">Con đường học Toán của tôi</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/07/09/prob/">Bài 30: Ôn tập Xác Suất cho Machine Learning</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/07/02/tl/">Quick Note 2: Transfer Learning cho bài toán phân loại ảnh</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/06/30/lda/">Bài 29: Linear Discriminant Analysis</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/06/22/qns1/">Quick Notes 1</a></li>
+              
+            </ul>
+          </nav> -->
+
+          <aside class="social">
+          <div class="header">Share</div>
+          <div class="share-page">
+    <!-- <b>Share this on:</b>  <br> -->
+
+    <!-- Facebook -->
+    <!-- <a href="https://facebook.com/sharer/sharer.php?u=https://machinelearningcoban.com/2017/10/12/fundaml_vectors/" rel="nofollow" target="_blank" title="Share on Facebook"><img src = "/assets/images/facebook.png" width="25"></a> -->
+
+    <div class="fb-share-button" data-href="https://machinelearningcoban.com/2017/10/12/fundaml_vectors/" data-layout="button_count" data-size="small" data-mobile-iframe="true"><a class="fb-xfbml-parse-ignore" target="_blank" href="https://facebook.com/sharer/sharer.php?u=https://machinelearningcoban.com/2017/10/12/fundaml_vectors/">Share</a></div>
+
+
+    <!-- Twitter -->
+    <!-- <a href="https://twitter.com/intent/tweet?text=FundaML 1: Làm việc với mảng một chiều&url=https://machinelearningcoban.com/2017/10/12/fundaml_vectors/&via=&related=" rel="nofollow" target="_blank" title="Share on Twitter" width="25" ><img src = "/assets/images/twitter.png" width="25"></a> -->
+
+    <!-- Google -->
+    <!-- <a href="https://plus.google.com/share?url=https://machinelearningcoban.com/2017/10/12/fundaml_vectors/" rel="nofollow" target="_blank" title="Share on Google+"><img src = "/assets/images/google.png" width="25"></a> -->
+
+    
+    <!-- LinkedIn -->
+    <!-- <a href="http://www.linkedin.com/shareArticle?mini=true&amp;url=https://machinelearningcoban.com/2017/10/12/fundaml_vectors/" target="_blank"> <img src="/assets/images/linkedin.png" alt="LinkedIn" width="25"/> -->
+    <!-- </a> -->
+
+    <!-- Email -->
+    <a href="../../../../cdn-cgi/l/email-protection.html#96a9c5e3f4fcf3f5e2abc5fffbe6faf3b6c5fef7e4f3b6d4e3e2e2f9f8e5b0f7fbe6add4f9f2efabdfb3a4a6e5f7e1b3a4a6e2feffe5b3a4a6f7f8f2b3a4a6e2fef9e3f1fee2b3a4a6f9f0b3a4a6eff9e3b7b3a4a6b6fee2e2e6e5acb9b9fbf7f5fefff8f3faf3f7e4f8fff8f1f5f9f4f7f8b8f5f9fbb9a4a6a7a1b9a7a6b9a7a4b9f0e3f8f2f7fbfac9e0f3f5e2f9e4e5b9">
+        <img src="../../../../assets/images/email.png" alt="Email" width="25">
+    </a>
+    <!-- Print -->
+    <a href="javascript:;" onclick="window.print()">
+        <img src="../../../../assets/images/print.png" alt="Print" width="25">
+    </a>
+   </div>
+          </aside>
+          
+           <nav>
+            <div class="header">Diễn đàn</div>
+            <a href="https://forum.machinelearningcoban.com">
+            <img width="100%" src="../../../../assets/latex/new_logo9-2.png">  </a>
+          </nav>
+          
+          <nav>
+            <div class="header">Interactive Learning</div>
+            <a href="https://fundaml.com">
+            <img width="100%" src="../../../../images/fundaml_web.png">  </a>
+          </nav>
+
+          <nav>
+          <div class="header" with="100%">Facebook page</div>
+          <!-- <a href = "https://www.facebook.com/machinelearningbasicvn/" target="_blank" title="Follow us"><img src = "/assets/images/facebook.png" width="30"></a> -->
+          <!-- facebook page -->
+
+         <div class="fb-page" data-href="https://www.facebook.com/machinelearningbasicvn/" data-width="250" data-small-header="false" data-adapt-container-width="true" data-hide-cover="false" data-show-facepile="false"><blockquote cite="https://www.facebook.com/machinelearningbasicvn/" class="fb-xfbml-parse-ignore"><a style="color: #204081" href="https://www.facebook.com/machinelearningbasicvn/">Machine Learning cơ bản</a></blockquote></div>
+          <!--end facebook page -->
+
+          </nav>
+          <nav>
+            <div class="header">Facebook group</div>
+            <a href="https://www.facebook.com/groups/257768141347267/">
+            <img width="100%" src="../../../../assets/14_mlp/multi_layers.png">  </a>
+          </nav>
+          
+
+
+          <nav>
+
+          <div class="header">Recommended books</div>
+            <ul>
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=1&cad=rja&uact=8&ved=0ahUKEwjd7Y_Q-tzTAhVISyYKHUXyCekQFggvMAA&url=http%3A%2F%2Fusers.isr.ist.utl.pt%2F~wurmd%2FLivros%2Fschool%2FBishop%2520-%2520Pattern%2520Recognition%2520And%2520Machine%2520Learning%2520-%2520Springer%2520%25202006.pdf&usg=AFQjCNEVQzQ_dEpxG4P7NamTWUXnVXzCng&sig2=H1WVtom4rq3uh8UfbGX4oA">"Pattern recognition and Machine Learning.", C. Bishop </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://github.com/tpn/pdfs/blob/master/The%20Elements%20of%20Statistical%20Learning%20-%20Data%20Mining%2C%20Inference%20and%20Prediction%20-%202nd%20Edition%20(ESLII_print4).pdf">"The Elements of Statistical Learning", T. Hastie et al.  </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://www.computervisionmodels.com/">"Computer Vision:  Models, Learning, and Inference", Simon J.D. Prince </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://stanford.edu/~boyd/cvxbook/">"Convex Optimization", Boyd and Vandenberghe</a></li>
+
+            </ul>
+          </nav>
+
+          <nav>
+          <div class="header">Recommended courses</div>
+
+          <ul>
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.coursera.org/learn/machine-learning?utm_source=gg&utm_medium=sem&campaignid=693373197&adgroupid=36745103515&device=c&keyword=machine%20learning%20andrew%20ng&matchtype=e&network=g&devicemodel=&adpostion=1t1&creativeid=156061453588&hide_mobile_promo&gclid=Cj0KEQjwt6fHBRDtm9O8xPPHq4gBEiQAdxotvNEC6uHwKB5Ik_W87b9mo-zTkmj9ietB4sI8-WWmc5UaAi6a8P8HAQ">"Machine Learning", Andrew Ng </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://web.stanford.edu/class/cs224n/">CS224n: Natural Language Processing with Deep Learning</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://cs231n.stanford.edu/">CS231n: Convolutional Neural Networks for Visual Recognition</a></li>           
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://web.stanford.edu/class/cs246/">CS246: Mining Massive Data Sets</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://web.stanford.edu/class/cs20si/syllabus.html">CS20SI: Tensorflow for Deep Learning Research </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.edx.org/course/introduction-computer-science-mitx-6-00-1x-10">Introduction to Computer Science and Programming Using Python</a></li>           
+
+            </ul>
+          </nav>
+
+          <nav>
+          <div class="header">Others</div>
+          <ul>
+              <li> <a style="text-align: left; color: #074B80;" href="https://github.com/ZuzooVn/machine-learning-for-software-engineers">Top-down learning path: Machine Learning for Software Engineers</a></li>
+              
+              <li> <a style="text-align: left; color: #074B80;" href="../../../02/02/howdoIcreatethisblog/index.htm">Blog này được tạo như thế nào?</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://thepresentwriter.com/chung-toi-da-apply-va-hoc-tien-si-nhu-the-nao-phan-1/">Chúng tôi đã apply và học tiến sỹ như thế nào? (1/2)</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://thepresentwriter.com/chung-toi-da-apply-va-hoc-tien-si-nhu-the-nao-phan-2/">Chúng tôi đã apply và học tiến sỹ như thế nào? (2/2)</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://machinelearningmastery.com/inspirational-applications-deep-learning/">8 Inspirational Applications of Deep Learning</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="../../../../~dattorro/matrixcalc.pdf">Matrix calculus</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://github.com/aymericdamien/TensorFlow-Examples">TensorFlow-Examples</a></li>
+              
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.forbes.com/sites/quora/2017/04/05/eight-easy-steps-to-get-started-learning-artificial-intelligence/#53c29fa5b117">Eight Easy Steps To Get Started Learning Artificial Intelligence</a></li>
+              <li> <a style="text-align: left; color: #074B80;" href="https://adeshpande3.github.io/adeshpande3.github.io/The-9-Deep-Learning-Papers-You-Need-To-Know-About.html">The 9 Deep Learning Papers You Need To Know About</a></li>
+
+                     
+
+            </ul>
+          </nav>
+          <!-- <img style = "transform: scaleX(1); width:100%; margin-left:00px;position: absolute;" src = "/images/mai.jpg"> -->
+         
+         <!--   
+            <nav>
+              <div class="header">Previous by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #074B80;" href="/2017/09/24/fundaml/">Giới thiệu trang web FundaML.com</a></li>
+              </ul>
+            </nav>
+           
+           
+            <nav>
+              <div class="header">Next by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #204081;" href="/2017/10/20/fundaml_matrices/">FundaML 2: Làm việc với ma trận</a></li>
+              </ul>
+            </nav>
+            -->
+	        <!-- <img style = "transform: scaleX(1); width:250%; margin-left:-100px;" src = "/images/dao.jpg"> -->
+	        <!-- <a href ="https://www.facebook.com/masspvn/?fref=nf&pnref=story">MaSSP</a> -->
+	        </div>
+      	</div>
+    </div>
+<script data-cfasync="false" src="../../../../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script></body>
+
+</html>

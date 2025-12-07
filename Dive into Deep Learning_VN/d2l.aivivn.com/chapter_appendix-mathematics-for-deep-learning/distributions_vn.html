@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+  
+<!-- Mirrored from d2l.aivivn.com/chapter_appendix-mathematics-for-deep-learning/distributions_vn.html by HTTrack Website Copier/3.x [XR&CO'2014], Mon, 16 Oct 2023 12:50:38 GMT -->
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    
+    <title>18.8. Các Phân phối Xác suất &#8212; Đắm mình vào Học Sâu 0.14.4 documentation</title>
+
+    <link rel="stylesheet" href="../_static/basic.css" type="text/css" />
+    <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="../_static/d2l.css" />
+    <link rel="stylesheet" href="../_static/material-design-lite-1.3.0/material.blue-deep_orange.min.css" type="text/css" />
+    <link rel="stylesheet" href="../_static/sphinx_materialdesign_theme.css" type="text/css" />
+    <link rel="stylesheet" href="../_static/fontawesome/all.css" type="text/css" />
+    <link rel="stylesheet" href="../_static/fonts.css" type="text/css" />
+    <script id="documentation_options" data-url_root="../" src="../_static/documentation_options.js"></script>
+    <script src="../_static/jquery.js"></script>
+    <script src="../_static/underscore.js"></script>
+    <script src="../_static/doctools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../_static/d2l.js"></script>
+    <script async="async" src="../../cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/latestdda6.js?config=TeX-AMS-MML_HTMLorMML"></script>
+    <link rel="shortcut icon" href="../_static/favicon.png"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="18.9. Bộ phân loại Naive Bayes" href="naive-bayes_vn.html" />
+    <link rel="prev" title="18.7. Hợp lý Cực đại" href="maximum-likelihood_vn.html" /> 
+  </head>
+<body>
+    <div class="mdl-layout mdl-js-layout mdl-layout--fixed-header mdl-layout--fixed-drawer"><header class="mdl-layout__header mdl-layout__header--waterfall ">
+    <div class="mdl-layout__header-row">
+        
+        <nav class="mdl-navigation breadcrumb">
+            <a class="mdl-navigation__link" href="index_vn.html"><span class="section-number">18. </span>Phụ lục: Toán học cho Học Sâu</a><i class="material-icons">navigate_next</i>
+            <a class="mdl-navigation__link is-active"><span class="section-number">18.8. </span>Các Phân phối Xác suất</a>
+        </nav>
+        <div class="mdl-layout-spacer"></div>
+        <nav class="mdl-navigation">
+        
+<form class="form-inline pull-sm-right" action="https://d2l.aivivn.com/search.html" method="get">
+      <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable mdl-textfield--floating-label mdl-textfield--align-right">
+        <label id="quick-search-icon" class="mdl-button mdl-js-button mdl-button--icon"  for="waterfall-exp">
+          <i class="material-icons">search</i>
+        </label>
+        <div class="mdl-textfield__expandable-holder">
+          <input class="mdl-textfield__input" type="text" name="q"  id="waterfall-exp" placeholder="Search" />
+          <input type="hidden" name="check_keywords" value="yes" />
+          <input type="hidden" name="area" value="default" />
+        </div>
+      </div>
+      <div class="mdl-tooltip" data-mdl-for="quick-search-icon">
+      Quick search
+      </div>
+</form>
+        
+<a id="button-show-source"
+    class="mdl-button mdl-js-button mdl-button--icon"
+    href="../_sources/chapter_appendix-mathematics-for-deep-learning/distributions_vn.rst.txt" rel="nofollow">
+  <i class="material-icons">code</i>
+</a>
+<div class="mdl-tooltip" data-mdl-for="button-show-source">
+Show Source
+</div>
+        </nav>
+    </div>
+    <div class="mdl-layout__header-row header-links">
+      <div class="mdl-layout-spacer"></div>
+      <nav class="mdl-navigation">
+          
+              <a  class="mdl-navigation__link" href="https://github.com/aivivn/d2l-vn">
+                  <i class="fab fa-github"></i>
+                  GitHub
+              </a>
+          
+              <a  class="mdl-navigation__link" href="https://forum.machinelearningcoban.com/">
+                  <i class="fab fa-discourse"></i>
+                  Forum
+              </a>
+          
+              <a  class="mdl-navigation__link" href="https://www.d2l.ai/">
+                  <i class="fas fa-external-link-alt"></i>
+                  English
+              </a>
+      </nav>
+    </div>
+</header><header class="mdl-layout__drawer">
+    
+          <!-- Title -->
+      <span class="mdl-layout-title">
+          <a class="title" href="../index.html">
+              <img class="logo" src="../_static/logo-with-text-vi.png" alt="Đắm mình vào Học Sâu"/>
+          </a>
+      </span>
+    
+    
+      <div class="globaltoc">
+        <span class="mdl-layout-title toc">Table Of Contents</span>
+        
+        
+            
+            <nav class="mdl-navigation">
+                <ul>
+<li class="toctree-l1"><a class="reference internal" href="../intro_vn.html">Giới thiệu từ nhóm dịch</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_preface/index_vn.html">Lời nói đầu</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_install/index_vn.html">Cài đặt</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_notation/index_vn.html">Ký hiệu</a></li>
+</ul>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../chapter_introduction/index_vn.html">1. Giới thiệu</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_preliminaries/index_vn.html">2. Sơ bộ</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_preliminaries/ndarray_vn.html">2.1. Thao tác với Dữ liệu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_preliminaries/pandas_vn.html">2.2. Tiền xử lý dữ liệu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_preliminaries/linear-algebra_vn.html">2.3. Đại số tuyến tính</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_preliminaries/calculus_vn.html">2.4. Giải tích</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_preliminaries/autograd_vn.html">2.5. Tính vi phân Tự động</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_preliminaries/probability_vn.html">2.6. Xác suất</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_preliminaries/lookup-api_vn.html">2.7. Tài liệu</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_linear-networks/index_vn.html">3. Mạng nơ-ron Tuyến tính</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_linear-networks/linear-regression_vn.html">3.1. Hồi quy Tuyến tính</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_linear-networks/linear-regression-scratch_vn.html">3.2. Lập trình Hồi quy Tuyến tính từ đầu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_linear-networks/linear-regression-gluon_vn.html">3.3. Cách lập trình súc tích Hồi quy Tuyến tính</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_linear-networks/softmax-regression_vn.html">3.4. Hồi quy Softmax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_linear-networks/fashion-mnist_vn.html">3.5. Bộ dữ liệu Phân loại Ảnh (Fashion-MNIST)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_linear-networks/softmax-regression-scratch_vn.html">3.6. Lập trình Hồi quy Sofmax từ đầu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_linear-networks/softmax-regression-gluon_vn.html">3.7. Cách lập trình súc tích Hồi quy Softmax</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_multilayer-perceptrons/index_vn.html">4. Perceptron Đa tầng</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/mlp_vn.html">4.1. Perceptron đa tầng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/mlp-scratch_vn.html">4.2. Lập trình Perceptron Đa tầng từ đầu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/mlp-gluon_vn.html">4.3. Cách lập trình súc tích Perceptron Đa tầng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/underfit-overfit_vn.html">4.4. Lựa Chọn Mô Hình, Dưới Khớp và Quá Khớp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/weight-decay_vn.html">4.5. Suy giảm trọng số</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/dropout_vn.html">4.6. Dropout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/backprop_vn.html">4.7. Lan truyền xuôi, Lan truyền ngược và Đồ thị tính toán</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/numerical-stability-and-init_vn.html">4.8. Ổn định Số học và Khởi tạo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/environment_vn.html">4.9. Cân nhắc tới Môi trường</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/kaggle-house-price_vn.html">4.10. Dự đoán Giá Nhà trên Kaggle</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_deep-learning-computation/index_vn.html">5. Tính toán Học sâu</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_deep-learning-computation/model-construction_vn.html">5.1. Tầng và Khối</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_deep-learning-computation/parameters_vn.html">5.2. Quản lý Tham số</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_deep-learning-computation/deferred-init_vn.html">5.3. Khởi tạo trễ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_deep-learning-computation/custom-layer_vn.html">5.4. Các tầng Tuỳ chỉnh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_deep-learning-computation/read-write_vn.html">5.5. Đọc/Ghi tệp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_deep-learning-computation/use-gpu_vn.html">5.6. GPU</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_convolutional-neural-networks/index_vn.html">6. Mạng Nơ-ron Tích chập</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-neural-networks/why-conv_vn.html">6.1. Từ Tầng Kết nối Dày đặc đến phép Tích chập</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-neural-networks/conv-layer_vn.html">6.2. Phép Tích chập cho Ảnh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-neural-networks/padding-and-strides_vn.html">6.3. Đệm và Sải Bước</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-neural-networks/channels_vn.html">6.4. Đa kênh Đầu vào và Đầu ra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-neural-networks/pooling_vn.html">6.5. Gộp (<em>Pooling</em>)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-neural-networks/lenet_vn.html">6.6. Mạng Nơ-ron Tích chập (LeNet)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_convolutional-modern/index_vn.html">7. Mạng Nơ-ron Tích chập Hiện đại</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-modern/alexnet_vn.html">7.1. Mạng Nơ-ron Tích chập Sâu (AlexNet)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-modern/vgg_vn.html">7.2. Mạng sử dụng Khối (VGG)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-modern/nin_vn.html">7.3. Mạng trong Mạng (<em>Network in Network - NiN</em>)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-modern/googlenet_vn.html">7.4. Mạng nối song song (GoogLeNet)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-modern/batch-norm_vn.html">7.5. Chuẩn hoá theo batch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-modern/resnet_vn.html">7.6. Mạng phần dư (ResNet)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-modern/densenet_vn.html">7.7. Mạng Tích chập Kết nối Dày đặc (DenseNet)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_recurrent-neural-networks/index_vn.html">8. Mạng Nơ-ron Hồi tiếp</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-neural-networks/sequence_vn.html">8.1. Mô hình chuỗi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-neural-networks/text-preprocessing_vn.html">8.2. Tiền Xử lý Dữ liệu Văn bản</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-neural-networks/language-models-and-dataset_vn.html">8.3. Mô hình Ngôn ngữ và Tập dữ liệu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-neural-networks/rnn_vn.html">8.4. Mạng nơ-ron Hồi tiếp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-neural-networks/rnn-scratch_vn.html">8.5. Lập trình Mạng nơ-ron Hồi tiếp từ đầu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-neural-networks/rnn-gluon_vn.html">8.6. Lập trình súc tích Mạng nơ-ron Hồi tiếp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-neural-networks/bptt_vn.html">8.7. Lan truyền Ngược qua Thời gian</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_recurrent-modern/index_vn.html">9. Mạng Nơ-ron Hồi tiếp Hiện đại</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-modern/gru_vn.html">9.1. Nút Hồi tiếp có Cổng (GRU)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-modern/lstm_vn.html">9.2. Bộ nhớ Ngắn hạn Dài (LSTM)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-modern/deep-rnn_vn.html">9.3. Mạng Nơ-ron Hồi tiếp Sâu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-modern/bi-rnn_vn.html">9.4. Mạng Nơ-ron Hồi tiếp Hai chiều</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-modern/machine-translation-and-dataset_vn.html">9.5. Dịch Máy và Tập dữ liệu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-modern/encoder-decoder_vn.html">9.6. Kiến trúc Mã hoá - Giải mã</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-modern/seq2seq_vn.html">9.7. Chuỗi sang Chuỗi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-modern/beam-search_vn.html">9.8. Tìm kiếm Chùm</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_attention-mechanisms/index_vn.html">10. Cơ chế Tập trung</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_attention-mechanisms/attention_vn.html">10.1. Cơ chế Tập trung</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_attention-mechanisms/seq2seq-attention_vn.html">10.2. Chuỗi sang Chuỗi áp dụng Cơ chế Tập trung</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_attention-mechanisms/transformer_vn.html">10.3. Kiến trúc Transformer</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_optimization/index_vn.html">11. Thuật toán Tối ưu</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/optimization-intro_vn.html">11.1. Tối ưu và Học sâu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/optimization-intro_vn.html#cac-thach-thuc-cua-toi-uu-trong-hoc-sau">11.2. Các Thách thức của Tối ưu trong Học sâu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/optimization-intro_vn.html#cac-vung-cuc-tieu">11.3. Các vùng Cực tiểu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/optimization-intro_vn.html#cac-diem-yen-ngua">11.4. Các điểm Yên ngựa</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/optimization-intro_vn.html#tieu-bien-gradient">11.5. Tiêu biến Gradient</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/convexity_vn.html">11.6. Tính lồi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/gd_vn.html">11.7. Hạ Gradient</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/sgd_vn.html">11.8. Hạ Gradient Ngẫu nhiên</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/minibatch-sgd_vn.html">11.9. Hạ Gradient Ngẫu nhiên theo Minibatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/momentum_vn.html">11.10. Động lượng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/adagrad_vn.html">11.11. Adagrad</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/rmsprop_vn.html">11.12. RMSProp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/adadelta_vn.html">11.13. Adadelta</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/adam_vn.html">11.14. Adam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/lr-scheduler_vn.html">11.15. Định thời Tốc độ Học</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_computational-performance/index_vn.html">12. Hiệu năng Tính toán</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computational-performance/hybridize_vn.html">12.1. Trình biên dịch và Trình thông dịch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computational-performance/async-computation_vn.html">12.2. Tính toán Bất đồng bộ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computational-performance/auto-parallelism_vn.html">12.3. Song song hóa Tự động</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computational-performance/hardware_vn.html">12.4. Phần cứng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computational-performance/multiple-gpus_vn.html">12.5. Huấn luyện đa GPU</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computational-performance/multiple-gpus-concise_vn.html">12.6. Cách lập trình Súc tích đa GPU</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computational-performance/parameterserver_vn.html">12.7. Máy chủ Tham số</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_computer-vision/index_vn.html">13. Thị giác Máy tính</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/image-augmentation_vn.html">13.1. Tăng cường Ảnh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/fine-tuning_vn.html">13.2. Tinh Chỉnh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/bounding-box_vn.html">13.3. Phát hiện Vật thể và Khoanh vùng Đối tượng (Khung chứa)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/anchor_vn.html">13.4. Khung neo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/multiscale-object-detection_vn.html">13.5. Phát hiện Vật thể Đa tỷ lệ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/object-detection-dataset_vn.html">13.6. Tập dữ liệu Phát hiện Đối tượng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/ssd_vn.html">13.7. Phát hiện Nhiều khung Một lượt (SSD)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/rcnn_vn.html">13.8. CNN theo Vùng (R-CNN)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/semantic-segmentation-and-dataset_vn.html">13.9. Phân vùng theo Ngữ nghĩa và Tập dữ liệu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/transposed-conv_vn.html">13.10. Tích chập Chuyển vị</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/fcn_vn.html">13.11. Mạng Tích chập Đầy đủ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/neural-style_vn.html">13.12. Truyền tải Phong cách Nơ-ron</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/kaggle-cifar10_vn.html">13.13. Phân loại ảnh (CIFAR-10) trên Kaggle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/kaggle-dog_vn.html">13.14. Nhận diện Giống Chó (ImageNet Dogs) trên Kaggle</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/index_vn.html">14. Xử lý Ngôn ngữ Tự nhiên: Tiền Huấn luyện</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/word2vec_vn.html">14.1. Embedding Từ (word2vec)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/approx-training_vn.html">14.2. Huấn luyện Gần đúng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/word-embedding-dataset_vn.html">14.3. Tập dữ liệu để Tiền Huấn luyện Embedding Từ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/word2vec-pretraining_vn.html">14.4. Tiền huấn luyện word2vec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/glove_vn.html">14.5. Embedding từ với Vector Toàn cục (GloVe)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/subword-embedding_vn.html">14.6. Embedding từ con</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/similarity-analogy_vn.html">14.7. Tìm kiếm từ Đồng nghĩa và Loại suy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/bert_vn.html">14.8. Biểu diễn Mã hóa hai chiều từ Transformer (BERT)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/bert-dataset_vn.html">14.9. Tập dữ liệu để Tiền huấn luyện BERT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/bert-pretraining_vn.html">14.10. Tiền Huấn luyện BERT</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_natural-language-processing-applications/index_vn.html">15. Xử lý Ngôn ngữ Tự nhiên: Ứng dụng</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-applications/sentiment-analysis-and-dataset_vn.html">15.1. Tác vụ Phân tích Cảm xúc và Bộ Dữ liệu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-applications/sentiment-analysis-rnn_vn.html">15.2. Phân tích Cảm xúc: Sử dụng Mạng Nơ-ron Hồi tiếp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-applications/sentiment-analysis-cnn_vn.html">15.3. Phân tích Cảm xúc: Sử dụng Mạng Nơ-ron Tích Chập</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-applications/natural-language-inference-and-dataset_vn.html">15.4. Suy luận ngôn ngữ tự nhiên và Tập dữ liệu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-applications/natural-language-inference-attention_vn.html">15.5. Suy luận Ngôn ngữ Tự nhiên: Sử dụng Cơ chế Tập trung</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-applications/finetuning-bert_vn.html">15.6. Tinh chỉnh BERT cho các Ứng dụng Cấp Chuỗi và Cấp Token</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-applications/natural-language-inference-bert_vn.html">15.7. Suy luận Ngôn ngữ Tự nhiên: Tinh chỉnh BERT</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_recommender-systems/index_vn.html">16. Hệ thống Đề xuất</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/recsys-intro_vn.html">16.1. Tổng quan về Hệ thống Đề xuất</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/movielens_vn.html">16.2. Tập dữ liệu MovieLens</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/mf_vn.html">16.3. Phân rã Ma trận</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/autorec_vn.html">16.4. AutoRec: Dự đoán Đánh giá với Bộ tự Mã hóa</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/ranking_vn.html">16.5. Cá nhân hóa Xếp hạng trong Hệ thống Đề xuất</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/neumf_vn.html">16.6. Lọc Cộng tác Nơ-ron cho Cá nhân hóa Xếp hạng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/seqrec_vn.html">16.7. Hệ thống Đề xuất có Nhận thức về Chuỗi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/ctr_vn.html">16.8. Hệ thống Đề xuất Giàu Đặc trưng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/fm_vn.html">16.9. Máy Phân rã ma trận</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/deepfm_vn.html">16.10. Máy Phân rã Ma trận Sâu</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_generative-adversarial-networks/index_vn.html">17. Mạng Đối sinh</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_generative-adversarial-networks/gan_vn.html">17.1. Mạng Đối sinh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_generative-adversarial-networks/dcgan_vn.html">17.2. Mạng Đối sinh Tích chập Sâu</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index_vn.html">18. Phụ lục: Toán học cho Học Sâu</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="geometry-linear-algebraic-ops_vn.html">18.1. Các phép toán Hình học và Đại số Tuyến tính</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eigendecomposition_vn.html">18.2. Phân rã trị riêng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="single-variable-calculus_vn.html">18.3. Giải tích một biến</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multivariable-calculus_vn.html">18.4. Giải tích Nhiều biến</a></li>
+<li class="toctree-l2"><a class="reference internal" href="integral-calculus_vn.html">18.5. Giải tích Tích phân</a></li>
+<li class="toctree-l2"><a class="reference internal" href="random-variables_vn.html">18.6. Biến Ngẫu nhiên</a></li>
+<li class="toctree-l2"><a class="reference internal" href="maximum-likelihood_vn.html">18.7. Hợp lý Cực đại</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">18.8. Các Phân phối Xác suất</a></li>
+<li class="toctree-l2"><a class="reference internal" href="naive-bayes_vn.html">18.9. Bộ phân loại Naive Bayes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="statistics_vn.html">18.10. Thống kê</a></li>
+<li class="toctree-l2"><a class="reference internal" href="information-theory_vn.html">18.11. Lý thuyết Thông tin</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_appendix-tools-for-deep-learning/index_vn.html">19. Phụ lục: Công cụ cho Học Sâu</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_appendix-tools-for-deep-learning/jupyter_vn.html">19.1. Sử dụng Jupyter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_appendix-tools-for-deep-learning/sagemaker_vn.html">19.2. Sử dụng Amazon SageMaker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_appendix-tools-for-deep-learning/aws_vn.html">19.3. Sử dụng Máy ảo AWS EC2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_appendix-tools-for-deep-learning/colab_vn.html">19.4. Sử dụng Google Colab</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_appendix-tools-for-deep-learning/selecting-servers-gpus_vn.html">19.5. Lựa chọn Máy chủ &amp; GPU</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_appendix-tools-for-deep-learning/contributing_vn.html">19.6. Đóng góp cho Quyển sách</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_appendix-tools-for-deep-learning/d2l_vn.html">19.7. Tài liệu API của <code class="docutils literal notranslate"><span class="pre">d2l</span></code></a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_references/zreferences.html">Tài liệu tham khảo</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Bảng thuật ngữ</a></li>
+</ul>
+
+            </nav>
+        
+        </div>
+    
+</header>
+        <main class="mdl-layout__content" tabIndex="0">
+
+	<script type="text/javascript" src="../_static/sphinx_materialdesign_theme.js"></script>
+    <header class="mdl-layout__drawer">
+    
+          <!-- Title -->
+      <span class="mdl-layout-title">
+          <a class="title" href="../index.html">
+              <img class="logo" src="../_static/logo-with-text-vi.png" alt="Đắm mình vào Học Sâu"/>
+          </a>
+      </span>
+    
+    
+      <div class="globaltoc">
+        <span class="mdl-layout-title toc">Table Of Contents</span>
+        
+        
+            
+            <nav class="mdl-navigation">
+                <ul>
+<li class="toctree-l1"><a class="reference internal" href="../intro_vn.html">Giới thiệu từ nhóm dịch</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_preface/index_vn.html">Lời nói đầu</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_install/index_vn.html">Cài đặt</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_notation/index_vn.html">Ký hiệu</a></li>
+</ul>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../chapter_introduction/index_vn.html">1. Giới thiệu</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_preliminaries/index_vn.html">2. Sơ bộ</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_preliminaries/ndarray_vn.html">2.1. Thao tác với Dữ liệu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_preliminaries/pandas_vn.html">2.2. Tiền xử lý dữ liệu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_preliminaries/linear-algebra_vn.html">2.3. Đại số tuyến tính</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_preliminaries/calculus_vn.html">2.4. Giải tích</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_preliminaries/autograd_vn.html">2.5. Tính vi phân Tự động</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_preliminaries/probability_vn.html">2.6. Xác suất</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_preliminaries/lookup-api_vn.html">2.7. Tài liệu</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_linear-networks/index_vn.html">3. Mạng nơ-ron Tuyến tính</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_linear-networks/linear-regression_vn.html">3.1. Hồi quy Tuyến tính</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_linear-networks/linear-regression-scratch_vn.html">3.2. Lập trình Hồi quy Tuyến tính từ đầu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_linear-networks/linear-regression-gluon_vn.html">3.3. Cách lập trình súc tích Hồi quy Tuyến tính</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_linear-networks/softmax-regression_vn.html">3.4. Hồi quy Softmax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_linear-networks/fashion-mnist_vn.html">3.5. Bộ dữ liệu Phân loại Ảnh (Fashion-MNIST)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_linear-networks/softmax-regression-scratch_vn.html">3.6. Lập trình Hồi quy Sofmax từ đầu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_linear-networks/softmax-regression-gluon_vn.html">3.7. Cách lập trình súc tích Hồi quy Softmax</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_multilayer-perceptrons/index_vn.html">4. Perceptron Đa tầng</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/mlp_vn.html">4.1. Perceptron đa tầng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/mlp-scratch_vn.html">4.2. Lập trình Perceptron Đa tầng từ đầu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/mlp-gluon_vn.html">4.3. Cách lập trình súc tích Perceptron Đa tầng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/underfit-overfit_vn.html">4.4. Lựa Chọn Mô Hình, Dưới Khớp và Quá Khớp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/weight-decay_vn.html">4.5. Suy giảm trọng số</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/dropout_vn.html">4.6. Dropout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/backprop_vn.html">4.7. Lan truyền xuôi, Lan truyền ngược và Đồ thị tính toán</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/numerical-stability-and-init_vn.html">4.8. Ổn định Số học và Khởi tạo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/environment_vn.html">4.9. Cân nhắc tới Môi trường</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_multilayer-perceptrons/kaggle-house-price_vn.html">4.10. Dự đoán Giá Nhà trên Kaggle</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_deep-learning-computation/index_vn.html">5. Tính toán Học sâu</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_deep-learning-computation/model-construction_vn.html">5.1. Tầng và Khối</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_deep-learning-computation/parameters_vn.html">5.2. Quản lý Tham số</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_deep-learning-computation/deferred-init_vn.html">5.3. Khởi tạo trễ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_deep-learning-computation/custom-layer_vn.html">5.4. Các tầng Tuỳ chỉnh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_deep-learning-computation/read-write_vn.html">5.5. Đọc/Ghi tệp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_deep-learning-computation/use-gpu_vn.html">5.6. GPU</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_convolutional-neural-networks/index_vn.html">6. Mạng Nơ-ron Tích chập</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-neural-networks/why-conv_vn.html">6.1. Từ Tầng Kết nối Dày đặc đến phép Tích chập</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-neural-networks/conv-layer_vn.html">6.2. Phép Tích chập cho Ảnh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-neural-networks/padding-and-strides_vn.html">6.3. Đệm và Sải Bước</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-neural-networks/channels_vn.html">6.4. Đa kênh Đầu vào và Đầu ra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-neural-networks/pooling_vn.html">6.5. Gộp (<em>Pooling</em>)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-neural-networks/lenet_vn.html">6.6. Mạng Nơ-ron Tích chập (LeNet)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_convolutional-modern/index_vn.html">7. Mạng Nơ-ron Tích chập Hiện đại</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-modern/alexnet_vn.html">7.1. Mạng Nơ-ron Tích chập Sâu (AlexNet)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-modern/vgg_vn.html">7.2. Mạng sử dụng Khối (VGG)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-modern/nin_vn.html">7.3. Mạng trong Mạng (<em>Network in Network - NiN</em>)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-modern/googlenet_vn.html">7.4. Mạng nối song song (GoogLeNet)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-modern/batch-norm_vn.html">7.5. Chuẩn hoá theo batch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-modern/resnet_vn.html">7.6. Mạng phần dư (ResNet)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_convolutional-modern/densenet_vn.html">7.7. Mạng Tích chập Kết nối Dày đặc (DenseNet)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_recurrent-neural-networks/index_vn.html">8. Mạng Nơ-ron Hồi tiếp</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-neural-networks/sequence_vn.html">8.1. Mô hình chuỗi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-neural-networks/text-preprocessing_vn.html">8.2. Tiền Xử lý Dữ liệu Văn bản</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-neural-networks/language-models-and-dataset_vn.html">8.3. Mô hình Ngôn ngữ và Tập dữ liệu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-neural-networks/rnn_vn.html">8.4. Mạng nơ-ron Hồi tiếp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-neural-networks/rnn-scratch_vn.html">8.5. Lập trình Mạng nơ-ron Hồi tiếp từ đầu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-neural-networks/rnn-gluon_vn.html">8.6. Lập trình súc tích Mạng nơ-ron Hồi tiếp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-neural-networks/bptt_vn.html">8.7. Lan truyền Ngược qua Thời gian</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_recurrent-modern/index_vn.html">9. Mạng Nơ-ron Hồi tiếp Hiện đại</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-modern/gru_vn.html">9.1. Nút Hồi tiếp có Cổng (GRU)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-modern/lstm_vn.html">9.2. Bộ nhớ Ngắn hạn Dài (LSTM)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-modern/deep-rnn_vn.html">9.3. Mạng Nơ-ron Hồi tiếp Sâu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-modern/bi-rnn_vn.html">9.4. Mạng Nơ-ron Hồi tiếp Hai chiều</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-modern/machine-translation-and-dataset_vn.html">9.5. Dịch Máy và Tập dữ liệu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-modern/encoder-decoder_vn.html">9.6. Kiến trúc Mã hoá - Giải mã</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-modern/seq2seq_vn.html">9.7. Chuỗi sang Chuỗi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recurrent-modern/beam-search_vn.html">9.8. Tìm kiếm Chùm</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_attention-mechanisms/index_vn.html">10. Cơ chế Tập trung</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_attention-mechanisms/attention_vn.html">10.1. Cơ chế Tập trung</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_attention-mechanisms/seq2seq-attention_vn.html">10.2. Chuỗi sang Chuỗi áp dụng Cơ chế Tập trung</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_attention-mechanisms/transformer_vn.html">10.3. Kiến trúc Transformer</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_optimization/index_vn.html">11. Thuật toán Tối ưu</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/optimization-intro_vn.html">11.1. Tối ưu và Học sâu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/optimization-intro_vn.html#cac-thach-thuc-cua-toi-uu-trong-hoc-sau">11.2. Các Thách thức của Tối ưu trong Học sâu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/optimization-intro_vn.html#cac-vung-cuc-tieu">11.3. Các vùng Cực tiểu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/optimization-intro_vn.html#cac-diem-yen-ngua">11.4. Các điểm Yên ngựa</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/optimization-intro_vn.html#tieu-bien-gradient">11.5. Tiêu biến Gradient</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/convexity_vn.html">11.6. Tính lồi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/gd_vn.html">11.7. Hạ Gradient</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/sgd_vn.html">11.8. Hạ Gradient Ngẫu nhiên</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/minibatch-sgd_vn.html">11.9. Hạ Gradient Ngẫu nhiên theo Minibatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/momentum_vn.html">11.10. Động lượng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/adagrad_vn.html">11.11. Adagrad</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/rmsprop_vn.html">11.12. RMSProp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/adadelta_vn.html">11.13. Adadelta</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/adam_vn.html">11.14. Adam</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_optimization/lr-scheduler_vn.html">11.15. Định thời Tốc độ Học</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_computational-performance/index_vn.html">12. Hiệu năng Tính toán</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computational-performance/hybridize_vn.html">12.1. Trình biên dịch và Trình thông dịch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computational-performance/async-computation_vn.html">12.2. Tính toán Bất đồng bộ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computational-performance/auto-parallelism_vn.html">12.3. Song song hóa Tự động</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computational-performance/hardware_vn.html">12.4. Phần cứng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computational-performance/multiple-gpus_vn.html">12.5. Huấn luyện đa GPU</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computational-performance/multiple-gpus-concise_vn.html">12.6. Cách lập trình Súc tích đa GPU</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computational-performance/parameterserver_vn.html">12.7. Máy chủ Tham số</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_computer-vision/index_vn.html">13. Thị giác Máy tính</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/image-augmentation_vn.html">13.1. Tăng cường Ảnh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/fine-tuning_vn.html">13.2. Tinh Chỉnh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/bounding-box_vn.html">13.3. Phát hiện Vật thể và Khoanh vùng Đối tượng (Khung chứa)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/anchor_vn.html">13.4. Khung neo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/multiscale-object-detection_vn.html">13.5. Phát hiện Vật thể Đa tỷ lệ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/object-detection-dataset_vn.html">13.6. Tập dữ liệu Phát hiện Đối tượng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/ssd_vn.html">13.7. Phát hiện Nhiều khung Một lượt (SSD)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/rcnn_vn.html">13.8. CNN theo Vùng (R-CNN)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/semantic-segmentation-and-dataset_vn.html">13.9. Phân vùng theo Ngữ nghĩa và Tập dữ liệu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/transposed-conv_vn.html">13.10. Tích chập Chuyển vị</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/fcn_vn.html">13.11. Mạng Tích chập Đầy đủ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/neural-style_vn.html">13.12. Truyền tải Phong cách Nơ-ron</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/kaggle-cifar10_vn.html">13.13. Phân loại ảnh (CIFAR-10) trên Kaggle</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_computer-vision/kaggle-dog_vn.html">13.14. Nhận diện Giống Chó (ImageNet Dogs) trên Kaggle</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/index_vn.html">14. Xử lý Ngôn ngữ Tự nhiên: Tiền Huấn luyện</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/word2vec_vn.html">14.1. Embedding Từ (word2vec)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/approx-training_vn.html">14.2. Huấn luyện Gần đúng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/word-embedding-dataset_vn.html">14.3. Tập dữ liệu để Tiền Huấn luyện Embedding Từ</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/word2vec-pretraining_vn.html">14.4. Tiền huấn luyện word2vec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/glove_vn.html">14.5. Embedding từ với Vector Toàn cục (GloVe)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/subword-embedding_vn.html">14.6. Embedding từ con</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/similarity-analogy_vn.html">14.7. Tìm kiếm từ Đồng nghĩa và Loại suy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/bert_vn.html">14.8. Biểu diễn Mã hóa hai chiều từ Transformer (BERT)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/bert-dataset_vn.html">14.9. Tập dữ liệu để Tiền huấn luyện BERT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-pretraining/bert-pretraining_vn.html">14.10. Tiền Huấn luyện BERT</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_natural-language-processing-applications/index_vn.html">15. Xử lý Ngôn ngữ Tự nhiên: Ứng dụng</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-applications/sentiment-analysis-and-dataset_vn.html">15.1. Tác vụ Phân tích Cảm xúc và Bộ Dữ liệu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-applications/sentiment-analysis-rnn_vn.html">15.2. Phân tích Cảm xúc: Sử dụng Mạng Nơ-ron Hồi tiếp</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-applications/sentiment-analysis-cnn_vn.html">15.3. Phân tích Cảm xúc: Sử dụng Mạng Nơ-ron Tích Chập</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-applications/natural-language-inference-and-dataset_vn.html">15.4. Suy luận ngôn ngữ tự nhiên và Tập dữ liệu</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-applications/natural-language-inference-attention_vn.html">15.5. Suy luận Ngôn ngữ Tự nhiên: Sử dụng Cơ chế Tập trung</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-applications/finetuning-bert_vn.html">15.6. Tinh chỉnh BERT cho các Ứng dụng Cấp Chuỗi và Cấp Token</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_natural-language-processing-applications/natural-language-inference-bert_vn.html">15.7. Suy luận Ngôn ngữ Tự nhiên: Tinh chỉnh BERT</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_recommender-systems/index_vn.html">16. Hệ thống Đề xuất</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/recsys-intro_vn.html">16.1. Tổng quan về Hệ thống Đề xuất</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/movielens_vn.html">16.2. Tập dữ liệu MovieLens</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/mf_vn.html">16.3. Phân rã Ma trận</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/autorec_vn.html">16.4. AutoRec: Dự đoán Đánh giá với Bộ tự Mã hóa</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/ranking_vn.html">16.5. Cá nhân hóa Xếp hạng trong Hệ thống Đề xuất</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/neumf_vn.html">16.6. Lọc Cộng tác Nơ-ron cho Cá nhân hóa Xếp hạng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/seqrec_vn.html">16.7. Hệ thống Đề xuất có Nhận thức về Chuỗi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/ctr_vn.html">16.8. Hệ thống Đề xuất Giàu Đặc trưng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/fm_vn.html">16.9. Máy Phân rã ma trận</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_recommender-systems/deepfm_vn.html">16.10. Máy Phân rã Ma trận Sâu</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_generative-adversarial-networks/index_vn.html">17. Mạng Đối sinh</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_generative-adversarial-networks/gan_vn.html">17.1. Mạng Đối sinh</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_generative-adversarial-networks/dcgan_vn.html">17.2. Mạng Đối sinh Tích chập Sâu</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index_vn.html">18. Phụ lục: Toán học cho Học Sâu</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="geometry-linear-algebraic-ops_vn.html">18.1. Các phép toán Hình học và Đại số Tuyến tính</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eigendecomposition_vn.html">18.2. Phân rã trị riêng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="single-variable-calculus_vn.html">18.3. Giải tích một biến</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multivariable-calculus_vn.html">18.4. Giải tích Nhiều biến</a></li>
+<li class="toctree-l2"><a class="reference internal" href="integral-calculus_vn.html">18.5. Giải tích Tích phân</a></li>
+<li class="toctree-l2"><a class="reference internal" href="random-variables_vn.html">18.6. Biến Ngẫu nhiên</a></li>
+<li class="toctree-l2"><a class="reference internal" href="maximum-likelihood_vn.html">18.7. Hợp lý Cực đại</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">18.8. Các Phân phối Xác suất</a></li>
+<li class="toctree-l2"><a class="reference internal" href="naive-bayes_vn.html">18.9. Bộ phân loại Naive Bayes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="statistics_vn.html">18.10. Thống kê</a></li>
+<li class="toctree-l2"><a class="reference internal" href="information-theory_vn.html">18.11. Lý thuyết Thông tin</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_appendix-tools-for-deep-learning/index_vn.html">19. Phụ lục: Công cụ cho Học Sâu</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_appendix-tools-for-deep-learning/jupyter_vn.html">19.1. Sử dụng Jupyter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_appendix-tools-for-deep-learning/sagemaker_vn.html">19.2. Sử dụng Amazon SageMaker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_appendix-tools-for-deep-learning/aws_vn.html">19.3. Sử dụng Máy ảo AWS EC2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_appendix-tools-for-deep-learning/colab_vn.html">19.4. Sử dụng Google Colab</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_appendix-tools-for-deep-learning/selecting-servers-gpus_vn.html">19.5. Lựa chọn Máy chủ &amp; GPU</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_appendix-tools-for-deep-learning/contributing_vn.html">19.6. Đóng góp cho Quyển sách</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter_appendix-tools-for-deep-learning/d2l_vn.html">19.7. Tài liệu API của <code class="docutils literal notranslate"><span class="pre">d2l</span></code></a></li>
+</ul>
+</li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../chapter_references/zreferences.html">Tài liệu tham khảo</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary.html">Bảng thuật ngữ</a></li>
+</ul>
+
+            </nav>
+        
+        </div>
+    
+</header>
+
+    <div class="document">
+        <div class="page-content" role="main">
+        
+  <!--
+# Distributions
+--><div class="section" id="cac-phan-phoi-xac-suat">
+<span id="sec-distributions"></span><h1><span class="section-number">18.8. </span>Các Phân phối Xác suất<a class="headerlink" href="#cac-phan-phoi-xac-suat" title="Permalink to this headline">¶</a></h1>
+<!--
+Now that we have learned how to work with probability in both the discrete and the continuous setting, let us get to know some of the common distributions encountered.
+Depending on the area of machine learning, we may need to be familiar with vastly more of these, or for some areas of deep learning potentially none at all.
+This is, however, a good basic list to be familiar with.
+Let us first import some common libraries.
+--><p>Lúc này ta đã hiểu cách làm việc với xác suất cho biến ngẫu nhiên rời
+rạc và liên tục, hãy làm quen với một số phân phối xác suất thường gặp.
+Tùy thuộc vào lĩnh vực học máy, ta có thể phải làm quen với nhiều phân
+phối hơn, hoặc đối với một số lĩnh vực trong học sâu thì có khả năng sẽ
+không gặp. Tuy nhiên, ta vẫn nên biết các phân phối cơ bản. Đầu tiên hãy
+nhập một số thư viện phổ biến.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">%</span><span class="n">matplotlib</span> <span class="n">inline</span>
+<span class="kn">from</span> <span class="nn">d2l</span> <span class="kn">import</span> <span class="n">mxnet</span> <span class="k">as</span> <span class="n">d2l</span>
+<span class="kn">from</span> <span class="nn">IPython</span> <span class="kn">import</span> <span class="n">display</span>
+<span class="kn">from</span> <span class="nn">math</span> <span class="kn">import</span> <span class="n">erf</span><span class="p">,</span> <span class="n">factorial</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+</pre></div>
+</div>
+<!--
+## Bernoulli
+--><div class="section" id="phan-phoi-bernoulli">
+<h2><span class="section-number">18.8.1. </span>Phân phối Bernoulli<a class="headerlink" href="#phan-phoi-bernoulli" title="Permalink to this headline">¶</a></h2>
+<!--
+This is the simplest random variable usually encountered.
+This random variable encodes a coin flip which comes up $1$ with probability $p$ and $0$ with probability $1-p$.
+If we have a random variable $X$ with this distribution, we will write
+--><p>Đây là phân phối thường gặp đơn giản nhất. Giả sử khi tung một đồng xu,
+biến ngẫu nhiên <span class="math notranslate nohighlight">\(X\)</span> tuân theo phân phối này lấy giá trị mặt ngửa
+<span class="math notranslate nohighlight">\(1\)</span> với xác suất <span class="math notranslate nohighlight">\(p\)</span> và mặt sấp <span class="math notranslate nohighlight">\(0\)</span> với xác suất
+<span class="math notranslate nohighlight">\(1-p\)</span>. Ta viết:</p>
+<div class="math notranslate nohighlight" id="equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-0">
+<span class="eqno">(18.8.1)<a class="headerlink" href="#equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-0" title="Permalink to this equation">¶</a></span>\[X \sim \mathrm{Bernoulli}(p).\]</div>
+<!--
+The cumulative distribution function is
+--><p>Hàm phân phối tích lũy là:</p>
+<div class="math notranslate nohighlight" id="equation-eq-bernoulli-cdf">
+<span class="eqno">(18.8.2)<a class="headerlink" href="#equation-eq-bernoulli-cdf" title="Permalink to this equation">¶</a></span>\[\begin{split}F(x) = \begin{cases} 0 &amp; x &lt; 0, \\ 1-p &amp; 0 \le x &lt; 1, \\ 1 &amp; x &gt;= 1 . \end{cases}\end{split}\]</div>
+<!--
+The probability mass function is plotted below.
+--><p>Hàm khối xác suất (<em>probability mass function</em>) được minh họa dưới đây:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">p</span> <span class="o">=</span> <span class="mf">0.3</span>
+
+<span class="n">d2l</span><span class="o">.</span><span class="n">set_figsize</span><span class="p">()</span>
+<span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">stem</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">,</span> <span class="n">p</span><span class="p">],</span> <span class="n">use_line_collection</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">&#39;x&#39;</span><span class="p">)</span>
+<span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">&#39;p.m.f.&#39;</span><span class="p">)</span>
+<span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<div class="figure align-default">
+<img alt="../_images/output_distributions_vn_9596cb_3_0.svg" src="../_images/output_distributions_vn_9596cb_3_0.svg" /></div>
+<!--
+Now, let us plot the cumulative distribution function :eqref:`eq_bernoulli_cdf`.
+--><p>Bây giờ, hãy vẽ đồ thị cho hàm phân phối tích lũy
+<a class="reference internal" href="#equation-eq-bernoulli-cdf">(18.8.2)</a>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">F</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">p</span>
+
+<span class="n">d2l</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">F</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">x</span><span class="p">]),</span> <span class="s1">&#39;x&#39;</span><span class="p">,</span> <span class="s1">&#39;c.d.f.&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="figure align-default">
+<img alt="../_images/output_distributions_vn_9596cb_5_0.svg" src="../_images/output_distributions_vn_9596cb_5_0.svg" /></div>
+<!--
+If $X \sim \mathrm{Bernoulli}(p)$, then:
+--><p>Nếu <span class="math notranslate nohighlight">\(X \sim \mathrm{Bernoulli}(p)\)</span>, thì:</p>
+<ul class="simple">
+<li><span class="math notranslate nohighlight">\(\mu_X = p\)</span>,</li>
+<li><span class="math notranslate nohighlight">\(\sigma_X^2 = p(1-p)\)</span>.</li>
+</ul>
+<!--
+We can sample an array of arbitrary shape from a Bernoulli random variable as follows.
+--><p>Ta có thể lấy mẫu một mảng có kích thước tùy ý từ một biến ngẫu nhiên
+Bernoulli như sau:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="mi">1</span><span class="o">*</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">rand</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">p</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="output highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>
+</pre></div>
+</div>
+<!--
+## Discrete Uniform
+--></div>
+<div class="section" id="phan-phoi-deu-roi-rac">
+<h2><span class="section-number">18.8.2. </span>Phân phối Đều Rời rạc<a class="headerlink" href="#phan-phoi-deu-roi-rac" title="Permalink to this headline">¶</a></h2>
+<!--
+The next commonly encountered random variable is a discrete uniform.
+For our discussion here, we will assume that it is supported on the integers $\{1, 2, \ldots, n\}$, however any other set of values can be freely chosen.
+The meaning of the word *uniform* in this context is that every possible value is equally likely.
+The probability for each value $i \in \{1, 2, 3, \ldots, n\}$ is $p_i = \frac{1}{n}$.
+We will denote a random variable $X$ with this distribution as
+--><p>Biến ngẫu nhiên thường gặp tiếp theo là biến phân phối đều rời rạc. Ta
+giả sử biến này được phân phối trên tập các số nguyên
+<span class="math notranslate nohighlight">\(\{1, 2, \ldots, n\}\)</span>, tuy nhiên, có thể chọn bất kỳ tập giá trị
+nào khác. Ý nghĩa của từ <em>đều</em> trong ngữ cảnh này là mọi giá trị đều có
+thể xảy ra với khả năng như nhau. Xác suất cho mỗi giá trị
+<span class="math notranslate nohighlight">\(i \in \{1, 2, 3, \ldots, n\}\)</span> là <span class="math notranslate nohighlight">\(p_i = \frac{1}{n}\)</span>. Ta ký
+hiệu một biến ngẫu nhiên <span class="math notranslate nohighlight">\(X\)</span> tuân theo phân phối này là:</p>
+<div class="math notranslate nohighlight" id="equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-1">
+<span class="eqno">(18.8.3)<a class="headerlink" href="#equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-1" title="Permalink to this equation">¶</a></span>\[X \sim U(n).\]</div>
+<!--
+The cumulative distribution function is
+--><p>Hàm phân phối tích lũy là:</p>
+<div class="math notranslate nohighlight" id="equation-eq-discrete-uniform-cdf">
+<span class="eqno">(18.8.4)<a class="headerlink" href="#equation-eq-discrete-uniform-cdf" title="Permalink to this equation">¶</a></span>\[\begin{split}F(x) = \begin{cases} 0 &amp; x &lt; 1, \\ \frac{k}{n} &amp; k \le x &lt; k+1 \text{ with } 1 \le k &lt; n, \\ 1 &amp; x &gt;= n . \end{cases}\end{split}\]</div>
+<!--
+Let us first plot the probability mass function.
+--><p>Trước hết ta hãy vẽ đồ thị hàm khối xác suất:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">n</span> <span class="o">=</span> <span class="mi">5</span>
+
+<span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">stem</span><span class="p">([</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)],</span> <span class="n">n</span><span class="o">*</span><span class="p">[</span><span class="mi">1</span> <span class="o">/</span> <span class="n">n</span><span class="p">],</span> <span class="n">use_line_collection</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">&#39;x&#39;</span><span class="p">)</span>
+<span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">&#39;p.m.f.&#39;</span><span class="p">)</span>
+<span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<div class="figure align-default">
+<img alt="../_images/output_distributions_vn_9596cb_9_0.svg" src="../_images/output_distributions_vn_9596cb_9_0.svg" /></div>
+<!--
+Now, let us plot the cumulative distribution function :eqref:`eq_discrete_uniform_cdf`.
+--><p>Tiếp theo hãy vẽ đồ thị hàm phân phối tích luỹ
+<a class="reference internal" href="#equation-eq-discrete-uniform-cdf">(18.8.4)</a>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">F</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="n">n</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>
+
+<span class="n">d2l</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">F</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">x</span><span class="p">]),</span> <span class="s1">&#39;x&#39;</span><span class="p">,</span> <span class="s1">&#39;c.d.f.&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="figure align-default">
+<img alt="../_images/output_distributions_vn_9596cb_11_0.svg" src="../_images/output_distributions_vn_9596cb_11_0.svg" /></div>
+<!--
+If $X \sim U(n)$, then:
+--><p>Nếu <span class="math notranslate nohighlight">\(X \sim U(n)\)</span>, thì:</p>
+<ul class="simple">
+<li><span class="math notranslate nohighlight">\(\mu_X = \frac{1+n}{2}\)</span>,</li>
+<li><span class="math notranslate nohighlight">\(\sigma_X^2 = \frac{n^2-1}{12}\)</span>.</li>
+</ul>
+<!--
+We can sample an array of arbitrary shape from a discrete uniform random variable as follows.
+--><p>Ta có thể lấy mẫu một mảng có kích thước tùy ý từ một biến ngẫu nhiên
+rời rạc tuân theo phân phối đều như sau:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="output highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">array</span><span class="p">([[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]])</span>
+</pre></div>
+</div>
+<!--
+## Continuous Uniform
+--></div>
+<div class="section" id="phan-phoi-deu-lien-tuc">
+<h2><span class="section-number">18.8.3. </span>Phân phối Đều Liên tục<a class="headerlink" href="#phan-phoi-deu-lien-tuc" title="Permalink to this headline">¶</a></h2>
+<!--
+Next, let us discuss the continuous uniform distribution.
+The idea behind this random variable is that if we increase the $n$ in the discrete uniform distribution,
+and then scale it to fit within the interval $[a, b]$, we will approach a continuous random variable that just picks an arbitrary value in $[a, b]$ all with equal probability.
+We will denote this distribution as
+--><p>Tiếp theo, hãy thảo luận về phân phối đều liên tục. Ý tưởng phía sau là
+nếu ta tăng <span class="math notranslate nohighlight">\(n\)</span> trong phân phối đều rời rạc, rồi biến đổi tỷ lệ để
+nó nằm trong đoạn <span class="math notranslate nohighlight">\([a, b]\)</span>, ta sẽ tiến đến một biến ngẫu nhiên
+liên tục mà mọi điểm bất kỳ trong <span class="math notranslate nohighlight">\([a, b]\)</span> đều có xác suất bằng
+nhau. Ta sẽ ký hiệu phân phối này bằng</p>
+<div class="math notranslate nohighlight" id="equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-2">
+<span class="eqno">(18.8.5)<a class="headerlink" href="#equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-2" title="Permalink to this equation">¶</a></span>\[X \sim U(a, b).\]</div>
+<!--
+The probability density function is
+--><p>Hàm mật độ xác suất là:</p>
+<div class="math notranslate nohighlight" id="equation-eq-cont-uniform-pdf">
+<span class="eqno">(18.8.6)<a class="headerlink" href="#equation-eq-cont-uniform-pdf" title="Permalink to this equation">¶</a></span>\[\begin{split}p(x) = \begin{cases} \frac{1}{b-a} &amp; x \in [a, b], \\ 0 &amp; x \not\in [a, b].\end{cases}\end{split}\]</div>
+<!--
+The cumulative distribution function is
+--><p>Hàm phân phối tích lũy là:</p>
+<div class="math notranslate nohighlight" id="equation-eq-cont-uniform-cdf">
+<span class="eqno">(18.8.7)<a class="headerlink" href="#equation-eq-cont-uniform-cdf" title="Permalink to this equation">¶</a></span>\[\begin{split}F(x) = \begin{cases} 0 &amp; x &lt; a, \\ \frac{x-a}{b-a} &amp; x \in [a, b], \\ 1 &amp; x &gt;= b . \end{cases}\end{split}\]</div>
+<!--
+Let us first plot the probability density function :eqref:`eq_cont_uniform_pdf`.
+--><p>Trước hết hãy vẽ hàm mật độ xác suất <a class="reference internal" href="#equation-eq-cont-uniform-pdf">(18.8.6)</a>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="n">p</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">&gt;</span> <span class="n">a</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="n">x</span> <span class="o">&lt;</span> <span class="n">b</span><span class="p">)</span><span class="o">/</span><span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span>
+
+<span class="n">d2l</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="s1">&#39;x&#39;</span><span class="p">,</span> <span class="s1">&#39;p.d.f.&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="figure align-default">
+<img alt="../_images/output_distributions_vn_9596cb_15_0.svg" src="../_images/output_distributions_vn_9596cb_15_0.svg" /></div>
+<!--
+Now, let us plot the cumulative distribution function :eqref:`eq_cont_uniform_cdf`.
+--><p>Giờ hãy vẽ hàm phân phối tích lũy <a class="reference internal" href="#equation-eq-cont-uniform-cdf">(18.8.7)</a>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">F</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="n">a</span> <span class="k">else</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="n">b</span> <span class="k">else</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span>
+
+<span class="n">d2l</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">F</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">x</span><span class="p">]),</span> <span class="s1">&#39;x&#39;</span><span class="p">,</span> <span class="s1">&#39;c.d.f.&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="figure align-default">
+<img alt="../_images/output_distributions_vn_9596cb_17_0.svg" src="../_images/output_distributions_vn_9596cb_17_0.svg" /></div>
+<!--
+If $X \sim U(a, b)$, then:
+--><p>Nếu <span class="math notranslate nohighlight">\(X \sim U(a, b)\)</span>, thì:</p>
+<ul class="simple">
+<li><span class="math notranslate nohighlight">\(\mu_X = \frac{a+b}{2}\)</span>,</li>
+<li><span class="math notranslate nohighlight">\(\sigma_X^2 = \frac{(b-a)^2}{12}\)</span>.</li>
+</ul>
+<!--
+We can sample an array of arbitrary shape from a uniform random variable as follows.
+Note that it by default samples from a $U(0,1)$, so if we want a different range we need to scale it.
+--><p>Ta có thể lấy mẫu một mảng với kích thước bất kỳ từ một biến ngẫu nhiên
+liên tục tuân theo phân phối đều như sau. Chú ý rằng theo mặc định việc
+lấy mẫu là từ <span class="math notranslate nohighlight">\(U(0,1)\)</span>, nên nếu lấy mẫu trên miền giá trị khác, ta
+cần phải biến đổi tỷ lệ.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">rand</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span> <span class="o">+</span> <span class="n">a</span>
+</pre></div>
+</div>
+<div class="output highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">array</span><span class="p">([[</span><span class="mf">2.69057975</span><span class="p">,</span> <span class="mf">2.29690089</span><span class="p">,</span> <span class="mf">1.50863864</span><span class="p">,</span> <span class="mf">1.6343662</span> <span class="p">,</span> <span class="mf">1.88538755</span><span class="p">,</span>
+        <span class="mf">2.77304872</span><span class="p">,</span> <span class="mf">1.3649084</span> <span class="p">,</span> <span class="mf">1.31180089</span><span class="p">,</span> <span class="mf">2.40505407</span><span class="p">,</span> <span class="mf">1.24139511</span><span class="p">],</span>
+       <span class="p">[</span><span class="mf">2.15299209</span><span class="p">,</span> <span class="mf">2.55721279</span><span class="p">,</span> <span class="mf">1.18634969</span><span class="p">,</span> <span class="mf">2.10162235</span><span class="p">,</span> <span class="mf">2.43895021</span><span class="p">,</span>
+        <span class="mf">2.09316829</span><span class="p">,</span> <span class="mf">1.94466588</span><span class="p">,</span> <span class="mf">2.8578004</span> <span class="p">,</span> <span class="mf">2.53009842</span><span class="p">,</span> <span class="mf">2.75041885</span><span class="p">],</span>
+       <span class="p">[</span><span class="mf">1.37840926</span><span class="p">,</span> <span class="mf">2.1666867</span> <span class="p">,</span> <span class="mf">2.56482327</span><span class="p">,</span> <span class="mf">2.98477868</span><span class="p">,</span> <span class="mf">2.02588574</span><span class="p">,</span>
+        <span class="mf">1.71842979</span><span class="p">,</span> <span class="mf">1.01852972</span><span class="p">,</span> <span class="mf">1.06072152</span><span class="p">,</span> <span class="mf">2.50127805</span><span class="p">,</span> <span class="mf">2.09318544</span><span class="p">],</span>
+       <span class="p">[</span><span class="mf">2.99853678</span><span class="p">,</span> <span class="mf">1.25134433</span><span class="p">,</span> <span class="mf">1.57059949</span><span class="p">,</span> <span class="mf">1.04546376</span><span class="p">,</span> <span class="mf">1.03073306</span><span class="p">,</span>
+        <span class="mf">1.45960725</span><span class="p">,</span> <span class="mf">1.81771119</span><span class="p">,</span> <span class="mf">1.07829288</span><span class="p">,</span> <span class="mf">1.35959324</span><span class="p">,</span> <span class="mf">2.12460743</span><span class="p">],</span>
+       <span class="p">[</span><span class="mf">1.19599128</span><span class="p">,</span> <span class="mf">1.23302249</span><span class="p">,</span> <span class="mf">1.09473705</span><span class="p">,</span> <span class="mf">1.53522627</span><span class="p">,</span> <span class="mf">1.65225586</span><span class="p">,</span>
+        <span class="mf">1.0978017</span> <span class="p">,</span> <span class="mf">2.01576246</span><span class="p">,</span> <span class="mf">2.03040818</span><span class="p">,</span> <span class="mf">1.45980927</span><span class="p">,</span> <span class="mf">2.08867867</span><span class="p">],</span>
+       <span class="p">[</span><span class="mf">1.05928233</span><span class="p">,</span> <span class="mf">1.55143864</span><span class="p">,</span> <span class="mf">1.28093637</span><span class="p">,</span> <span class="mf">2.94528546</span><span class="p">,</span> <span class="mf">1.37913065</span><span class="p">,</span>
+        <span class="mf">1.09141046</span><span class="p">,</span> <span class="mf">2.46408584</span><span class="p">,</span> <span class="mf">1.35821491</span><span class="p">,</span> <span class="mf">2.92074037</span><span class="p">,</span> <span class="mf">2.83196815</span><span class="p">],</span>
+       <span class="p">[</span><span class="mf">2.249139</span>  <span class="p">,</span> <span class="mf">2.04845964</span><span class="p">,</span> <span class="mf">2.7267775</span> <span class="p">,</span> <span class="mf">2.4802625</span> <span class="p">,</span> <span class="mf">1.0888408</span> <span class="p">,</span>
+        <span class="mf">1.40759851</span><span class="p">,</span> <span class="mf">2.43916163</span><span class="p">,</span> <span class="mf">1.07247824</span><span class="p">,</span> <span class="mf">2.14481375</span><span class="p">,</span> <span class="mf">1.51968138</span><span class="p">],</span>
+       <span class="p">[</span><span class="mf">2.47335302</span><span class="p">,</span> <span class="mf">2.99643275</span><span class="p">,</span> <span class="mf">2.64752494</span><span class="p">,</span> <span class="mf">1.27123227</span><span class="p">,</span> <span class="mf">2.80993433</span><span class="p">,</span>
+        <span class="mf">1.13978233</span><span class="p">,</span> <span class="mf">2.89729352</span><span class="p">,</span> <span class="mf">1.12339001</span><span class="p">,</span> <span class="mf">2.4632283</span> <span class="p">,</span> <span class="mf">1.52516024</span><span class="p">],</span>
+       <span class="p">[</span><span class="mf">2.81143795</span><span class="p">,</span> <span class="mf">1.02502167</span><span class="p">,</span> <span class="mf">2.82248089</span><span class="p">,</span> <span class="mf">2.61512926</span><span class="p">,</span> <span class="mf">2.32013184</span><span class="p">,</span>
+        <span class="mf">2.08291516</span><span class="p">,</span> <span class="mf">2.12004269</span><span class="p">,</span> <span class="mf">1.52414066</span><span class="p">,</span> <span class="mf">1.89313726</span><span class="p">,</span> <span class="mf">2.10573931</span><span class="p">],</span>
+       <span class="p">[</span><span class="mf">1.90694126</span><span class="p">,</span> <span class="mf">1.48359657</span><span class="p">,</span> <span class="mf">2.43981393</span><span class="p">,</span> <span class="mf">1.88938097</span><span class="p">,</span> <span class="mf">1.88726055</span><span class="p">,</span>
+        <span class="mf">1.24278983</span><span class="p">,</span> <span class="mf">1.61357543</span><span class="p">,</span> <span class="mf">1.71761149</span><span class="p">,</span> <span class="mf">2.25460371</span><span class="p">,</span> <span class="mf">2.48881168</span><span class="p">]])</span>
+</pre></div>
+</div>
+<!--
+## Binomial
+--></div>
+<div class="section" id="phan-phoi-nhi-thuc">
+<h2><span class="section-number">18.8.4. </span>Phân phối Nhị thức<a class="headerlink" href="#phan-phoi-nhi-thuc" title="Permalink to this headline">¶</a></h2>
+<!--
+Let us make things a little more complex and examine the *binomial* random variable.
+This random variable originates from performing a sequence of $n$ independent experiments,
+each of which has probability $p$ of succeeding, and asking how many successes we expect to see.
+--><p>Biến ngẫu nhiên <em>nhị thức</em> thì phức tạp hơn một chút. Biến ngẫu nhiên
+này bắt nguồn từ việc thực hiện liên tiếp <span class="math notranslate nohighlight">\(n\)</span> thí nghiệm độc lập,
+mỗi thí nghiệm có xác suất thành công <span class="math notranslate nohighlight">\(p\)</span>, và hỏi xem số lần thành
+công kỳ vọng là bao nhiêu.</p>
+<!--
+Let us express this mathematically.
+Each experiment is an independent random variable $X_i$ where we will use $1$ to encode success, and $0$ to encode failure.
+Since each is an independent coin flip which is successful with probability $p$, we can say that $X_i \sim \mathrm{Bernoulli}(p)$.
+Then, the binomial random variable is
+--><p>Hãy biểu diễn dưới dạng toán học. Mỗi thí nghiệm là một biến ngẫu nhiên
+độc lập <span class="math notranslate nohighlight">\(X_i\)</span> với <span class="math notranslate nohighlight">\(1\)</span> có nghĩa là thành công, <span class="math notranslate nohighlight">\(0\)</span> có
+nghĩa là thất bại. Vì mỗi thí nghiệm là một lần tung đồng xu độc lập với
+xác suất thành công <span class="math notranslate nohighlight">\(p\)</span>, ta có thể nói
+<span class="math notranslate nohighlight">\(X_i \sim \mathrm{Bernoulli}(p)\)</span>. Biến ngẫu nhiên nhị thức là:</p>
+<div class="math notranslate nohighlight" id="equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-3">
+<span class="eqno">(18.8.8)<a class="headerlink" href="#equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-3" title="Permalink to this equation">¶</a></span>\[X = \sum_{i=1}^n X_i.\]</div>
+<!--
+In this case, we will write
+--><p>Trong trường hợp này, ta viết:</p>
+<div class="math notranslate nohighlight" id="equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-4">
+<span class="eqno">(18.8.9)<a class="headerlink" href="#equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-4" title="Permalink to this equation">¶</a></span>\[X \sim \mathrm{Binomial}(n, p).\]</div>
+<!--
+To get the cumulative distribution function, we need to notice that getting exactly $k$ successes can occur
+in $\binom{n}{k} = \frac{n!}{k!(n-k)!}$ ways each of which has a probability of $p^k(1-p)^{n-k}$ of occurring.
+Thus the cumulative distribution function is
+--><p>Để lấy hàm phân phối tích lũy, ta cần chú ý rằng <span class="math notranslate nohighlight">\(k\)</span> lần thành
+công có thể xảy ra theo <span class="math notranslate nohighlight">\(\binom{n}{k} = \frac{n!}{k!(n-k)!}\)</span> cách,
+với mỗi cách có xác suất xảy ra <span class="math notranslate nohighlight">\(p^k(1-p)^{n-k}\)</span>. Do đó, hàm phân
+phối tích lũy là:</p>
+<div class="math notranslate nohighlight" id="equation-eq-binomial-cdf">
+<span class="eqno">(18.8.10)<a class="headerlink" href="#equation-eq-binomial-cdf" title="Permalink to this equation">¶</a></span>\[\begin{split}F(x) = \begin{cases} 0 &amp; x &lt; 0, \\ \sum_{m \le k} \binom{n}{m} p^m(1-p)^{n-m}  &amp; k \le x &lt; k+1 \text{ với } 0 \le k &lt; n, \\ 1 &amp; x &gt;= n . \end{cases}\end{split}\]</div>
+<!--
+Let us first plot the probability mass function.
+--><p>Trước hết hãy vẽ hàm khối xác suất.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">n</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span> <span class="mf">0.2</span>
+
+<span class="c1"># Compute binomial coefficient</span>
+<span class="k">def</span> <span class="nf">binom</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="n">comb</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">n</span> <span class="o">-</span> <span class="n">k</span><span class="p">)):</span>
+        <span class="n">comb</span> <span class="o">=</span> <span class="n">comb</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="n">i</span><span class="p">)</span> <span class="o">//</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">comb</span>
+
+<span class="n">pmf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">p</span><span class="o">**</span><span class="n">i</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span><span class="o">-</span><span class="n">p</span><span class="p">)</span><span class="o">**</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="n">i</span><span class="p">)</span> <span class="o">*</span> <span class="n">binom</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)])</span>
+
+<span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">stem</span><span class="p">([</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)],</span> <span class="n">pmf</span><span class="p">,</span> <span class="n">use_line_collection</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">&#39;x&#39;</span><span class="p">)</span>
+<span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">&#39;p.m.f.&#39;</span><span class="p">)</span>
+<span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<div class="figure align-default">
+<img alt="../_images/output_distributions_vn_9596cb_21_0.svg" src="../_images/output_distributions_vn_9596cb_21_0.svg" /></div>
+<!--
+Now, let us plot the cumulative distribution function :eqref:`eq_binomial_cdf`.
+--><p>Giờ hãy vẽ hàm phân phối tích lũy <a class="reference internal" href="#equation-eq-binomial-cdf">(18.8.10)</a>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="n">cmf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">pmf</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">F</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="n">n</span> <span class="k">else</span> <span class="n">cmf</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)]</span>
+
+<span class="n">d2l</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">F</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">x</span><span class="o">.</span><span class="n">tolist</span><span class="p">()]),</span> <span class="s1">&#39;x&#39;</span><span class="p">,</span> <span class="s1">&#39;c.d.f.&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="figure align-default">
+<img alt="../_images/output_distributions_vn_9596cb_23_0.svg" src="../_images/output_distributions_vn_9596cb_23_0.svg" /></div>
+<!--
+While this result is not simple, the means and variances are.
+If $X \sim \mathrm{Binomial}(n, p)$, then:
+--><p>Dù không dễ để suy ra công thức, kỳ vọng và phương sai của phân phối
+được tính như sau:</p>
+<ul class="simple">
+<li><span class="math notranslate nohighlight">\(\mu_X = np\)</span>,</li>
+<li><span class="math notranslate nohighlight">\(\sigma_X^2 = np(1-p)\)</span>.</li>
+</ul>
+<!--
+This can be sampled as follows.
+--><p>Ta có thể lấy mẫu từ phân phối này theo cách bên dưới.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="output highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+       <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]])</span>
+</pre></div>
+</div>
+<!--
+## Poisson
+--></div>
+<div class="section" id="phan-phoi-poisson">
+<h2><span class="section-number">18.8.5. </span>Phân phối Poisson<a class="headerlink" href="#phan-phoi-poisson" title="Permalink to this headline">¶</a></h2>
+<!--
+Let us now perform a thought experiment.
+We are standing at a bus stop and we want to know how many buses will arrive in the next minute.
+Let us start by considering $X^{(1)} \sim \mathrm{Bernoulli}(p)$ which is simply the probability that a bus arrives in the one minute window.
+For bus stops far from an urban center, this might be a pretty good approximation.
+We may never see more than one bus in a minute.
+--><p>Hãy cùng thực hiện một thí nghiệm tưởng tượng. Ta đang đứng ở một trạm
+xe buýt và muốn biết có bao nhiêu chiếc xe buýt sẽ đi qua trong phút
+tiếp theo. Hãy bắt đầu bằng việc coi
+<span class="math notranslate nohighlight">\(X^{(1)} \sim \mathrm{Bernoulli}(p)\)</span> đơn giản là xác suất một
+chiếc xe buýt sẽ đến trong khoảng một phút tiếp theo. Với những trạm xe
+buýt xa trung tâm thành phố, đây có thể là một xấp xỉ rất tốt vì ta hầu
+như sẽ không bao giờ thấy nhiều hơn một chiếc xe buýt trong một phút.</p>
+<!--
+However, if we are in a busy area, it is possible or even likely that two buses will arrive.
+We can model this by splitting our random variable into two parts for the first 30 seconds, or the second 30 seconds.
+In this case we can write
+--><p>Tuy nhiên, trong một khu vực đông đúc, ta có thể và thậm chí khả năng
+cao sẽ thấy hai chiếc xe buýt đi qua. Ta có thể mô hình hóa điều này
+bằng cách chia nhỏ biến độc lập của ta thành hai phần với khoảng thời
+gian 30 giây. Trong trường hợp này ta có thể viết:</p>
+<div class="math notranslate nohighlight" id="equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-5">
+<span class="eqno">(18.8.11)<a class="headerlink" href="#equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-5" title="Permalink to this equation">¶</a></span>\[X^{(2)} \sim X^{(2)}_1 + X^{(2)}_2,\]</div>
+<!--
+where $X^{(2)}$ is the total sum, and $X^{(2)}_i \sim \mathrm{Bernoulli}(p/2)$.
+The total distribution is then $X^{(2)} \sim \mathrm{Binomial}(2, p/2)$.
+--><p>với <span class="math notranslate nohighlight">\(X^{(2)}\)</span> là tổng toàn phần, và
+<span class="math notranslate nohighlight">\(X^{(2)}_i \sim \mathrm{Bernoulli}(p/2)\)</span>. Toàn bộ phân phối vì thế
+sẽ là <span class="math notranslate nohighlight">\(X^{(2)} \sim \mathrm{Binomial}(2, p/2)\)</span>.</p>
+<!--
+Why stop here?  Let us continue to split that minute into $n$ parts.
+By the same reasoning as above, we see that
+--><p>Hãy tiếp tục chia nhỏ một phút này thành <span class="math notranslate nohighlight">\(n\)</span> phần. Lập luận tương
+tự như trên, ta có:</p>
+<div class="math notranslate nohighlight" id="equation-eq-eq-poisson-approx">
+<span class="eqno">(18.8.12)<a class="headerlink" href="#equation-eq-eq-poisson-approx" title="Permalink to this equation">¶</a></span>\[X^{(n)} \sim \mathrm{Binomial}(n, p/n).\]</div>
+<!--
+Consider these random variables.
+By the previous section, we know that :eqref:`eq_eq_poisson_approx` has mean $\mu_{X^{(n)}} = n(p/n) = p$, and variance $\sigma_{X^{(n)}}^2 = n(p/n)(1-(p/n)) = p(1-p/n)$.
+If we take $n \rightarrow \infty$, we can see that these numbers stabilize to $\mu_{X^{(\infty)}} = p$, and variance $\sigma_{X^{(\infty)}}^2 = p$.
+This indicates that there *could be* some random variable we can define in this infinite subdivision limit.
+--><p>Hãy xem xét các biến ngẫu nhiên này. Ở mục trước, ta đã biết
+<a class="reference internal" href="#equation-eq-eq-poisson-approx">(18.8.12)</a> có kỳ vọng
+<span class="math notranslate nohighlight">\(\mu_{X^{(n)}} = n(p/n) = p\)</span>, và phương sai
+<span class="math notranslate nohighlight">\(\sigma_{X^{(n)}}^2 = n(p/n)(1-(p/n)) = p(1-p/n)\)</span>. Nếu cho
+<span class="math notranslate nohighlight">\(n \rightarrow \infty\)</span>, ta có thể thấy rằng hai giá trị này dần
+tiến về <span class="math notranslate nohighlight">\(\mu_{X^{(\infty)}} = p\)</span>, và phương sai
+<span class="math notranslate nohighlight">\(\sigma_{X^{(\infty)}}^2 = p\)</span>. Điều này gợi ý rằng ta <em>có thể</em>
+định nghĩa thêm một biến ngẫu nhiên nào đó trong trường hợp việc chia
+nhỏ này tiến ra vô cùng.</p>
+<!--
+This should not come as too much of a surprise, since in the real world we can just count the number of bus arrivals,
+however it is nice to see that our mathematical model is well defined.
+This discussion can be made formal as the *law of rare events*.
+--><p>Điều này không có gì ngạc nhiên, trong thực tế ta có thể chỉ cần đếm số
+lần xe buýt đến, tuy nhiên sẽ tốt hơn nếu định nghĩa một mô hình toán
+học hoàn chỉnh, được biết đến là <em>định luật của biến cố hiếm - law of
+rare events</em>.</p>
+<!--
+Following through this reasoning carefully, we can arrive at the following model.
+We will say that $X \sim \mathrm{Poisson}(\lambda)$ if it is a random variable which takes the values $\{0,1,2, \ldots\}$ with probability
+--><p>Bám sát chuỗi lập luận một cách cẩn thận, ta có thể suy ra một mô hình
+như sau. Ta nói <span class="math notranslate nohighlight">\(X \sim \mathrm{Poisson}(\lambda)\)</span> nếu nó là một
+biến ngẫu nhiên nhận các giá trị <span class="math notranslate nohighlight">\(\{0,1,2, \ldots\}\)</span> với xác suất:</p>
+<div class="math notranslate nohighlight" id="equation-eq-poisson-mass">
+<span class="eqno">(18.8.13)<a class="headerlink" href="#equation-eq-poisson-mass" title="Permalink to this equation">¶</a></span>\[p_k = \frac{\lambda^ke^{-\lambda}}{k!}.\]</div>
+<!--
+The value $\lambda > 0$ is known as the *rate* (or the *shape* parameter), and denotes the average number of arrivals we expect in one unit of time.
+--><p>Giá trị <span class="math notranslate nohighlight">\(\lambda &gt; 0\)</span> được gọi là <em>tốc độ</em> (hoặc tham số <em>hình
+dạng</em>), tượng trưng cho số lần xuất hiện trung bình trong một đơn vị
+thời gian.</p>
+<!--
+We may sum this probability mass function to get the cumulative distribution function.
+--><p>Ta có thể lấy tổng hàm khối xác suất này để có được hàm phân phối tích
+lũy.</p>
+<div class="math notranslate nohighlight" id="equation-eq-poisson-cdf">
+<span class="eqno">(18.8.14)<a class="headerlink" href="#equation-eq-poisson-cdf" title="Permalink to this equation">¶</a></span>\[\begin{split}F(x) = \begin{cases} 0 &amp; x &lt; 0, \\ e^{-\lambda}\sum_{m = 0}^k \frac{\lambda^m}{m!} &amp; k \le x &lt; k+1 \text{ với } 0 \le k. \end{cases}\end{split}\]</div>
+<!--
+Let us first plot the probability mass function :eqref:`eq_poisson_mass`.
+--><p>Trước hết hãy vẽ hàm khối xác suất <a class="reference internal" href="#equation-eq-poisson-mass">(18.8.13)</a>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lam</span> <span class="o">=</span> <span class="mf">5.0</span>
+
+<span class="n">xs</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">)]</span>
+<span class="n">pmf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">lam</span><span class="p">)</span> <span class="o">*</span> <span class="n">lam</span><span class="o">**</span><span class="n">k</span> <span class="o">/</span> <span class="n">factorial</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">xs</span><span class="p">])</span>
+
+<span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">stem</span><span class="p">(</span><span class="n">xs</span><span class="p">,</span> <span class="n">pmf</span><span class="p">,</span> <span class="n">use_line_collection</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">&#39;x&#39;</span><span class="p">)</span>
+<span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">&#39;p.m.f.&#39;</span><span class="p">)</span>
+<span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<div class="figure align-default">
+<img alt="../_images/output_distributions_vn_9596cb_27_0.svg" src="../_images/output_distributions_vn_9596cb_27_0.svg" /></div>
+<!--
+Now, let us plot the cumulative distribution function :eqref:`eq_poisson_cdf`.
+--><p>Bây giờ, ta hãy vẽ hàm phân phối tích lũy <a class="reference internal" href="#equation-eq-poisson-cdf">(18.8.14)</a>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="n">cmf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">pmf</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">F</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">x</span> <span class="o">&gt;</span> <span class="n">n</span> <span class="k">else</span> <span class="n">cmf</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)]</span>
+
+<span class="n">d2l</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">F</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">x</span><span class="o">.</span><span class="n">tolist</span><span class="p">()]),</span> <span class="s1">&#39;x&#39;</span><span class="p">,</span> <span class="s1">&#39;c.d.f.&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="figure align-default">
+<img alt="../_images/output_distributions_vn_9596cb_29_0.svg" src="../_images/output_distributions_vn_9596cb_29_0.svg" /></div>
+<!--
+As we saw above, the means and variances are particularly concise.
+If $X \sim \mathrm{Poisson}(\lambda)$, then:
+--><p>Như ta thấy ở trên, kỳ vọng và phương sai của phân phối này đặc biệt súc
+tích. Nếu <span class="math notranslate nohighlight">\(X \sim \mathrm{Poisson}(\lambda)\)</span>:</p>
+<ul class="simple">
+<li><span class="math notranslate nohighlight">\(\mu_X = \lambda\)</span>,</li>
+<li><span class="math notranslate nohighlight">\(\sigma_X^2 = \lambda\)</span>.</li>
+</ul>
+<!--
+This can be sampled as follows.
+--><p>Ta có thể lấy mẫu từ phân phối này như sau.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">poisson</span><span class="p">(</span><span class="n">lam</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="output highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">array</span><span class="p">([[</span> <span class="mi">2</span><span class="p">,</span>  <span class="mi">6</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">3</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">4</span><span class="p">,</span>  <span class="mi">7</span><span class="p">,</span>  <span class="mi">1</span><span class="p">,</span>  <span class="mi">4</span><span class="p">],</span>
+       <span class="p">[</span> <span class="mi">3</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">4</span><span class="p">,</span>  <span class="mi">4</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">9</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">4</span><span class="p">,</span>  <span class="mi">3</span><span class="p">],</span>
+       <span class="p">[</span> <span class="mi">1</span><span class="p">,</span>  <span class="mi">2</span><span class="p">,</span>  <span class="mi">3</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">6</span><span class="p">,</span>  <span class="mi">9</span><span class="p">,</span>  <span class="mi">1</span><span class="p">,</span>  <span class="mi">7</span><span class="p">,</span>  <span class="mi">3</span><span class="p">,</span>  <span class="mi">4</span><span class="p">],</span>
+       <span class="p">[</span> <span class="mi">4</span><span class="p">,</span>  <span class="mi">3</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">7</span><span class="p">,</span>  <span class="mi">6</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">7</span><span class="p">,</span>  <span class="mi">6</span><span class="p">,</span>  <span class="mi">8</span><span class="p">,</span>  <span class="mi">9</span><span class="p">],</span>
+       <span class="p">[</span> <span class="mi">3</span><span class="p">,</span>  <span class="mi">4</span><span class="p">,</span>  <span class="mi">7</span><span class="p">,</span>  <span class="mi">3</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">3</span><span class="p">],</span>
+       <span class="p">[</span> <span class="mi">6</span><span class="p">,</span>  <span class="mi">9</span><span class="p">,</span>  <span class="mi">7</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">3</span><span class="p">,</span>  <span class="mi">6</span><span class="p">,</span>  <span class="mi">4</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">8</span><span class="p">],</span>
+       <span class="p">[</span> <span class="mi">4</span><span class="p">,</span>  <span class="mi">4</span><span class="p">,</span>  <span class="mi">7</span><span class="p">,</span>  <span class="mi">3</span><span class="p">,</span>  <span class="mi">2</span><span class="p">,</span>  <span class="mi">8</span><span class="p">,</span>  <span class="mi">6</span><span class="p">,</span>  <span class="mi">8</span><span class="p">,</span>  <span class="mi">3</span><span class="p">,</span>  <span class="mi">5</span><span class="p">],</span>
+       <span class="p">[</span> <span class="mi">5</span><span class="p">,</span>  <span class="mi">4</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">2</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">6</span><span class="p">,</span>  <span class="mi">4</span><span class="p">,</span>  <span class="mi">3</span><span class="p">,</span>  <span class="mi">5</span><span class="p">],</span>
+       <span class="p">[</span> <span class="mi">7</span><span class="p">,</span>  <span class="mi">4</span><span class="p">,</span>  <span class="mi">2</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">3</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">7</span><span class="p">,</span>  <span class="mi">3</span><span class="p">,</span>  <span class="mi">3</span><span class="p">],</span>
+       <span class="p">[</span> <span class="mi">2</span><span class="p">,</span>  <span class="mi">5</span><span class="p">,</span>  <span class="mi">1</span><span class="p">,</span>  <span class="mi">3</span><span class="p">,</span>  <span class="mi">6</span><span class="p">,</span>  <span class="mi">3</span><span class="p">,</span>  <span class="mi">3</span><span class="p">,</span>  <span class="mi">7</span><span class="p">,</span>  <span class="mi">7</span><span class="p">,</span>  <span class="mi">3</span><span class="p">]])</span>
+</pre></div>
+</div>
+<!--
+## Gaussian
+--></div>
+<div class="section" id="phan-phoi-gauss">
+<h2><span class="section-number">18.8.6. </span>Phân phối Gauss<a class="headerlink" href="#phan-phoi-gauss" title="Permalink to this headline">¶</a></h2>
+<!--
+Now Let us try a different, but related experiment.
+Let us say we again are performing $n$ independent $\mathrm{Bernoulli}(p)$ measurements $X_i$.
+The distribution of the sum of these is $X^{(n)} \sim \mathrm{Binomial}(n, p)$.
+Rather than taking a limit as $n$ increases and $p$ decreases, Let us fix $p$, and then send $n \rightarrow \infty$.
+In this case $\mu_{X^{(n)}} = np \rightarrow \infty$ and $\sigma_{X^{(n)}}^2 = np(1-p) \rightarrow \infty$,
+so there is no reason to think this limit should be well defined.
+--><p>Bây giờ ta hãy thử một thí nghiệm khác có liên quan. Giả sử ta lại thực
+hiện <span class="math notranslate nohighlight">\(n\)</span> phép đo <span class="math notranslate nohighlight">\(\mathrm{Bernoulli}(p)\)</span> độc lập
+<span class="math notranslate nohighlight">\(X_i\)</span>. Tổng của chúng có phân phối là
+<span class="math notranslate nohighlight">\(X^{(n)} \sim \mathrm{Binomial}(n, p)\)</span>. Thay vì lấy giới hạn khi
+<span class="math notranslate nohighlight">\(n\)</span> tăng và <span class="math notranslate nohighlight">\(p\)</span> giảm, hãy cố định <span class="math notranslate nohighlight">\(p\)</span>, rồi cho
+<span class="math notranslate nohighlight">\(n \rightarrow \infty\)</span>. Trong trường hợp này
+<span class="math notranslate nohighlight">\(\mu_{X^{(n)}} = np \rightarrow \infty\)</span> và
+<span class="math notranslate nohighlight">\(\sigma_{X ^{(n)}}^2 = np (1-p) \rightarrow \infty\)</span>, vì vậy giới
+hạn này không thể xác định được.</p>
+<!--
+However, not all hope is lost!
+Let us just make the mean and variance be well behaved by defining
+--><p>Tuy nhiên, vẫn có cách giải quyết khác! Có thể làm kỳ vọng và phương sai
+xác định bằng cách định nghĩa:</p>
+<div class="math notranslate nohighlight" id="equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-6">
+<span class="eqno">(18.8.15)<a class="headerlink" href="#equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-6" title="Permalink to this equation">¶</a></span>\[Y^{(n)} = \frac{X^{(n)} - \mu_{X^{(n)}}}{\sigma_{X^{(n)}}}.\]</div>
+<!--
+This can be seen to have mean zero and variance one, and so it is plausible to believe that it will converge to some limiting distribution.
+If we plot what these distributions look like, we will become even more convinced that it will work.
+--><p>Biến này được coi là có kỳ vọng bằng không và phương sai bằng một, và do
+đó là hợp lý để tin rằng nó sẽ hội tụ đến một phân phối giới hạn nào đó.
+Nếu minh hoạ phân phối này, ta có thể kiểm chứng giả thuyết trên.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">p</span> <span class="o">=</span> <span class="mf">0.2</span>
+<span class="n">ns</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">1000</span><span class="p">]</span>
+<span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">ns</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="n">pmf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">p</span><span class="o">**</span><span class="n">i</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span><span class="o">-</span><span class="n">p</span><span class="p">)</span><span class="o">**</span><span class="p">(</span><span class="n">n</span><span class="o">-</span><span class="n">i</span><span class="p">)</span> <span class="o">*</span> <span class="n">binom</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)])</span>
+    <span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">subplot</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">stem</span><span class="p">([(</span><span class="n">i</span> <span class="o">-</span> <span class="n">n</span><span class="o">*</span><span class="n">p</span><span class="p">)</span><span class="o">/</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">n</span><span class="o">*</span><span class="n">p</span><span class="o">*</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)],</span> <span class="n">pmf</span><span class="p">,</span>
+                 <span class="n">use_line_collection</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">xlim</span><span class="p">([</span><span class="o">-</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
+    <span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">&#39;x&#39;</span><span class="p">)</span>
+    <span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">&#39;p.m.f.&#39;</span><span class="p">)</span>
+    <span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;n = </span><span class="si">{}</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+<span class="n">d2l</span><span class="o">.</span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<div class="figure align-default">
+<img alt="../_images/output_distributions_vn_9596cb_33_0.svg" src="../_images/output_distributions_vn_9596cb_33_0.svg" /></div>
+<!--
+One thing to note: compared to the Poisson case, we are now dividing by the standard deviation which means that we are squeezing the possible outcomes into smaller and smaller areas.
+This is an indication that our limit will no longer be discrete, but rather a continuous.
+--><p>Một điều cần lưu ý: so với phân phối Poisson, ta đang chia cho độ lệch
+chuẩn, có nghĩa là ta đang ép các kết quả có thể xảy ra vào các vùng
+ngày càng nhỏ hơn. Đây là một dấu hiệu cho thấy giới hạn này sẽ không
+còn rời rạc mà trở nên liên tục.</p>
+<!--
+A derivation of what occurs is beyond the scope of this document, but the *central limit theorem* states that as $n \rightarrow \infty$,
+this will yield the Gaussian Distribution (or sometimes normal distribution).
+More explicitly, for any $a, b$:
+--><p>Trình bày đầy đủ cách suy ra kết quả cuối cùng nằm ngoài phạm vi của tài
+liệu này, nhưng <em>định lý giới hạn trung tâm - central limit theorem</em>
+phát biểu rằng khi <span class="math notranslate nohighlight">\(n \rightarrow \infty\)</span>, giới hạn này sẽ tiến
+tới Phân phối Gauss (hoặc tên khác là phân phối chuẩn). Tường minh hơn,
+với bất kỳ <span class="math notranslate nohighlight">\(a, b\)</span> nào:</p>
+<div class="math notranslate nohighlight" id="equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-7">
+<span class="eqno">(18.8.16)<a class="headerlink" href="#equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-7" title="Permalink to this equation">¶</a></span>\[\lim_{n \rightarrow \infty} P(Y^{(n)} \in [a, b]) = P(\mathcal{N}(0,1) \in [a, b]),\]</div>
+<!--
+where we say a random variable is normally distributed with given mean $\mu$ and variance $\sigma^2$, written $X \sim \mathcal{N}(\mu, \sigma^2)$ if $X$ has density
+--><p>trong đó, một biến ngẫu nhiên <span class="math notranslate nohighlight">\(X\)</span> tuân theo phân phối chuẩn với kỳ
+vọng <span class="math notranslate nohighlight">\(\mu\)</span> và phương sai <span class="math notranslate nohighlight">\(\sigma^2\)</span>, ký hiệu
+<span class="math notranslate nohighlight">\(X \sim \mathcal{N}(\mu, \sigma^2)\)</span> nếu nó có mật độ:</p>
+<div class="math notranslate nohighlight" id="equation-eq-gaussian-pdf">
+<span class="eqno">(18.8.17)<a class="headerlink" href="#equation-eq-gaussian-pdf" title="Permalink to this equation">¶</a></span>\[p_X(x) = \frac{1}{\sqrt{2\pi\sigma^2}}e^{-\frac{(x-\mu)^2}{2\sigma^2}}.\]</div>
+<!--
+Let us first plot the probability density function :eqref:`eq_gaussian_pdf`.
+--><p>Đầu tiên hãy vẽ đồ thị của hàm mật độ xác suất
+<a class="reference internal" href="#equation-eq-gaussian-pdf">(18.8.17)</a>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="n">p</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">sigma</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">mu</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">sigma</span><span class="o">**</span><span class="mi">2</span><span class="p">))</span>
+
+<span class="n">d2l</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="s1">&#39;x&#39;</span><span class="p">,</span> <span class="s1">&#39;p.d.f.&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="figure align-default">
+<img alt="../_images/output_distributions_vn_9596cb_35_0.svg" src="../_images/output_distributions_vn_9596cb_35_0.svg" /></div>
+<!--
+Now, let us plot the cumulative distribution function.
+It is beyond the scope of this appendix, but the Gaussian c.d.f. does not have a closed-form formula in terms of more elementary functions.
+We will use `erf` which provides a way to compute this integral numerically.
+--><p>Giờ hãy vẽ đồ thị hàm phân phối tích luỹ. Tuy nằm ngoài phạm vi của phụ
+lục này nhưng hàm phân phối tích lũy của phân phối Gauss không có công
+thức dạng đóng dựa trên các hàm số sơ cấp. Ta sẽ sử dụng <code class="docutils literal notranslate"><span class="pre">erf</span></code> để tính
+toán xấp xỉ tích phân này.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">phi</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">erf</span><span class="p">((</span><span class="n">x</span> <span class="o">-</span> <span class="n">mu</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">sigma</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">))))</span> <span class="o">/</span> <span class="mf">2.0</span>
+
+<span class="n">d2l</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">phi</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">x</span><span class="o">.</span><span class="n">tolist</span><span class="p">()]),</span> <span class="s1">&#39;x&#39;</span><span class="p">,</span> <span class="s1">&#39;c.d.f.&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="figure align-default">
+<img alt="../_images/output_distributions_vn_9596cb_37_0.svg" src="../_images/output_distributions_vn_9596cb_37_0.svg" /></div>
+<!--
+Keen-eyed readers will recognize some of these terms.
+Indeed, we encountered this integral in :numref:`sec_integral_calculus`.
+Indeed we need exactly that computation to see that this $p_X(x)$ has total area one and is thus a valid density.
+--><p>Những bạn đọc tinh ý sẽ nhận ra một vài số hạng ở đây. Quả thực, ta đã
+gặp tích phân này trong <a class="reference internal" href="integral-calculus_vn.html#sec-integral-calculus"><span class="std std-numref">Section 18.5</span></a>. Và ta cần
+chính phép tính này để xem liệu <span class="math notranslate nohighlight">\(p_X(x)\)</span> có tổng diện tích bằng
+một và do đó là một hàm mật độ hợp lệ.</p>
+<!--
+Our choice of working with coin flips made computations shorter, but nothing about that choice was fundamental.
+Indeed, if we take any collection of independent identically distributed random variables $X_i$, and form
+--><p>Không có một lý do cơ sở nào để ta chọn mô tả bài toán bằng việc tung
+đồng xu ngoài việc nó giúp quá trình tính toán ngắn hơn. Thật vậy, nếu
+lấy bất kỳ tập các biến ngẫu nhiên độc lập có cùng phân phối <span class="math notranslate nohighlight">\(X_i\)</span>
+nào, và gọi:</p>
+<div class="math notranslate nohighlight" id="equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-8">
+<span class="eqno">(18.8.18)<a class="headerlink" href="#equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-8" title="Permalink to this equation">¶</a></span>\[X^{(N)} = \sum_{i=1}^N X_i.\]</div>
+<!--
+Then
+--><p>Thì</p>
+<div class="math notranslate nohighlight" id="equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-9">
+<span class="eqno">(18.8.19)<a class="headerlink" href="#equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-9" title="Permalink to this equation">¶</a></span>\[\frac{X^{(N)} - \mu_{X^{(N)}}}{\sigma_{X^{(N)}}}\]</div>
+<!--
+will be approximately Gaussian.
+There are additional requirements needed to make it work, most commonly $E[X^4] < \infty$, but the philosophy is clear.
+--><p>sẽ xấp xỉ phân phối Gauss. Ta sẽ cần thêm vài điều kiện bổ sung, phổ
+biến nhất là <span class="math notranslate nohighlight">\(E[X^4] &lt; \infty\)</span>, nhưng ý tưởng cốt lõi đã rõ ràng.</p>
+<!--
+The central limit theorem is the reason that the Gaussian is fundamental to probability, statistics, and machine learning.
+Whenever we can say that something we measured is a sum of many small independent contributions, we can assume that the thing being measured will be close to Gaussian.
+--><p>Định lý giới hạn trung tâm là lý do mà phân phối Gauss là nền tảng của
+xác suất, thống kê, và học máy. Mỗi khi ta có thể nói rằng thứ gì đó ta
+đo được là tổng của nhiều phần nhỏ độc lập, ta có thể giả sử rằng thứ
+được đo sẽ gần với phân phối Gauss.</p>
+<!--
+There are many more fascinating properties of Gaussians, and we would like to discuss one more here.
+The Gaussian is what is known as a *maximum entropy distribution*.
+We will get into entropy more deeply in :numref:`sec_information_theory`, however all we need to know at this point is that it is a measure of randomness.
+In a rigorous mathematical sense, we can think of the Gaussian as the *most* random choice of random variable with fixed mean and variance.
+Thus, if we know that our random variable has some mean and variance, the Gaussian is in a sense the most conservative choice of distribution we can make.
+--><p>Có rất nhiều tính chất hấp dẫn khác của phân phối Gauss, và chúng tôi
+muốn thảo luận thêm một tính chất nữa ở đây. Phân phối Gauss được biết
+tới là <em>phân phối entropy cực đại</em>. Ta sẽ phân tích entropy sâu hơn
+trong <a class="reference internal" href="information-theory_vn.html#sec-information-theory"><span class="std std-numref">Section 18.11</span></a>, tuy nhiên lúc này chỉ cần biết
+nó là một phép đo sự ngẫu nhiên. Theo nghĩa toán học một cách chặt chẽ,
+ta có thể hiểu phân phối Gauss là cách chọn ngẫu nhiên <em>nhất</em> với kỳ
+vọng và phương sai cố định. Do đó, nếu ta biết biến ngẫu nhiên có kỳ
+vọng và phương sai nào đó, về trực giác phân phối Gauss là lựa chọn an
+toàn nhất trong những phân phối mà ta có thể chọn.</p>
+<!--
+To close the section, Let us recall that if $X \sim \mathcal{N}(\mu, \sigma^2)$, then:
+--><p>Để kết lại phần này, hãy nhớ lại rằng nếu
+<span class="math notranslate nohighlight">\(X \sim \mathcal{N}(\mu, \sigma^2)\)</span>, thì:</p>
+<ul class="simple">
+<li><span class="math notranslate nohighlight">\(\mu_X = \mu\)</span>,</li>
+<li><span class="math notranslate nohighlight">\(\sigma_X^2 = \sigma^2\)</span>.</li>
+</ul>
+<!--
+We can sample from the Gaussian (or standard normal) distribution as shown below.
+--><p>Ta có thể lấy mẫu từ phân phối Gauss (chuẩn tắc) như mô tả dưới.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">mu</span><span class="p">,</span> <span class="n">sigma</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="output highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">array</span><span class="p">([[</span><span class="o">-</span><span class="mf">4.70073572e-01</span><span class="p">,</span>  <span class="mf">1.53740330e-02</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.25708405e+00</span><span class="p">,</span>
+         <span class="mf">3.93032822e-01</span><span class="p">,</span>  <span class="mf">1.26170220e+00</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.07841950e-01</span><span class="p">,</span>
+         <span class="mf">8.14249971e-01</span><span class="p">,</span>  <span class="mf">5.33059547e-01</span><span class="p">,</span> <span class="o">-</span><span class="mf">5.37575777e-01</span><span class="p">,</span>
+        <span class="o">-</span><span class="mf">1.39088319e+00</span><span class="p">],</span>
+       <span class="p">[</span><span class="o">-</span><span class="mf">2.13897397e+00</span><span class="p">,</span>  <span class="mf">1.85436907e-01</span><span class="p">,</span> <span class="o">-</span><span class="mf">4.67020502e-01</span><span class="p">,</span>
+         <span class="mf">3.95948161e-01</span><span class="p">,</span>  <span class="mf">3.82780791e-01</span><span class="p">,</span>  <span class="mf">8.52570730e-02</span><span class="p">,</span>
+         <span class="mf">7.62757679e-01</span><span class="p">,</span>  <span class="mf">1.50908643e-01</span><span class="p">,</span>  <span class="mf">1.51440474e+00</span><span class="p">,</span>
+         <span class="mf">1.23058716e+00</span><span class="p">],</span>
+       <span class="p">[</span> <span class="mf">5.88099577e-02</span><span class="p">,</span>  <span class="mf">2.59987625e+00</span><span class="p">,</span>  <span class="mf">8.25207214e-01</span><span class="p">,</span>
+         <span class="mf">5.79111086e-01</span><span class="p">,</span> <span class="o">-</span><span class="mf">8.75180632e-01</span><span class="p">,</span> <span class="o">-</span><span class="mf">3.98806916e-03</span><span class="p">,</span>
+        <span class="o">-</span><span class="mf">6.46533260e-01</span><span class="p">,</span> <span class="o">-</span><span class="mf">5.62996271e-01</span><span class="p">,</span>  <span class="mf">1.67630658e-01</span><span class="p">,</span>
+        <span class="o">-</span><span class="mf">2.86060108e-01</span><span class="p">],</span>
+       <span class="p">[</span><span class="o">-</span><span class="mf">2.16287890e+00</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.74374740e+00</span><span class="p">,</span>  <span class="mf">4.93586519e-01</span><span class="p">,</span>
+         <span class="mf">1.58769300e+00</span><span class="p">,</span>  <span class="mf">2.34537913e+00</span><span class="p">,</span> <span class="o">-</span><span class="mf">8.92978615e-01</span><span class="p">,</span>
+         <span class="mf">8.21263763e-01</span><span class="p">,</span>  <span class="mf">7.55799486e-01</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.63660331e-01</span><span class="p">,</span>
+         <span class="mf">1.20444663e+00</span><span class="p">],</span>
+       <span class="p">[</span> <span class="mf">1.29949143e+00</span><span class="p">,</span>  <span class="mf">1.82309481e+00</span><span class="p">,</span>  <span class="mf">1.92677610e+00</span><span class="p">,</span>
+        <span class="o">-</span><span class="mf">1.14405268e+00</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.15467805e+00</span><span class="p">,</span>  <span class="mf">8.01106346e-01</span><span class="p">,</span>
+        <span class="o">-</span><span class="mf">1.54416553e+00</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.27111963e+00</span><span class="p">,</span>  <span class="mf">3.51530694e-01</span><span class="p">,</span>
+         <span class="mf">1.03928776e+00</span><span class="p">],</span>
+       <span class="p">[</span><span class="o">-</span><span class="mf">1.02241933e+00</span><span class="p">,</span>  <span class="mf">1.59877436e+00</span><span class="p">,</span> <span class="o">-</span><span class="mf">7.85346861e-01</span><span class="p">,</span>
+        <span class="o">-</span><span class="mf">5.47695717e-01</span><span class="p">,</span>  <span class="mf">1.63452678e-03</span><span class="p">,</span> <span class="o">-</span><span class="mf">7.00418413e-01</span><span class="p">,</span>
+        <span class="o">-</span><span class="mf">9.20152917e-02</span><span class="p">,</span>  <span class="mf">1.96000701e-01</span><span class="p">,</span>  <span class="mf">3.48288675e-01</span><span class="p">,</span>
+         <span class="mf">9.79944049e-01</span><span class="p">],</span>
+       <span class="p">[</span> <span class="mf">1.22130815e+00</span><span class="p">,</span>  <span class="mf">1.80495024e-01</span><span class="p">,</span>  <span class="mf">2.27069952e+00</span><span class="p">,</span>
+         <span class="mf">7.72245447e-01</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.23556208e+00</span><span class="p">,</span> <span class="o">-</span><span class="mf">9.92150936e-02</span><span class="p">,</span>
+         <span class="mf">3.10177852e-01</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.60076054e-01</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.36973192e-01</span><span class="p">,</span>
+         <span class="mf">8.99212867e-01</span><span class="p">],</span>
+       <span class="p">[</span><span class="o">-</span><span class="mf">9.05487820e-01</span><span class="p">,</span>  <span class="mf">4.96714082e-01</span><span class="p">,</span> <span class="o">-</span><span class="mf">7.98568789e-01</span><span class="p">,</span>
+        <span class="o">-</span><span class="mf">5.70583495e-01</span><span class="p">,</span>  <span class="mf">1.04523284e+00</span><span class="p">,</span>  <span class="mf">6.79362108e-01</span><span class="p">,</span>
+        <span class="o">-</span><span class="mf">4.44150812e-03</span><span class="p">,</span>  <span class="mf">1.12181808e+00</span><span class="p">,</span>  <span class="mf">1.14770056e+00</span><span class="p">,</span>
+        <span class="o">-</span><span class="mf">8.75516294e-01</span><span class="p">],</span>
+       <span class="p">[</span><span class="o">-</span><span class="mf">5.39966074e-01</span><span class="p">,</span>  <span class="mf">1.67431358e+00</span><span class="p">,</span> <span class="o">-</span><span class="mf">8.78798025e-01</span><span class="p">,</span>
+        <span class="o">-</span><span class="mf">5.38699655e-01</span><span class="p">,</span>  <span class="mf">8.00758385e-01</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.01580356e+00</span><span class="p">,</span>
+        <span class="o">-</span><span class="mf">1.30615795e-01</span><span class="p">,</span>  <span class="mf">2.91012408e+00</span><span class="p">,</span>  <span class="mf">1.69557646e+00</span><span class="p">,</span>
+         <span class="mf">2.14090220e-01</span><span class="p">],</span>
+       <span class="p">[</span> <span class="mf">6.29097502e-01</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.17999245e-01</span><span class="p">,</span>  <span class="mf">1.59981036e-01</span><span class="p">,</span>
+         <span class="mf">2.02849683e+00</span><span class="p">,</span>  <span class="mf">6.17987179e-02</span><span class="p">,</span> <span class="o">-</span><span class="mf">4.04266375e-01</span><span class="p">,</span>
+         <span class="mf">1.39027385e+00</span><span class="p">,</span> <span class="o">-</span><span class="mf">8.50843221e-01</span><span class="p">,</span>  <span class="mf">1.68852330e-01</span><span class="p">,</span>
+         <span class="mf">2.61518476e-01</span><span class="p">]])</span>
+</pre></div>
+</div>
+<!--
+## Exponential Family
+--></div>
+<div class="section" id="ho-ham-mu">
+<span id="subsec-exponential-family"></span><h2><span class="section-number">18.8.7. </span>Họ hàm Mũ<a class="headerlink" href="#ho-ham-mu" title="Permalink to this headline">¶</a></h2>
+<!--
+One shared property for all the distributions listed above is that they all belong to which is known as the *exponential family*.
+The exponential family is a set of distributions whose density can be expressed in the following form:
+--><p>Một tính chất chung của tất cả các phân phối liệt kê ở trên là chúng đều
+thuộc họ được gọi là <em>họ hàm mũ (exponential family)</em>. Họ hàm mũ là tập
+các phân phối có mật độ được biểu diễn dưới dạng sau:</p>
+<div class="math notranslate nohighlight" id="equation-eq-exp-pdf">
+<span class="eqno">(18.8.20)<a class="headerlink" href="#equation-eq-exp-pdf" title="Permalink to this equation">¶</a></span>\[p(\mathbf{x} | \mathbf{\eta}) = h(\mathbf{x}) \cdot \mathrm{exp} \big{(} \eta^{\top} \cdot T\mathbf(x) - A(\mathbf{\eta}) \big{)}\]</div>
+<!--
+As this definition can be a little subtle, let us examine it closely.
+--><p>Định nghĩa này có vài điểm khá tinh tế nên hãy cùng xem xét kĩ lưỡng
+hơn.</p>
+<!--
+First, $h(\mathbf{x})$ is known as the *underlying measure* or the *base measure*.
+This can be viewed as an original choice of measure we are modifying with our exponential weight.
+--><p>Đầu tiên, <span class="math notranslate nohighlight">\(h(\mathbf{x})\)</span> được gọi là <em>phép đo cơ bản (underlying
+measure)</em> hay <em>phép đo cơ sở (base measure)</em>. Đây có thể được coi là
+thang đo ban đầu mà chúng ta đang biến đổi khi điều chỉnh trọng số mũ.</p>
+<!--
+Second, we have the vector $\mathbf{\eta} = (\eta_1, \eta_2, ..., \eta_l) \in \mathbb{R}^l$ called the *natural parameters* or *canonical parameters*.
+These define how the base measure will be modified.
+The natural parameters enter into the new measure by taking the dot product of these parameters against some function
+$T(\cdot)$ of $\mathbf{x}= (x_1, x_2, ..., x_n) \in \mathbb{R}^n$ and exponentiated.
+$T(\mathbf{x})= (T_1(\mathbf{x}), T_2(\mathbf{x}), ..., T_l(\mathbf{x}))$ is called the *sufficient statistics* for $\eta$.
+This name is used since the information represented by $T(\mathbf{x})$ is sufficient to calculate the
+probability density and no other information from the sample $\mathbf{x}$'s are required.
+--><p>Thứ hai, ta có vector
+<span class="math notranslate nohighlight">\(\mathbf{\eta} = (\eta_1, \eta_2, ..., \eta_l) \in \mathbb{R}^l\)</span>
+được gọi là <em>tham số tự nhiên (natural parameters)</em> hay <em>tham số chính
+tắc (canonical parameters)</em>. Các vector này xác định phép đo cơ sở sẽ
+được điều chỉnh thế nào. Ta tiến hành phép đo mới bằng cách tính tích vô
+hướng của các tham số tự nhiên với hàm <span class="math notranslate nohighlight">\(T(\cdot)\)</span> nào đó của
+<span class="math notranslate nohighlight">\(\mathbf{x}= (x_1, x_2, ..., x_n) \in \mathbb{R}^n\)</span> và lấy luỹ
+thừa.
+<span class="math notranslate nohighlight">\(T(\mathbf{x})= (T_1(\mathbf{x}), T_2(\mathbf{x}), ..., T_l(\mathbf{x}))\)</span>
+được gọi là <em>thống kê đầy đủ (sufficient statistics)</em> của <span class="math notranslate nohighlight">\(\eta\)</span>,
+do thông tin biểu diễn bởi <span class="math notranslate nohighlight">\(T(\mathbf{x})\)</span> là đủ để tính mật độ
+xác suất và không cần thêm bất cứ thông tin nào khác từ mẫu
+<span class="math notranslate nohighlight">\(\mathbf{x}\)</span>.</p>
+<!--
+Third, we have $A(\mathbf{\eta})$, which is referred to as the *cumulant function*,
+which ensures that the above distribution :eqref:`eq_exp_pdf` integrates to one, i.e.,
+--><p>Thứ ba, ta có <span class="math notranslate nohighlight">\(A(\mathbf{\eta})\)</span>, được gọi là <em>hàm tích luỹ
+(cumulant function)</em>, hàm này đảm bảo phân phối trên
+<a class="reference internal" href="#equation-eq-exp-pdf">(18.8.20)</a> có tích phân bằng 1, và có dạng:</p>
+<div class="math notranslate nohighlight" id="equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-10">
+<span class="eqno">(18.8.21)<a class="headerlink" href="#equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-10" title="Permalink to this equation">¶</a></span>\[  A(\mathbf{\eta}) = \log \left[\int h(\mathbf{x}) \cdot \mathrm{exp}
+\big{(}\eta^{\top} \cdot T\mathbf(x) \big{)} dx \right].\]</div>
+<!--
+To be concrete, let us consider the Gaussian.
+Assuming that $\mathbf{x}$ is an univariate variable, we saw that it had a density of
+--><p>Để ngắn gọn, ta xét phân phối Gauss. Giả sử <span class="math notranslate nohighlight">\(\mathbf{x}\)</span> là đơn
+biến (<em>univariate variable</em>) và có mật độ là:</p>
+<div class="math notranslate nohighlight" id="equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-11">
+<span class="eqno">(18.8.22)<a class="headerlink" href="#equation-chapter-appendix-mathematics-for-deep-learning-distributions-vn-11" title="Permalink to this equation">¶</a></span>\[\begin{split}\begin{aligned}
+p(x | \mu, \sigma) &amp;= \frac{1}{\sqrt{2 \pi \sigma^2}} \mathrm{exp}
+\Big{\{} \frac{-(x-\mu)^2}{2 \sigma^2} \Big{\}} \\
+&amp;= \frac{1}{\sqrt{2 \pi}} \cdot \mathrm{exp} \Big{\{} \frac{\mu}{\sigma^2}x
+- \frac{1}{2 \sigma^2} x^2 - \big{(} \frac{1}{2 \sigma^2} \mu^2
++ \log(\sigma) \big{)} \Big{\}} .
+\end{aligned}\end{split}\]</div>
+<!--
+This matches the definition of the exponential family with:
+--><p>Hàm này phù hợp với định nghĩa của họ hàm mũ với:</p>
+<!--
+* *underlying measure*: $h(x) = \frac{1}{\sqrt{2 \pi}}$,
+* *natural parameters*: $\eta = \begin{bmatrix} \eta_1 \\ \eta_2 \end{bmatrix} = \begin{bmatrix} \frac{\mu}{\sigma^2} \\ \frac{1}{2 \sigma^2}  \end{bmatrix}$,
+* *sufficient statistics*: $T(x) = \begin{bmatrix}x\\-x^2\end{bmatrix}$, and
+* *cumulant function*: $A(\eta) = \frac{1}{2 \sigma^2} \mu^2 + \log(\sigma) = \frac{\eta_1^2}{4 \eta_2} - \frac{1}{2}\log(2 \eta_2)$.
+--><ul class="simple">
+<li><em>phép đo cơ sở</em>: <span class="math notranslate nohighlight">\(h(x) = \frac{1}{\sqrt{2 \pi}}\)</span>,</li>
+<li><em>tham số tự nhiên</em>:
+<span class="math notranslate nohighlight">\(\eta = \begin{bmatrix} \eta_1 \\ \eta_2 \end{bmatrix} = \begin{bmatrix} \frac{\mu}{\sigma^2} \\ \frac{1}{2 \sigma^2} \end{bmatrix}\)</span>,</li>
+<li><em>thống kê đầy đủ</em>:
+<span class="math notranslate nohighlight">\(T(x) = \begin{bmatrix}x\\-x^2\end{bmatrix}\)</span>, và</li>
+<li><em>hàm tích luỹ</em>:
+<span class="math notranslate nohighlight">\(A(\eta) = \frac{1}{2 \sigma^2} \mu^2 + \log(\sigma) = \frac{\eta_1^2}{4 \eta_2} - \frac{1}{2}\log(2 \eta_2)\)</span>.</li>
+</ul>
+<!--
+It is worth noting that the exact choice of each of above terms is somewhat arbitrary.
+Indeed, the important feature is that the distribution can be expressed in this form, not the exact form itself.
+--><p>Đáng chú ý rằng việc lựa chọn chính xác từng số hạng trên hơi có phần
+tuỳ ý. Quả thật, đặc trưng quan trọng nhất chính là việc phân phối có
+thể được biểu diễn ở dạng này, chứ không cần bất kỳ dạng chính xác nào.</p>
+<!--
+As we allude to in :numref:`subsec_softmax_and_derivatives`, a widely used technique is to assume that the final output $\mathbf{y}$ follows an exponential family distribution.
+The exponential family is a common and powerful family of distributions encountered frequently in machine learning.
+--><p>Như đề cập trong <code class="xref std std-numref docutils literal notranslate"><span class="pre">subsec_softmax_and_derivatives</span></code>, một kỹ
+thuật hay dùng là giả sử kết quả cuối cùng <span class="math notranslate nohighlight">\(\mathbf{y}\)</span> tuân theo
+họ phân phối mũ. Họ hàm mũ là một họ phân phối phổ biến và mạnh mẽ, bắt
+gặp thường xuyên trong học máy.</p>
+</div>
+<div class="section" id="tom-tat">
+<h2><span class="section-number">18.8.8. </span>Tóm tắt<a class="headerlink" href="#tom-tat" title="Permalink to this headline">¶</a></h2>
+<!--
+* Bernoulli random variables can be used to model events with a yes/no outcome.
+* Discrete uniform distributions model selects from a finite set of possibilities.
+* Continuous uniform distributions select from an interval.
+* Binomial distributions model a series of Bernoulli random variables, and count the number of successes.
+* Poisson random variables model the arrival of rare events.
+* Gaussian random variables model the result of adding a large number of independent random variables together.
+* All the above distributions belong to exponential family.
+--><ul class="simple">
+<li>Phân phối Bernoulli có thể mô hình hóa sự kiện có kết quả có/không.</li>
+<li>Phân phối đều rời rạc chọn từ một tập hữu hạn các khả năng.</li>
+<li>Phân phối đều liên tục chọn từ một khoảng liên tục.</li>
+<li>Phân phối nhị thức mô hình hóa một chuỗi các biến Bernoulli ngẫu
+nhiên, và đếm số kết quả.</li>
+<li>Phân phối Poisson mô hình hóa các sự kiện hiếm khi xuất hiện.</li>
+<li>Phân phối Gauss mô hình hóa kết quả của việc tính tổng một lượng lớn
+các biến ngẫu nhiên độc lập.</li>
+<li>Tất cả các phân phối trên đều thuộc họ hàm mũ.</li>
+</ul>
+</div>
+<div class="section" id="bai-tap">
+<h2><span class="section-number">18.8.9. </span>Bài tập<a class="headerlink" href="#bai-tap" title="Permalink to this headline">¶</a></h2>
+<!--
+1. What is the standard deviation of a random variable that is the difference $X-Y$ of two independent binomial random variables $X, Y \sim \mathrm{Binomial}(16, 1/2)$.
+2. If we take a Poisson random variable $X \sim \mathrm{Poisson}(\lambda)$ and consider $(X - \lambda)/\sqrt{\lambda}$ as $\lambda \rightarrow \infty$,
+we can show that this becomes approximately Gaussian. Why does this make sense?
+3. What is the probability mass function for a sum of two discrete uniform random variables on $n$ elements?
+--><ol class="arabic simple">
+<li>Tính độ lệch chuẩn của một biến ngẫu nhiên mô tả hiệu <span class="math notranslate nohighlight">\(X-Y\)</span> của
+hai biến ngẫu nhiên nhị thức độc lập
+<span class="math notranslate nohighlight">\(X, Y \sim \mathrm{Binomial}(16, 1/2)\)</span>.</li>
+<li>Nếu ta lấy một biến ngẫu nhiên Poisson
+<span class="math notranslate nohighlight">\(X \sim \mathrm{Poisson}(\lambda)\)</span> và xét
+<span class="math notranslate nohighlight">\((X - \lambda)/\sqrt{\lambda}\)</span> với
+<span class="math notranslate nohighlight">\(\lambda \rightarrow \infty\)</span>, ta có thể chỉ ra rằng phân phối
+này xấp xỉ phân phối Gauss. Tại sao điều này lại hợp lý?</li>
+<li>Hàm khối xác suất của tổng của hai biến ngẫu nhiên rời rạc theo phân
+phối đều trên <span class="math notranslate nohighlight">\(n\)</span> phần tử là gì?</li>
+</ol>
+</div>
+<div class="section" id="thao-luan">
+<h2><span class="section-number">18.8.10. </span>Thảo luận<a class="headerlink" href="#thao-luan" title="Permalink to this headline">¶</a></h2>
+<ul class="simple">
+<li>Tiếng Anh: <a class="reference external" href="https://discuss.d2l.ai/t/417">MXNet</a></li>
+<li>Tiếng Việt: <a class="reference external" href="https://forum.machinelearningcoban.com/c/d2l">Diễn đàn Machine Learning Cơ
+Bản</a></li>
+</ul>
+</div>
+<div class="section" id="nhung-nguoi-thuc-hien">
+<h2><span class="section-number">18.8.11. </span>Những người thực hiện<a class="headerlink" href="#nhung-nguoi-thuc-hien" title="Permalink to this headline">¶</a></h2>
+<p>Bản dịch trong trang này được thực hiện bởi:</p>
+<ul class="simple">
+<li>Đoàn Võ Duy Thanh</li>
+<li>Nguyễn Mai Hoàng Long</li>
+<li>Lê Khắc Hồng Phúc</li>
+<li>Phạm Minh Đức</li>
+<li>Phạm Hồng Vinh</li>
+<li>Đỗ Trường Giang</li>
+<li>Nguyễn Văn Cường</li>
+</ul>
+</div>
+</div>
+
+
+        </div>
+        <div class="side-doc-outline">
+            <div class="side-doc-outline--content"> 
+<div class="localtoc">
+    <p class="caption">
+      <span class="caption-text">Table Of Contents</span>
+    </p>
+    <ul>
+<li><a class="reference internal" href="#">18.8. Các Phân phối Xác suất</a><ul>
+<li><a class="reference internal" href="#phan-phoi-bernoulli">18.8.1. Phân phối Bernoulli</a></li>
+<li><a class="reference internal" href="#phan-phoi-deu-roi-rac">18.8.2. Phân phối Đều Rời rạc</a></li>
+<li><a class="reference internal" href="#phan-phoi-deu-lien-tuc">18.8.3. Phân phối Đều Liên tục</a></li>
+<li><a class="reference internal" href="#phan-phoi-nhi-thuc">18.8.4. Phân phối Nhị thức</a></li>
+<li><a class="reference internal" href="#phan-phoi-poisson">18.8.5. Phân phối Poisson</a></li>
+<li><a class="reference internal" href="#phan-phoi-gauss">18.8.6. Phân phối Gauss</a></li>
+<li><a class="reference internal" href="#ho-ham-mu">18.8.7. Họ hàm Mũ</a></li>
+<li><a class="reference internal" href="#tom-tat">18.8.8. Tóm tắt</a></li>
+<li><a class="reference internal" href="#bai-tap">18.8.9. Bài tập</a></li>
+<li><a class="reference internal" href="#thao-luan">18.8.10. Thảo luận</a></li>
+<li><a class="reference internal" href="#nhung-nguoi-thuc-hien">18.8.11. Những người thực hiện</a></li>
+</ul>
+</li>
+</ul>
+
+</div>
+            </div>
+        </div>
+
+      <div class="clearer"></div>
+    </div><div class="pagenation">
+     <a id="button-prev" href="maximum-likelihood_vn.html" class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--colored" role="botton" accesskey="P">
+         <i class="pagenation-arrow-L fas fa-arrow-left fa-lg"></i>
+         <div class="pagenation-text">
+            <span class="pagenation-direction">Previous</span>
+            <div>18.7. Hợp lý Cực đại</div>
+         </div>
+     </a>
+     <a id="button-next" href="naive-bayes_vn.html" class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--colored" role="botton" accesskey="N">
+         <i class="pagenation-arrow-R fas fa-arrow-right fa-lg"></i>
+        <div class="pagenation-text">
+            <span class="pagenation-direction">Next</span>
+            <div>18.9. Bộ phân loại Naive Bayes</div>
+        </div>
+     </a>
+  </div>
+        
+        </main>
+    </div>
+  </body>
+
+<!-- Mirrored from d2l.aivivn.com/chapter_appendix-mathematics-for-deep-learning/distributions_vn.html by HTTrack Website Copier/3.x [XR&CO'2014], Mon, 16 Oct 2023 12:50:41 GMT -->
+</html>

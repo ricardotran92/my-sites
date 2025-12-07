@@ -1,0 +1,1882 @@
+
+.. _sec_pooling:
+
+Pooling
+=======
+
+
+In many cases our ultimate task asks some global question about the
+image, e.g., *does it contain a cat?* Consequently, the units of our
+final layer should be sensitive to the entire input. By gradually
+aggregating information, yielding coarser and coarser maps, we
+accomplish this goal of ultimately learning a global representation,
+while keeping all of the advantages of convolutional layers at the
+intermediate layers of processing. The deeper we go in the network, the
+larger the receptive field (relative to the input) to which each hidden
+node is sensitive. Reducing spatial resolution accelerates this process,
+since the convolution kernels cover a larger effective area.
+
+Moreover, when detecting lower-level features, such as edges (as
+discussed in :numref:`sec_conv_layer`), we often want our
+representations to be somewhat invariant to translation. For instance,
+if we take the image ``X`` with a sharp delineation between black and
+white and shift the whole image by one pixel to the right, i.e.,
+``Z[i, j] = X[i, j + 1]``, then the output for the new image ``Z`` might
+be vastly different. The edge will have shifted by one pixel. In
+reality, objects hardly ever occur exactly at the same place. In fact,
+even with a tripod and a stationary object, vibration of the camera due
+to the movement of the shutter might shift everything by a pixel or so
+(high-end cameras are loaded with special features to address this
+problem).
+
+This section introduces *pooling layers*, which serve the dual purposes
+of mitigating the sensitivity of convolutional layers to location and of
+spatially downsampling representations.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-1-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-1-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-1-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-1-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    import torch
+    from torch import nn
+    from d2l import torch as d2l
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-1-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    from mxnet import np, npx
+    from mxnet.gluon import nn
+    from d2l import mxnet as d2l
+    
+    npx.set_np()
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-1-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    import jax
+    from flax import linen as nn
+    from jax import numpy as jnp
+    from d2l import jax as d2l
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    No GPU/TPU found, falling back to CPU. (Set TF_CPP_MIN_LOG_LEVEL=0 and rerun for more info.)
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+Maximum Pooling and Average Pooling
+-----------------------------------
+
+Like convolutional layers, *pooling* operators consist of a fixed-shape
+window that is slid over all regions in the input according to its
+stride, computing a single output for each location traversed by the
+fixed-shape window (sometimes known as the *pooling window*). However,
+unlike the cross-correlation computation of the inputs and kernels in
+the convolutional layer, the pooling layer contains no parameters (there
+is no *kernel*). Instead, pooling operators are deterministic, typically
+calculating either the maximum or the average value of the elements in
+the pooling window. These operations are called *maximum pooling*
+(*max-pooling* for short) and *average pooling*, respectively.
+
+*Average pooling* is essentially as old as CNNs. The idea is akin to
+downsampling an image. Rather than just taking the value of every second
+(or third) pixel for the lower resolution image, we can average over
+adjacent pixels to obtain an image with better signal-to-noise ratio
+since we are combining the information from multiple adjacent pixels.
+*Max-pooling* was introduced in :cite:t:`Riesenhuber.Poggio.1999` in
+the context of cognitive neuroscience to describe how information
+aggregation might be aggregated hierarchically for the purpose of object
+recognition; there already was an earlier version in speech recognition
+:cite:`Yamaguchi.Sakamoto.Akabane.ea.1990`. In almost all cases,
+max-pooling, as it is also referred to, is preferable to average
+pooling.
+
+In both cases, as with the cross-correlation operator, we can think of
+the pooling window as starting from the upper-left of the input tensor
+and sliding across it from left to right and top to bottom. At each
+location that the pooling window hits, it computes the maximum or
+average value of the input subtensor in the window, depending on whether
+max or average pooling is employed.
+
+.. _fig_pooling:
+
+.. figure:: ../img/pooling.svg
+
+   Max-pooling with a pooling window shape of :math:`2\times 2`. The
+   shaded portions are the first output element as well as the input
+   tensor elements used for the output computation:
+   :math:`\max(0, 1, 3, 4)=4`.
+
+
+The output tensor in :numref:`fig_pooling` has a height of 2 and a
+width of 2. The four elements are derived from the maximum value in each
+pooling window:
+
+.. math::
+
+
+   \max(0, 1, 3, 4)=4,\\
+   \max(1, 2, 4, 5)=5,\\
+   \max(3, 4, 6, 7)=7,\\
+   \max(4, 5, 7, 8)=8.\\
+
+More generally, we can define a :math:`p \times q` pooling layer by
+aggregating over a region of said size. Returning to the problem of edge
+detection, we use the output of the convolutional layer as input for
+:math:`2\times 2` max-pooling. Denote by ``X`` the input of the
+convolutional layer input and ``Y`` the pooling layer output. Regardless
+of whether or not the values of ``X[i, j]``, ``X[i, j + 1]``,
+``X[i+1, j]`` and ``X[i+1, j + 1]`` are different, the pooling layer
+always outputs ``Y[i, j] = 1``. That is to say, using the
+:math:`2\times 2` max-pooling layer, we can still detect if the pattern
+recognized by the convolutional layer moves no more than one element in
+height or width.
+
+In the code below, we implement the forward propagation of the pooling
+layer in the ``pool2d`` function. This function is similar to the
+``corr2d`` function in :numref:`sec_conv_layer`. However, no kernel is
+needed, computing the output as either the maximum or the average of
+each region in the input.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-3-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-3-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-3-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-3-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-3-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    def pool2d(X, pool_size, mode='max'):
+        p_h, p_w = pool_size
+        Y = torch.zeros((X.shape[0] - p_h + 1, X.shape[1] - p_w + 1))
+        for i in range(Y.shape[0]):
+            for j in range(Y.shape[1]):
+                if mode == 'max':
+                    Y[i, j] = X[i: i + p_h, j: j + p_w].max()
+                elif mode == 'avg':
+                    Y[i, j] = X[i: i + p_h, j: j + p_w].mean()
+        return Y
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-3-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    def pool2d(X, pool_size, mode='max'):
+        p_h, p_w = pool_size
+        Y = np.zeros((X.shape[0] - p_h + 1, X.shape[1] - p_w + 1))
+        for i in range(Y.shape[0]):
+            for j in range(Y.shape[1]):
+                if mode == 'max':
+                    Y[i, j] = X[i: i + p_h, j: j + p_w].max()
+                elif mode == 'avg':
+                    Y[i, j] = X[i: i + p_h, j: j + p_w].mean()
+        return Y
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-3-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    def pool2d(X, pool_size, mode='max'):
+        p_h, p_w = pool_size
+        Y = jnp.zeros((X.shape[0] - p_h + 1, X.shape[1] - p_w + 1))
+        for i in range(Y.shape[0]):
+            for j in range(Y.shape[1]):
+                if mode == 'max':
+                    Y = Y.at[i, j].set(X[i: i + p_h, j: j + p_w].max())
+                elif mode == 'avg':
+                    Y = Y.at[i, j].set(X[i: i + p_h, j: j + p_w].mean())
+        return Y
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-3-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    import tensorflow as tf
+    
+    
+    def pool2d(X, pool_size, mode='max'):
+        p_h, p_w = pool_size
+        Y = tf.Variable(tf.zeros((X.shape[0] - p_h + 1, X.shape[1] - p_w +1)))
+        for i in range(Y.shape[0]):
+            for j in range(Y.shape[1]):
+                if mode == 'max':
+                    Y[i, j].assign(tf.reduce_max(X[i: i + p_h, j: j + p_w]))
+                elif mode =='avg':
+                    Y[i, j].assign(tf.reduce_mean(X[i: i + p_h, j: j + p_w]))
+        return Y
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+We can construct the input tensor ``X`` in :numref:`fig_pooling` to
+validate the output of the two-dimensional max-pooling layer.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-5-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-5-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-5-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-5-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-5-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    X = torch.tensor([[0.0, 1.0, 2.0], [3.0, 4.0, 5.0], [6.0, 7.0, 8.0]])
+    pool2d(X, (2, 2))
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    tensor([[4., 5.],
+            [7., 8.]])
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-5-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    X = np.array([[0.0, 1.0, 2.0], [3.0, 4.0, 5.0], [6.0, 7.0, 8.0]])
+    pool2d(X, (2, 2))
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    [22:02:56] ../src/storage/storage.cc:196: Using Pooled (Naive) StorageManager for CPU
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    array([[4., 5.],
+           [7., 8.]])
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-5-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    X = jnp.array([[0.0, 1.0, 2.0], [3.0, 4.0, 5.0], [6.0, 7.0, 8.0]])
+    pool2d(X, (2, 2))
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    Array([[4., 5.],
+           [7., 8.]], dtype=float32)
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-5-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    X = tf.constant([[0.0, 1.0, 2.0], [3.0, 4.0, 5.0], [6.0, 7.0, 8.0]])
+    pool2d(X, (2, 2))
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    <tf.Variable 'Variable:0' shape=(2, 2) dtype=float32, numpy=
+    array([[4., 5.],
+           [7., 8.]], dtype=float32)>
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+Also, we can experiment with the average pooling layer.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-7-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-7-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-7-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-7-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-7-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    pool2d(X, (2, 2), 'avg')
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    tensor([[2., 3.],
+            [5., 6.]])
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-7-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    pool2d(X, (2, 2), 'avg')
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    array([[2., 3.],
+           [5., 6.]])
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-7-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    pool2d(X, (2, 2), 'avg')
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    Array([[2., 3.],
+           [5., 6.]], dtype=float32)
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-7-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    pool2d(X, (2, 2), 'avg')
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    <tf.Variable 'Variable:0' shape=(2, 2) dtype=float32, numpy=
+    array([[2., 3.],
+           [5., 6.]], dtype=float32)>
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+Padding and Stride
+------------------
+
+As with convolutional layers, pooling layers change the output shape.
+And as before, we can adjust the operation to achieve a desired output
+shape by padding the input and adjusting the stride. We can demonstrate
+the use of padding and strides in pooling layers via the built-in
+two-dimensional max-pooling layer from the deep learning framework. We
+first construct an input tensor ``X`` whose shape has four dimensions,
+where the number of examples (batch size) and number of channels are
+both 1.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar text"><a href="#pytorch-9-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-9-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-9-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-9-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-9-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    X = torch.arange(16, dtype=torch.float32).reshape((1, 1, 4, 4))
+    X
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    tensor([[[[ 0.,  1.,  2.,  3.],
+              [ 4.,  5.,  6.,  7.],
+              [ 8.,  9., 10., 11.],
+              [12., 13., 14., 15.]]]])
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-9-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    X = np.arange(16, dtype=np.float32).reshape((1, 1, 4, 4))
+    X
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    array([[[[ 0.,  1.,  2.,  3.],
+             [ 4.,  5.,  6.,  7.],
+             [ 8.,  9., 10., 11.],
+             [12., 13., 14., 15.]]]])
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-9-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    X = jnp.arange(16, dtype=jnp.float32).reshape((1, 4, 4, 1))
+    X
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    Array([[[[ 0.],
+             [ 1.],
+             [ 2.],
+             [ 3.]],
+    
+            [[ 4.],
+             [ 5.],
+             [ 6.],
+             [ 7.]],
+    
+            [[ 8.],
+             [ 9.],
+             [10.],
+             [11.]],
+    
+            [[12.],
+             [13.],
+             [14.],
+             [15.]]]], dtype=float32)
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-9-3">
+
+Note that unlike other frameworks, TensorFlow prefers and is optimized
+for *channels-last* input.
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    X = tf.reshape(tf.range(16, dtype=tf.float32), (1, 4, 4, 1))
+    X
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    <tf.Tensor: shape=(1, 4, 4, 1), dtype=float32, numpy=
+    array([[[[ 0.],
+             [ 1.],
+             [ 2.],
+             [ 3.]],
+    
+            [[ 4.],
+             [ 5.],
+             [ 6.],
+             [ 7.]],
+    
+            [[ 8.],
+             [ 9.],
+             [10.],
+             [11.]],
+    
+            [[12.],
+             [13.],
+             [14.],
+             [15.]]]], dtype=float32)>
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+Since pooling aggregates information from an area, deep learning
+frameworks default to matching pooling window sizes and stride. For
+instance, if we use a pooling window of shape ``(3, 3)`` we get a stride
+shape of ``(3, 3)`` by default.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-11-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-11-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-11-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-11-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-11-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    pool2d = nn.MaxPool2d(3)
+    # Pooling has no model parameters, hence it needs no initialization
+    pool2d(X)
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    tensor([[[[10.]]]])
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-11-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    pool2d = nn.MaxPool2D(3)
+    # Pooling has no model parameters, hence it needs no initialization
+    pool2d(X)
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    array([[[[10.]]]])
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-11-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    # Pooling has no model parameters, hence it needs no initialization
+    nn.max_pool(X, window_shape=(3, 3), strides=(3, 3))
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    Array([[[[10.]]]], dtype=float32)
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-11-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    pool2d = tf.keras.layers.MaxPool2D(pool_size=[3, 3])
+    # Pooling has no model parameters, hence it needs no initialization
+    pool2d(X)
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    <tf.Tensor: shape=(1, 1, 1, 1), dtype=float32, numpy=array([[[[10.]]]], dtype=float32)>
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+Needless to say, the stride and padding can be manually specified to
+override framework defaults if required.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-13-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-13-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-13-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-13-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-13-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    pool2d = nn.MaxPool2d(3, padding=1, stride=2)
+    pool2d(X)
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    tensor([[[[ 5.,  7.],
+              [13., 15.]]]])
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-13-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    pool2d = nn.MaxPool2D(3, padding=1, strides=2)
+    pool2d(X)
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    array([[[[ 5.,  7.],
+             [13., 15.]]]])
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-13-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    X_padded = jnp.pad(X, ((0, 0), (1, 0), (1, 0), (0, 0)), mode='constant')
+    nn.max_pool(X_padded, window_shape=(3, 3), padding='VALID', strides=(2, 2))
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    Array([[[[ 5.],
+             [ 7.]],
+    
+            [[13.],
+             [15.]]]], dtype=float32)
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-13-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    paddings = tf.constant([[0, 0], [1,0], [1,0], [0,0]])
+    X_padded = tf.pad(X, paddings, "CONSTANT")
+    pool2d = tf.keras.layers.MaxPool2D(pool_size=[3, 3], padding='valid',
+                                       strides=2)
+    pool2d(X_padded)
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    <tf.Tensor: shape=(1, 2, 2, 1), dtype=float32, numpy=
+    array([[[[ 5.],
+             [ 7.]],
+    
+            [[13.],
+             [15.]]]], dtype=float32)>
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+Of course, we can specify an arbitrary rectangular pooling window with
+arbitrary height and width respectively, as the example below shows.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-15-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-15-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-15-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-15-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-15-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    pool2d = nn.MaxPool2d((2, 3), stride=(2, 3), padding=(0, 1))
+    pool2d(X)
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    tensor([[[[ 5.,  7.],
+              [13., 15.]]]])
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-15-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    pool2d = nn.MaxPool2D((2, 3), padding=(0, 1), strides=(2, 3))
+    pool2d(X)
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    array([[[[ 5.,  7.],
+             [13., 15.]]]])
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-15-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    X_padded = jnp.pad(X, ((0, 0), (0, 0), (1, 1), (0, 0)), mode='constant')
+    nn.max_pool(X_padded, window_shape=(2, 3), strides=(2, 3), padding='VALID')
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    Array([[[[ 5.],
+             [ 7.]],
+    
+            [[13.],
+             [15.]]]], dtype=float32)
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-15-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    paddings = tf.constant([[0, 0], [0, 0], [1, 1], [0, 0]])
+    X_padded = tf.pad(X, paddings, "CONSTANT")
+    
+    pool2d = tf.keras.layers.MaxPool2D(pool_size=[2, 3], padding='valid',
+                                       strides=(2, 3))
+    pool2d(X_padded)
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    <tf.Tensor: shape=(1, 2, 2, 1), dtype=float32, numpy=
+    array([[[[ 5.],
+             [ 7.]],
+    
+            [[13.],
+             [15.]]]], dtype=float32)>
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+Multiple Channels
+-----------------
+
+When processing multi-channel input data, the pooling layer pools each
+input channel separately, rather than summing the inputs up over
+channels as in a convolutional layer. This means that the number of
+output channels for the pooling layer is the same as the number of input
+channels. Below, we will concatenate tensors ``X`` and ``X + 1`` on the
+channel dimension to construct an input with two channels.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar text"><a href="#pytorch-17-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-17-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-17-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-17-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-17-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    X = torch.cat((X, X + 1), 1)
+    X
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    tensor([[[[ 0.,  1.,  2.,  3.],
+              [ 4.,  5.,  6.,  7.],
+              [ 8.,  9., 10., 11.],
+              [12., 13., 14., 15.]],
+    
+             [[ 1.,  2.,  3.,  4.],
+              [ 5.,  6.,  7.,  8.],
+              [ 9., 10., 11., 12.],
+              [13., 14., 15., 16.]]]])
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-17-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    X = np.concatenate((X, X + 1), 1)
+    X
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    array([[[[ 0.,  1.,  2.,  3.],
+             [ 4.,  5.,  6.,  7.],
+             [ 8.,  9., 10., 11.],
+             [12., 13., 14., 15.]],
+    
+            [[ 1.,  2.,  3.,  4.],
+             [ 5.,  6.,  7.,  8.],
+             [ 9., 10., 11., 12.],
+             [13., 14., 15., 16.]]]])
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-17-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    # Concatenate along `dim=3` due to channels-last syntax
+    X = jnp.concatenate([X, X + 1], 3)
+    X
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    Array([[[[ 0.,  1.],
+             [ 1.,  2.],
+             [ 2.,  3.],
+             [ 3.,  4.]],
+    
+            [[ 4.,  5.],
+             [ 5.,  6.],
+             [ 6.,  7.],
+             [ 7.,  8.]],
+    
+            [[ 8.,  9.],
+             [ 9., 10.],
+             [10., 11.],
+             [11., 12.]],
+    
+            [[12., 13.],
+             [13., 14.],
+             [14., 15.],
+             [15., 16.]]]], dtype=float32)
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-17-3">
+
+Note that this will require a concatenation along the last dimension for
+TensorFlow due to the channels-last syntax.
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    # Concatenate along `dim=3` due to channels-last syntax
+    X = tf.concat([X, X + 1], 3)
+    X
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    <tf.Tensor: shape=(1, 4, 4, 2), dtype=float32, numpy=
+    array([[[[ 0.,  1.],
+             [ 1.,  2.],
+             [ 2.,  3.],
+             [ 3.,  4.]],
+    
+            [[ 4.,  5.],
+             [ 5.,  6.],
+             [ 6.,  7.],
+             [ 7.,  8.]],
+    
+            [[ 8.,  9.],
+             [ 9., 10.],
+             [10., 11.],
+             [11., 12.]],
+    
+            [[12., 13.],
+             [13., 14.],
+             [14., 15.],
+             [15., 16.]]]], dtype=float32)>
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+As we can see, the number of output channels is still two after pooling.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-19-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-19-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-19-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-19-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-19-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    pool2d = nn.MaxPool2d(3, padding=1, stride=2)
+    pool2d(X)
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    tensor([[[[ 5.,  7.],
+              [13., 15.]],
+    
+             [[ 6.,  8.],
+              [14., 16.]]]])
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-19-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    pool2d = nn.MaxPool2D(3, padding=1, strides=2)
+    pool2d(X)
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    array([[[[ 5.,  7.],
+             [13., 15.]],
+    
+            [[ 6.,  8.],
+             [14., 16.]]]])
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-19-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    X_padded = jnp.pad(X, ((0, 0), (1, 0), (1, 0), (0, 0)), mode='constant')
+    nn.max_pool(X_padded, window_shape=(3, 3), padding='VALID', strides=(2, 2))
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    Array([[[[ 5.,  6.],
+             [ 7.,  8.]],
+    
+            [[13., 14.],
+             [15., 16.]]]], dtype=float32)
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-19-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    paddings = tf.constant([[0, 0], [1,0], [1,0], [0,0]])
+    X_padded = tf.pad(X, paddings, "CONSTANT")
+    pool2d = tf.keras.layers.MaxPool2D(pool_size=[3, 3], padding='valid',
+                                       strides=2)
+    pool2d(X_padded)
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    <tf.Tensor: shape=(1, 2, 2, 2), dtype=float32, numpy=
+    array([[[[ 5.,  6.],
+             [ 7.,  8.]],
+    
+            [[13., 14.],
+             [15., 16.]]]], dtype=float32)>
+
+
+
+Note that the output for the TensorFlow pooling appears at first glance
+to be different, however numerically the same results are presented as
+MXNet and PyTorch. The difference lies in the dimensionality, and
+reading the output vertically yields the same output as the other
+implementations.
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+Summary
+-------
+
+Pooling is an exceedingly simple operation. It does exactly what its
+name indicates, aggregate results over a window of values. All
+convolution semantics, such as strides and padding apply in the same way
+as they did previously. Note that pooling is indifferent to channels,
+i.e., it leaves the number of channels unchanged and it applies to each
+channel separately. Lastly, of the two popular pooling choices,
+max-pooling is preferable to average pooling, as it confers some degree
+of invariance to output. A popular choice is to pick a pooling window
+size of :math:`2 \times 2` to quarter the spatial resolution of output.
+
+Note that there are many more ways of reducing resolution beyond
+pooling. For instance, in stochastic pooling
+:cite:`Zeiler.Fergus.2013` and fractional max-pooling
+:cite:`Graham.2014` aggregation is combined with randomization. This
+can slightly improve the accuracy in some cases. Lastly, as we will see
+later with the attention mechanism, there are more refined ways of
+aggregating over outputs, e.g., by using the alignment between a query
+and representation vectors.
+
+Exercises
+---------
+
+1. Implement average pooling through a convolution.
+2. Prove that max-pooling cannot be implemented through a convolution
+   alone.
+3. Max-pooling can be accomplished using ReLU operations, i.e.,
+   :math:`\textrm{ReLU}(x) = \max(0, x)`.
+
+   1. Express :math:`\max (a, b)` by using only ReLU operations.
+   2. Use this to implement max-pooling by means of convolutions and
+      ReLU layers.
+   3. How many channels and layers do you need for a :math:`2 \times 2`
+      convolution? How many for a :math:`3 \times 3` convolution?
+
+4. What is the computational cost of the pooling layer? Assume that the
+   input to the pooling layer is of size :math:`c\times h\times w`, the
+   pooling window has a shape of :math:`p_\textrm{h}\times p_\textrm{w}`
+   with a padding of :math:`(p_\textrm{h}, p_\textrm{w})` and a stride
+   of :math:`(s_\textrm{h}, s_\textrm{w})`.
+5. Why do you expect max-pooling and average pooling to work
+   differently?
+6. Do we need a separate minimum pooling layer? Can you replace it with
+   another operation?
+7. We could use the softmax operation for pooling. Why might it not be
+   so popular?
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar text"><a href="#pytorch-21-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-21-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-21-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-21-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-21-0">
+
+`Discussions <https://discuss.d2l.ai/t/72>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-21-1">
+
+`Discussions <https://discuss.d2l.ai/t/71>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-21-2">
+
+`Discussions <https://discuss.d2l.ai/t/17999>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-21-3">
+
+`Discussions <https://discuss.d2l.ai/t/274>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>

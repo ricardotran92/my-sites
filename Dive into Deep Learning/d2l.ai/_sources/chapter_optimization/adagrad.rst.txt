@@ -1,0 +1,961 @@
+
+.. _sec_adagrad:
+
+Adagrad
+=======
+
+
+Let’s begin by considering learning problems with features that occur
+infrequently.
+
+Sparse Features and Learning Rates
+----------------------------------
+
+Imagine that we are training a language model. To get good accuracy we
+typically want to decrease the learning rate as we keep on training,
+usually at a rate of :math:`\mathcal{O}(t^{-\frac{1}{2}})` or slower.
+Now consider a model training on sparse features, i.e., features that
+occur only infrequently. This is common for natural language, e.g., it
+is a lot less likely that we will see the word *preconditioning* than
+*learning*. However, it is also common in other areas such as
+computational advertising and personalized collaborative filtering.
+After all, there are many things that are of interest only for a small
+number of people.
+
+Parameters associated with infrequent features only receive meaningful
+updates whenever these features occur. Given a decreasing learning rate
+we might end up in a situation where the parameters for common features
+converge rather quickly to their optimal values, whereas for infrequent
+features we are still short of observing them sufficiently frequently
+before their optimal values can be determined. In other words, the
+learning rate either decreases too slowly for frequent features or too
+quickly for infrequent ones.
+
+A possible hack to redress this issue would be to count the number of
+times we see a particular feature and to use this as a clock for
+adjusting learning rates. That is, rather than choosing a learning rate
+of the form :math:`\eta = \frac{\eta_0}{\sqrt{t + c}}` we could use
+:math:`\eta_i = \frac{\eta_0}{\sqrt{s(i, t) + c}}`. Here :math:`s(i, t)`
+counts the number of nonzeros for feature :math:`i` that we have
+observed up to time :math:`t`. This is actually quite easy to implement
+at no meaningful overhead. However, it fails whenever we do not quite
+have sparsity but rather just data where the gradients are often very
+small and only rarely large. After all, it is unclear where one would
+draw the line between something that qualifies as an observed feature or
+not.
+
+Adagrad by :cite:t:`Duchi.Hazan.Singer.2011` addresses this by
+replacing the rather crude counter :math:`s(i, t)` by an aggregate of
+the squares of previously observed gradients. In particular, it uses
+:math:`s(i, t+1) = s(i, t) + \left(\partial_i f(\mathbf{x})\right)^2` as
+a means to adjust the learning rate. This has two benefits: first, we no
+longer need to decide just when a gradient is large enough. Second, it
+scales automatically with the magnitude of the gradients. Coordinates
+that routinely correspond to large gradients are scaled down
+significantly, whereas others with small gradients receive a much more
+gentle treatment. In practice this leads to a very effective
+optimization procedure for computational advertising and related
+problems. But this hides some of the additional benefits inherent in
+Adagrad that are best understood in the context of preconditioning.
+
+Preconditioning
+---------------
+
+Convex optimization problems are good for analyzing the characteristics
+of algorithms. After all, for most nonconvex problems it is difficult to
+derive meaningful theoretical guarantees, but *intuition* and *insight*
+often carry over. Let’s look at the problem of minimizing
+:math:`f(\mathbf{x}) = \frac{1}{2} \mathbf{x}^\top \mathbf{Q} \mathbf{x} + \mathbf{c}^\top \mathbf{x} + b`.
+
+As we saw in :numref:`sec_momentum`, it is possible to rewrite this
+problem in terms of its eigendecomposition
+:math:`\mathbf{Q} = \mathbf{U}^\top \boldsymbol{\Lambda} \mathbf{U}` to
+arrive at a much simplified problem where each coordinate can be solved
+individually:
+
+.. math:: f(\mathbf{x}) = \bar{f}(\bar{\mathbf{x}}) = \frac{1}{2} \bar{\mathbf{x}}^\top \boldsymbol{\Lambda} \bar{\mathbf{x}} + \bar{\mathbf{c}}^\top \bar{\mathbf{x}} + b.
+
+Here we used :math:`\bar{\mathbf{x}} = \mathbf{U} \mathbf{x}` and
+consequently :math:`\bar{\mathbf{c}} = \mathbf{U} \mathbf{c}`. The
+modified problem has as its minimizer
+:math:`\bar{\mathbf{x}} = -\boldsymbol{\Lambda}^{-1} \bar{\mathbf{c}}`
+and minimum value
+:math:`-\frac{1}{2} \bar{\mathbf{c}}^\top \boldsymbol{\Lambda}^{-1} \bar{\mathbf{c}} + b`.
+This is much easier to compute since :math:`\boldsymbol{\Lambda}` is a
+diagonal matrix containing the eigenvalues of :math:`\mathbf{Q}`.
+
+If we perturb :math:`\mathbf{c}` slightly we would hope to find only
+slight changes in the minimizer of :math:`f`. Unfortunately this is not
+the case. While slight changes in :math:`\mathbf{c}` lead to equally
+slight changes in :math:`\bar{\mathbf{c}}`, this is not the case for the
+minimizer of :math:`f` (and of :math:`\bar{f}` respectively). Whenever
+the eigenvalues :math:`\boldsymbol{\Lambda}_i` are large we will see
+only small changes in :math:`\bar{x}_i` and in the minimum of
+:math:`\bar{f}`. Conversely, for small :math:`\boldsymbol{\Lambda}_i`
+changes in :math:`\bar{x}_i` can be dramatic. The ratio between the
+largest and the smallest eigenvalue is called the condition number of an
+optimization problem.
+
+.. math:: \kappa = \frac{\boldsymbol{\Lambda}_1}{\boldsymbol{\Lambda}_d}.
+
+If the condition number :math:`\kappa` is large, it is difficult to
+solve the optimization problem accurately. We need to ensure that we are
+careful in getting a large dynamic range of values right. Our analysis
+leads to an obvious, albeit somewhat naive question: couldn’t we simply
+“fix” the problem by distorting the space such that all eigenvalues are
+:math:`1`. In theory this is quite easy: we only need the eigenvalues
+and eigenvectors of :math:`\mathbf{Q}` to rescale the problem from
+:math:`\mathbf{x}` to one in
+:math:`\mathbf{z} \stackrel{\textrm{def}}{=} \boldsymbol{\Lambda}^{\frac{1}{2}} \mathbf{U} \mathbf{x}`.
+In the new coordinate system
+:math:`\mathbf{x}^\top \mathbf{Q} \mathbf{x}` could be simplified to
+:math:`\|\mathbf{z}\|^2`. Alas, this is a rather impractical suggestion.
+Computing eigenvalues and eigenvectors is in general *much more*
+expensive than solving the actual problem.
+
+While computing eigenvalues exactly might be expensive, guessing them
+and computing them even somewhat approximately may already be a lot
+better than not doing anything at all. In particular, we could use the
+diagonal entries of :math:`\mathbf{Q}` and rescale it accordingly. This
+is *much* cheaper than computing eigenvalues.
+
+.. math:: \tilde{\mathbf{Q}} = \textrm{diag}^{-\frac{1}{2}}(\mathbf{Q}) \mathbf{Q} \textrm{diag}^{-\frac{1}{2}}(\mathbf{Q}).
+
+In this case we have
+:math:`\tilde{\mathbf{Q}}_{ij} = \mathbf{Q}_{ij} / \sqrt{\mathbf{Q}_{ii} \mathbf{Q}_{jj}}`
+and specifically :math:`\tilde{\mathbf{Q}}_{ii} = 1` for all :math:`i`.
+In most cases this simplifies the condition number considerably. For
+instance, the cases we discussed previously, this would entirely
+eliminate the problem at hand since the problem is axis aligned.
+
+Unfortunately we face yet another problem: in deep learning we typically
+do not even have access to the second derivative of the objective
+function: for :math:`\mathbf{x} \in \mathbb{R}^d` the second derivative
+even on a minibatch may require :math:`\mathcal{O}(d^2)` space and work
+to compute, thus making it practically infeasible. The ingenious idea of
+Adagrad is to use a proxy for that elusive diagonal of the Hessian that
+is both relatively cheap to compute and effective—the magnitude of the
+gradient itself.
+
+In order to see why this works, let’s look at
+:math:`\bar{f}(\bar{\mathbf{x}})`. We have that
+
+.. math:: \partial_{\bar{\mathbf{x}}} \bar{f}(\bar{\mathbf{x}}) = \boldsymbol{\Lambda} \bar{\mathbf{x}} + \bar{\mathbf{c}} = \boldsymbol{\Lambda} \left(\bar{\mathbf{x}} - \bar{\mathbf{x}}_0\right),
+
+where :math:`\bar{\mathbf{x}}_0` is the minimizer of :math:`\bar{f}`.
+Hence the magnitude of the gradient depends both on
+:math:`\boldsymbol{\Lambda}` and the distance from optimality. If
+:math:`\bar{\mathbf{x}} - \bar{\mathbf{x}}_0` did not change, this would
+be all that is needed. After all, in this case the magnitude of the
+gradient :math:`\partial_{\bar{\mathbf{x}}} \bar{f}(\bar{\mathbf{x}})`
+suffices. Since AdaGrad is a stochastic gradient descent algorithm, we
+will see gradients with nonzero variance even at optimality. As a result
+we can safely use the variance of the gradients as a cheap proxy for the
+scale of the Hessian. A thorough analysis is beyond the scope of this
+section (it would be several pages). We refer the reader to
+:cite:`Duchi.Hazan.Singer.2011` for details.
+
+The Algorithm
+-------------
+
+Let’s formalize the discussion from above. We use the variable
+:math:`\mathbf{s}_t` to accumulate past gradient variance as follows.
+
+.. math::
+
+   \begin{aligned}
+       \mathbf{g}_t & = \partial_{\mathbf{w}} l(y_t, f(\mathbf{x}_t, \mathbf{w})), \\
+       \mathbf{s}_t & = \mathbf{s}_{t-1} + \mathbf{g}_t^2, \\
+       \mathbf{w}_t & = \mathbf{w}_{t-1} - \frac{\eta}{\sqrt{\mathbf{s}_t + \epsilon}} \cdot \mathbf{g}_t.
+   \end{aligned}
+
+Here the operation are applied coordinate wise. That is,
+:math:`\mathbf{v}^2` has entries :math:`v_i^2`. Likewise
+:math:`\frac{1}{\sqrt{v}}` has entries :math:`\frac{1}{\sqrt{v_i}}` and
+:math:`\mathbf{u} \cdot \mathbf{v}` has entries :math:`u_i v_i`. As
+before :math:`\eta` is the learning rate and :math:`\epsilon` is an
+additive constant that ensures that we do not divide by :math:`0`. Last,
+we initialize :math:`\mathbf{s}_0 = \mathbf{0}`.
+
+Just like in the case of momentum we need to keep track of an auxiliary
+variable, in this case to allow for an individual learning rate per
+coordinate. This does not increase the cost of Adagrad significantly
+relative to SGD, simply since the main cost is typically to compute
+:math:`l(y_t, f(\mathbf{x}_t, \mathbf{w}))` and its derivative.
+
+Note that accumulating squared gradients in :math:`\mathbf{s}_t` means
+that :math:`\mathbf{s}_t` grows essentially at linear rate (somewhat
+slower than linearly in practice, since the gradients initially
+diminish). This leads to an :math:`\mathcal{O}(t^{-\frac{1}{2}})`
+learning rate, albeit adjusted on a per coordinate basis. For convex
+problems this is perfectly adequate. In deep learning, though, we might
+want to decrease the learning rate rather more slowly. This led to a
+number of Adagrad variants that we will discuss in the subsequent
+chapters. For now let’s see how it behaves in a quadratic convex
+problem. We use the same problem as before:
+
+.. math:: f(\mathbf{x}) = 0.1 x_1^2 + 2 x_2^2.
+
+We are going to implement Adagrad using the same learning rate
+previously, i.e., :math:`\eta = 0.4`. As we can see, the iterative
+trajectory of the independent variable is smoother. However, due to the
+cumulative effect of :math:`\boldsymbol{s}_t`, the learning rate
+continuously decays, so the independent variable does not move as much
+during later stages of iteration.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-1-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-1-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#tensorflow-1-2" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-1-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    %matplotlib inline
+    import math
+    import torch
+    from d2l import torch as d2l
+    
+    def adagrad_2d(x1, x2, s1, s2):
+        eps = 1e-6
+        g1, g2 = 0.2 * x1, 4 * x2
+        s1 += g1 ** 2
+        s2 += g2 ** 2
+        x1 -= eta / math.sqrt(s1 + eps) * g1
+        x2 -= eta / math.sqrt(s2 + eps) * g2
+        return x1, x2, s1, s2
+    
+    def f_2d(x1, x2):
+        return 0.1 * x1 ** 2 + 2 * x2 ** 2
+    
+    eta = 0.4
+    d2l.show_trace_2d(f_2d, d2l.train_2d(adagrad_2d))
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    epoch 20, x1: -2.382563, x2: -0.158591
+
+
+
+.. figure:: output_adagrad_2fb0ed_3_1.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-1-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    %matplotlib inline
+    import math
+    from mxnet import np, npx
+    from d2l import mxnet as d2l
+    
+    npx.set_np()
+    
+    def adagrad_2d(x1, x2, s1, s2):
+        eps = 1e-6
+        g1, g2 = 0.2 * x1, 4 * x2
+        s1 += g1 ** 2
+        s2 += g2 ** 2
+        x1 -= eta / math.sqrt(s1 + eps) * g1
+        x2 -= eta / math.sqrt(s2 + eps) * g2
+        return x1, x2, s1, s2
+    
+    def f_2d(x1, x2):
+        return 0.1 * x1 ** 2 + 2 * x2 ** 2
+    
+    eta = 0.4
+    d2l.show_trace_2d(f_2d, d2l.train_2d(adagrad_2d))
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    epoch 20, x1: -2.382563, x2: -0.158591
+    [22:07:35] ../src/storage/storage.cc:196: Using Pooled (Naive) StorageManager for CPU
+
+
+
+.. figure:: output_adagrad_2fb0ed_6_1.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-1-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    %matplotlib inline
+    import math
+    import tensorflow as tf
+    from d2l import tensorflow as d2l
+    
+    def adagrad_2d(x1, x2, s1, s2):
+        eps = 1e-6
+        g1, g2 = 0.2 * x1, 4 * x2
+        s1 += g1 ** 2
+        s2 += g2 ** 2
+        x1 -= eta / math.sqrt(s1 + eps) * g1
+        x2 -= eta / math.sqrt(s2 + eps) * g2
+        return x1, x2, s1, s2
+    
+    def f_2d(x1, x2):
+        return 0.1 * x1 ** 2 + 2 * x2 ** 2
+    
+    eta = 0.4
+    d2l.show_trace_2d(f_2d, d2l.train_2d(adagrad_2d))
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    epoch 20, x1: -2.382563, x2: -0.158591
+
+
+
+.. figure:: output_adagrad_2fb0ed_9_1.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+As we increase the learning rate to :math:`2` we see much better
+behavior. This already indicates that the decrease in learning rate
+might be rather aggressive, even in the noise-free case and we need to
+ensure that parameters converge appropriately.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-3-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-3-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#tensorflow-3-2" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-3-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    eta = 2
+    d2l.show_trace_2d(f_2d, d2l.train_2d(adagrad_2d))
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    epoch 20, x1: -0.002295, x2: -0.000000
+
+
+
+.. figure:: output_adagrad_2fb0ed_15_1.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-3-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    eta = 2
+    d2l.show_trace_2d(f_2d, d2l.train_2d(adagrad_2d))
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    epoch 20, x1: -0.002295, x2: -0.000000
+
+
+
+.. figure:: output_adagrad_2fb0ed_18_1.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-3-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    eta = 2
+    d2l.show_trace_2d(f_2d, d2l.train_2d(adagrad_2d))
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    epoch 20, x1: -0.002295, x2: -0.000000
+
+
+
+.. figure:: output_adagrad_2fb0ed_21_1.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+Implementation from Scratch
+---------------------------
+
+Just like the momentum method, Adagrad needs to maintain a state
+variable of the same shape as the parameters.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-5-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-5-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#tensorflow-5-2" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-5-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    def init_adagrad_states(feature_dim):
+        s_w = torch.zeros((feature_dim, 1))
+        s_b = torch.zeros(1)
+        return (s_w, s_b)
+    
+    def adagrad(params, states, hyperparams):
+        eps = 1e-6
+        for p, s in zip(params, states):
+            with torch.no_grad():
+                s[:] += torch.square(p.grad)
+                p[:] -= hyperparams['lr'] * p.grad / torch.sqrt(s + eps)
+            p.grad.data.zero_()
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-5-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    def init_adagrad_states(feature_dim):
+        s_w = np.zeros((feature_dim, 1))
+        s_b = np.zeros(1)
+        return (s_w, s_b)
+    
+    def adagrad(params, states, hyperparams):
+        eps = 1e-6
+        for p, s in zip(params, states):
+            s[:] += np.square(p.grad)
+            p[:] -= hyperparams['lr'] * p.grad / np.sqrt(s + eps)
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-5-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    def init_adagrad_states(feature_dim):
+        s_w = tf.Variable(tf.zeros((feature_dim, 1)))
+        s_b = tf.Variable(tf.zeros(1))
+        return (s_w, s_b)
+    
+    def adagrad(params, grads, states, hyperparams):
+        eps = 1e-6
+        for p, s, g in zip(params, states, grads):
+            s[:].assign(s + tf.math.square(g))
+            p[:].assign(p - hyperparams['lr'] * g / tf.math.sqrt(s + eps))
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+Compared to the experiment in :numref:`sec_minibatch_sgd` we use a
+larger learning rate to train the model.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-7-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-7-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#tensorflow-7-2" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-7-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    data_iter, feature_dim = d2l.get_data_ch11(batch_size=10)
+    d2l.train_ch11(adagrad, init_adagrad_states(feature_dim),
+                   {'lr': 0.1}, data_iter, feature_dim);
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    loss: 0.243, 0.162 sec/epoch
+
+
+
+.. figure:: output_adagrad_2fb0ed_39_1.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-7-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    data_iter, feature_dim = d2l.get_data_ch11(batch_size=10)
+    d2l.train_ch11(adagrad, init_adagrad_states(feature_dim),
+                   {'lr': 0.1}, data_iter, feature_dim);
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    loss: 0.243, 0.495 sec/epoch
+
+
+
+.. figure:: output_adagrad_2fb0ed_42_1.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-7-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    data_iter, feature_dim = d2l.get_data_ch11(batch_size=10)
+    d2l.train_ch11(adagrad, init_adagrad_states(feature_dim),
+                   {'lr': 0.1}, data_iter, feature_dim);
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    loss: 0.243, 1.146 sec/epoch
+
+
+
+.. figure:: output_adagrad_2fb0ed_45_1.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+Concise Implementation
+----------------------
+
+Using the ``Trainer`` instance of the algorithm ``adagrad``, we can
+invoke the Adagrad algorithm in Gluon.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-9-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-9-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#tensorflow-9-2" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-9-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    trainer = torch.optim.Adagrad
+    d2l.train_concise_ch11(trainer, {'lr': 0.1}, data_iter)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    loss: 0.242, 0.129 sec/epoch
+
+
+
+.. figure:: output_adagrad_2fb0ed_51_1.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-9-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    d2l.train_concise_ch11('adagrad', {'learning_rate': 0.1}, data_iter)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    loss: 0.242, 0.583 sec/epoch
+
+
+
+.. figure:: output_adagrad_2fb0ed_54_1.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-9-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    trainer = tf.keras.optimizers.Adagrad
+    d2l.train_concise_ch11(trainer, {'learning_rate' : 0.1}, data_iter)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    loss: 0.242, 1.194 sec/epoch
+
+
+
+.. figure:: output_adagrad_2fb0ed_57_1.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+Summary
+-------
+
+-  Adagrad decreases the learning rate dynamically on a per-coordinate
+   basis.
+-  It uses the magnitude of the gradient as a means of adjusting how
+   quickly progress is achieved - coordinates with large gradients are
+   compensated with a smaller learning rate.
+-  Computing the exact second derivative is typically infeasible in deep
+   learning problems due to memory and computational constraints. The
+   gradient can be a useful proxy.
+-  If the optimization problem has a rather uneven structure Adagrad can
+   help mitigate the distortion.
+-  Adagrad is particularly effective for sparse features where the
+   learning rate needs to decrease more slowly for infrequently
+   occurring terms.
+-  On deep learning problems Adagrad can sometimes be too aggressive in
+   reducing learning rates. We will discuss strategies for mitigating
+   this in the context of :numref:`sec_adam`.
+
+Exercises
+---------
+
+1. Prove that for an orthogonal matrix :math:`\mathbf{U}` and a vector
+   :math:`\mathbf{c}` the following holds:
+   :math:`\|\mathbf{c} - \mathbf{\delta}\|_2 = \|\mathbf{U} \mathbf{c} - \mathbf{U} \mathbf{\delta}\|_2`.
+   Why does this mean that the magnitude of perturbations does not
+   change after an orthogonal change of variables?
+2. Try out Adagrad for :math:`f(\mathbf{x}) = 0.1 x_1^2 + 2 x_2^2` and
+   also for the objective function was rotated by 45 degrees, i.e.,
+   :math:`f(\mathbf{x}) = 0.1 (x_1 + x_2)^2 + 2 (x_1 - x_2)^2`. Does it
+   behave differently?
+3. Prove `Gerschgorin’s circle
+   theorem <https://en.wikipedia.org/wiki/Gershgorin_circle_theorem>`__
+   which states that eigenvalues :math:`\lambda_i` of a matrix
+   :math:`\mathbf{M}` satisfy
+   :math:`|\lambda_i - \mathbf{M}_{jj}| \leq \sum_{k \neq j} |\mathbf{M}_{jk}|`
+   for at least one choice of :math:`j`.
+4. What does Gerschgorin’s theorem tell us about the eigenvalues of the
+   diagonally preconditioned matrix
+   :math:`\textrm{diag}^{-\frac{1}{2}}(\mathbf{M}) \mathbf{M} \textrm{diag}^{-\frac{1}{2}}(\mathbf{M})`?
+5. Try out Adagrad for a proper deep network, such as
+   :numref:`sec_lenet` when applied to Fashion-MNIST.
+6. How would you need to modify Adagrad to achieve a less aggressive
+   decay in learning rate?
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar text"><a href="#pytorch-11-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-11-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#tensorflow-11-2" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-11-0">
+
+`Discussions <https://discuss.d2l.ai/t/1072>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-11-1">
+
+`Discussions <https://discuss.d2l.ai/t/355>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-11-2">
+
+`Discussions <https://discuss.d2l.ai/t/1073>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>

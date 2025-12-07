@@ -1,0 +1,780 @@
+
+.. _sec_numerical_stability:
+
+Numerical Stability and Initialization
+======================================
+
+
+Thus far, every model that we have implemented required that we
+initialize its parameters according to some pre-specified distribution.
+Until now, we took the initialization scheme for granted, glossing over
+the details of how these choices are made. You might have even gotten
+the impression that these choices are not especially important. On the
+contrary, the choice of initialization scheme plays a significant role
+in neural network learning, and it can be crucial for maintaining
+numerical stability. Moreover, these choices can be tied up in
+interesting ways with the choice of the nonlinear activation function.
+Which function we choose and how we initialize parameters can determine
+how quickly our optimization algorithm converges. Poor choices here can
+cause us to encounter exploding or vanishing gradients while training.
+In this section, we delve into these topics in greater detail and
+discuss some useful heuristics that you will find useful throughout your
+career in deep learning.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-1-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-1-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-1-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-1-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-1-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    %matplotlib inline
+    import torch
+    from d2l import torch as d2l
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-1-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    %matplotlib inline
+    from mxnet import autograd, np, npx
+    from d2l import mxnet as d2l
+    
+    npx.set_np()
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-1-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    %matplotlib inline
+    import jax
+    from jax import grad
+    from jax import numpy as jnp
+    from jax import vmap
+    from d2l import jax as d2l
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    No GPU/TPU found, falling back to CPU. (Set TF_CPP_MIN_LOG_LEVEL=0 and rerun for more info.)
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-1-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    %matplotlib inline
+    import tensorflow as tf
+    from d2l import tensorflow as d2l
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+Vanishing and Exploding Gradients
+---------------------------------
+
+Consider a deep network with :math:`L` layers, input :math:`\mathbf{x}`
+and output :math:`\mathbf{o}`. With each layer :math:`l` defined by a
+transformation :math:`f_l` parametrized by weights
+:math:`\mathbf{W}^{(l)}`, whose hidden layer output is
+:math:`\mathbf{h}^{(l)}` (let :math:`\mathbf{h}^{(0)} = \mathbf{x}`),
+our network can be expressed as:
+
+.. math:: \mathbf{h}^{(l)} = f_l (\mathbf{h}^{(l-1)}) \textrm{ and thus } \mathbf{o} = f_L \circ \cdots \circ f_1(\mathbf{x}).
+
+If all the hidden layer output and the input are vectors, we can write
+the gradient of :math:`\mathbf{o}` with respect to any set of parameters
+:math:`\mathbf{W}^{(l)}` as follows:
+
+.. math:: \partial_{\mathbf{W}^{(l)}} \mathbf{o} = \underbrace{\partial_{\mathbf{h}^{(L-1)}} \mathbf{h}^{(L)}}_{ \mathbf{M}^{(L)} \stackrel{\textrm{def}}{=}} \cdots \underbrace{\partial_{\mathbf{h}^{(l)}} \mathbf{h}^{(l+1)}}_{ \mathbf{M}^{(l+1)} \stackrel{\textrm{def}}{=}} \underbrace{\partial_{\mathbf{W}^{(l)}} \mathbf{h}^{(l)}}_{ \mathbf{v}^{(l)} \stackrel{\textrm{def}}{=}}.
+
+In other words, this gradient is the product of :math:`L-l` matrices
+:math:`\mathbf{M}^{(L)} \cdots \mathbf{M}^{(l+1)}` and the gradient
+vector :math:`\mathbf{v}^{(l)}`. Thus we are susceptible to the same
+problems of numerical underflow that often crop up when multiplying
+together too many probabilities. When dealing with probabilities, a
+common trick is to switch into log-space, i.e., shifting pressure from
+the mantissa to the exponent of the numerical representation.
+Unfortunately, our problem above is more serious: initially the matrices
+:math:`\mathbf{M}^{(l)}` may have a wide variety of eigenvalues. They
+might be small or large, and their product might be *very large* or
+*very small*.
+
+The risks posed by unstable gradients go beyond numerical
+representation. Gradients of unpredictable magnitude also threaten the
+stability of our optimization algorithms. We may be facing parameter
+updates that are either (i) excessively large, destroying our model (the
+*exploding gradient* problem); or (ii) excessively small (the *vanishing
+gradient* problem), rendering learning impossible as parameters hardly
+move on each update.
+
+Vanishing Gradients
+~~~~~~~~~~~~~~~~~~~
+
+One frequent culprit causing the vanishing gradient problem is the
+choice of the activation function :math:`\sigma` that is appended
+following each layer’s linear operations. Historically, the sigmoid
+function :math:`1/(1 + \exp(-x))` (introduced in :numref:`sec_mlp`)
+was popular because it resembles a thresholding function. Since early
+artificial neural networks were inspired by biological neural networks,
+the idea of neurons that fire either *fully* or *not at all* (like
+biological neurons) seemed appealing. Let’s take a closer look at the
+sigmoid to see why it can cause vanishing gradients.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-3-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-3-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-3-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-3-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-3-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    x = torch.arange(-8.0, 8.0, 0.1, requires_grad=True)
+    y = torch.sigmoid(x)
+    y.backward(torch.ones_like(x))
+    
+    d2l.plot(x.detach().numpy(), [y.detach().numpy(), x.grad.numpy()],
+             legend=['sigmoid', 'gradient'], figsize=(4.5, 2.5))
+
+
+
+.. figure:: output_numerical-stability-and-init_e60514_18_0.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-3-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    x = np.arange(-8.0, 8.0, 0.1)
+    x.attach_grad()
+    with autograd.record():
+        y = npx.sigmoid(x)
+    y.backward()
+    
+    d2l.plot(x, [y, x.grad], legend=['sigmoid', 'gradient'], figsize=(4.5, 2.5))
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    [21:56:14] ../src/storage/storage.cc:196: Using Pooled (Naive) StorageManager for CPU
+    [21:56:14] ../src/base.cc:48: GPU context requested, but no GPUs found.
+
+
+
+.. figure:: output_numerical-stability-and-init_e60514_21_1.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-3-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    x = jnp.arange(-8.0, 8.0, 0.1)
+    y = jax.nn.sigmoid(x)
+    grad_sigmoid = vmap(grad(jax.nn.sigmoid))
+    d2l.plot(x, [y, grad_sigmoid(x)],
+             legend=['sigmoid', 'gradient'], figsize=(4.5, 2.5))
+
+
+
+.. figure:: output_numerical-stability-and-init_e60514_24_0.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-3-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    x = tf.Variable(tf.range(-8.0, 8.0, 0.1))
+    with tf.GradientTape() as t:
+        y = tf.nn.sigmoid(x)
+    d2l.plot(x.numpy(), [y.numpy(), t.gradient(y, x).numpy()],
+             legend=['sigmoid', 'gradient'], figsize=(4.5, 2.5))
+
+
+
+.. figure:: output_numerical-stability-and-init_e60514_27_0.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+As you can see, the sigmoid’s gradient vanishes both when its inputs are
+large and when they are small. Moreover, when backpropagating through
+many layers, unless we are in the Goldilocks zone, where the inputs to
+many of the sigmoids are close to zero, the gradients of the overall
+product may vanish. When our network boasts many layers, unless we are
+careful, the gradient will likely be cut off at some layer. Indeed, this
+problem used to plague deep network training. Consequently, ReLUs, which
+are more stable (but less neurally plausible), have emerged as the
+default choice for practitioners.
+
+Exploding Gradients
+~~~~~~~~~~~~~~~~~~~
+
+The opposite problem, when gradients explode, can be similarly vexing.
+To illustrate this a bit better, we draw 100 Gaussian random matrices
+and multiply them with some initial matrix. For the scale that we picked
+(the choice of the variance :math:`\sigma^2=1`), the matrix product
+explodes. When this happens because of the initialization of a deep
+network, we have no chance of getting a gradient descent optimizer to
+converge.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-5-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-5-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-5-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-5-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-5-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    M = torch.normal(0, 1, size=(4, 4))
+    print('a single matrix \n',M)
+    for i in range(100):
+        M = M @ torch.normal(0, 1, size=(4, 4))
+    print('after multiplying 100 matrices\n', M)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    a single matrix 
+     tensor([[-0.8755, -1.2171,  1.3316,  0.1357],
+            [ 0.4399,  1.4073, -1.9131, -0.4608],
+            [-2.1420,  0.3643, -0.5267,  1.0277],
+            [-0.1734, -0.7549,  2.3024,  1.3085]])
+    after multiplying 100 matrices
+     tensor([[-2.9185e+23,  1.3915e+25, -1.1865e+25,  1.4354e+24],
+            [ 4.9142e+23, -2.3430e+25,  1.9979e+25, -2.4169e+24],
+            [ 2.6578e+23, -1.2672e+25,  1.0805e+25, -1.3072e+24],
+            [-5.2223e+23,  2.4899e+25, -2.1231e+25,  2.5684e+24]])
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-5-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    M = np.random.normal(size=(4, 4))
+    print('a single matrix', M)
+    for i in range(100):
+        M = np.dot(M, np.random.normal(size=(4, 4)))
+    print('after multiplying 100 matrices', M)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    a single matrix [[ 2.2122064   1.1630787   0.7740038   0.4838046 ]
+     [ 1.0434403   0.29956347  1.1839255   0.15302546]
+     [ 1.8917114  -1.1688148  -1.2347414   1.5580711 ]
+     [-1.771029   -0.5459446  -0.45138445 -2.3556297 ]]
+    after multiplying 100 matrices [[ 3.4459747e+23 -7.8040759e+23  5.9973355e+23  4.5230040e+23]
+     [ 2.5275059e+23 -5.7240258e+23  4.3988419e+23  3.3174704e+23]
+     [ 1.3731275e+24 -3.1097129e+24  2.3897754e+24  1.8022945e+24]
+     [-4.4951091e+23  1.0180045e+24 -7.8232368e+23 -5.9000419e+23]]
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-5-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    get_key = lambda: jax.random.PRNGKey(d2l.get_seed())  # Generate PRNG keys
+    M = jax.random.normal(get_key(), (4, 4))
+    print('a single matrix \n', M)
+    for i in range(100):
+        M = jnp.matmul(M, jax.random.normal(get_key(), (4, 4)))
+    print('after multiplying 100 matrices\n', M)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    a single matrix 
+     [[-1.0048904   1.1341982   1.5850214   0.8235143 ]
+     [-0.7436763   0.09992406 -0.6734362   0.7048596 ]
+     [-0.9216905   0.19545755 -1.2625741  -1.1358675 ]
+     [-0.20375538  0.92977744 -0.06995536  0.25450018]]
+    after multiplying 100 matrices
+     [[-1.8952711e+23  3.4676785e+22 -2.3112275e+23 -2.6086595e+23]
+     [-4.1839269e+22  7.6551432e+21 -5.1021794e+22 -5.7587781e+22]
+     [ 1.9117462e+23 -3.4978364e+22  2.3313199e+23  2.6313371e+23]
+     [-1.7659436e+23  3.2310639e+22 -2.1535172e+23 -2.4306532e+23]]
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-5-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    M = tf.random.normal((4, 4))
+    print('a single matrix \n', M)
+    for i in range(100):
+        M = tf.matmul(M, tf.random.normal((4, 4)))
+    print('after multiplying 100 matrices\n', M.numpy())
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    a single matrix 
+     tf.Tensor(
+    [[ 0.26746088 -0.85279125  0.62144196  0.77845275]
+     [-0.33319342 -0.3220635  -1.4750956  -0.7840103 ]
+     [-0.97709286 -0.4522292   0.09627204 -0.7390586 ]
+     [-0.02809991  0.8314656  -0.3524848  -0.88602906]], shape=(4, 4), dtype=float32)
+    after multiplying 100 matrices
+     [[-1.5920840e+24  4.8595814e+24 -2.4045445e+24 -2.6546461e+23]
+     [ 3.5805372e+23 -1.0929017e+24  5.4077304e+23  5.9701986e+22]
+     [-4.9779040e+23  1.5194256e+24 -7.5181903e+23 -8.3001719e+22]
+     [ 3.4783725e+24 -1.0617176e+25  5.2534298e+24  5.7998498e+23]]
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+Breaking the Symmetry
+~~~~~~~~~~~~~~~~~~~~~
+
+Another problem in neural network design is the symmetry inherent in
+their parametrization. Assume that we have a simple MLP with one hidden
+layer and two units. In this case, we could permute the weights
+:math:`\mathbf{W}^{(1)}` of the first layer and likewise permute the
+weights of the output layer to obtain the same function. There is
+nothing special differentiating the first and second hidden units. In
+other words, we have permutation symmetry among the hidden units of each
+layer.
+
+This is more than just a theoretical nuisance. Consider the
+aforementioned one-hidden-layer MLP with two hidden units. For
+illustration, suppose that the output layer transforms the two hidden
+units into only one output unit. Imagine what would happen if we
+initialized all the parameters of the hidden layer as
+:math:`\mathbf{W}^{(1)} = c` for some constant :math:`c`. In this case,
+during forward propagation either hidden unit takes the same inputs and
+parameters producing the same activation which is fed to the output
+unit. During backpropagation, differentiating the output unit with
+respect to parameters :math:`\mathbf{W}^{(1)}` gives a gradient all of
+whose elements take the same value. Thus, after gradient-based iteration
+(e.g., minibatch stochastic gradient descent), all the elements of
+:math:`\mathbf{W}^{(1)}` still take the same value. Such iterations
+would never *break the symmetry* on their own and we might never be able
+to realize the network’s expressive power. The hidden layer would behave
+as if it had only a single unit. Note that while minibatch stochastic
+gradient descent would not break this symmetry, dropout regularization
+(to be introduced later) would!
+
+Parameter Initialization
+------------------------
+
+One way of addressing—or at least mitigating—the issues raised above is
+through careful initialization. As we will see later, additional care
+during optimization and suitable regularization can further enhance
+stability.
+
+Default Initialization
+~~~~~~~~~~~~~~~~~~~~~~
+
+In the previous sections, e.g., in :numref:`sec_linear_concise`, we
+used a normal distribution to initialize the values of our weights. If
+we do not specify the initialization method, the framework will use a
+default random initialization method, which often works well in practice
+for moderate problem sizes.
+
+.. _subsec_xavier:
+
+Xavier Initialization
+~~~~~~~~~~~~~~~~~~~~~
+
+
+Let’s look at the scale distribution of an output :math:`o_{i}` for some
+fully connected layer *without nonlinearities*. With
+:math:`n_\textrm{in}` inputs :math:`x_j` and their associated weights
+:math:`w_{ij}` for this layer, an output is given by
+
+.. math:: o_{i} = \sum_{j=1}^{n_\textrm{in}} w_{ij} x_j.
+
+The weights :math:`w_{ij}` are all drawn independently from the same
+distribution. Furthermore, let’s assume that this distribution has zero
+mean and variance :math:`\sigma^2`. Note that this does not mean that
+the distribution has to be Gaussian, just that the mean and variance
+need to exist. For now, let’s assume that the inputs to the layer
+:math:`x_j` also have zero mean and variance :math:`\gamma^2` and that
+they are independent of :math:`w_{ij}` and independent of each other. In
+this case, we can compute the mean of :math:`o_i`:
+
+.. math::
+
+
+   \begin{aligned}
+       E[o_i] & = \sum_{j=1}^{n_\textrm{in}} E[w_{ij} x_j] \\&= \sum_{j=1}^{n_\textrm{in}} E[w_{ij}] E[x_j] \\&= 0, \end{aligned}
+
+and the variance:
+
+.. math::
+
+
+   \begin{aligned}
+       \textrm{Var}[o_i] & = E[o_i^2] - (E[o_i])^2 \\
+           & = \sum_{j=1}^{n_\textrm{in}} E[w^2_{ij} x^2_j] - 0 \\
+           & = \sum_{j=1}^{n_\textrm{in}} E[w^2_{ij}] E[x^2_j] \\
+           & = n_\textrm{in} \sigma^2 \gamma^2.
+   \end{aligned}
+
+One way to keep the variance fixed is to set
+:math:`n_\textrm{in} \sigma^2 = 1`. Now consider backpropagation. There
+we face a similar problem, albeit with gradients being propagated from
+the layers closer to the output. Using the same reasoning as for forward
+propagation, we see that the gradients’ variance can blow up unless
+:math:`n_\textrm{out} \sigma^2 = 1`, where :math:`n_\textrm{out}` is the
+number of outputs of this layer. This leaves us in a dilemma: we cannot
+possibly satisfy both conditions simultaneously. Instead, we simply try
+to satisfy:
+
+.. math::
+
+
+   \begin{aligned}
+   \frac{1}{2} (n_\textrm{in} + n_\textrm{out}) \sigma^2 = 1 \textrm{ or equivalently }
+   \sigma = \sqrt{\frac{2}{n_\textrm{in} + n_\textrm{out}}}.
+   \end{aligned}
+
+This is the reasoning underlying the now-standard and practically
+beneficial *Xavier initialization*, named after the first author of its
+creators :cite:`Glorot.Bengio.2010`. Typically, the Xavier
+initialization samples weights from a Gaussian distribution with zero
+mean and variance
+:math:`\sigma^2 = \frac{2}{n_\textrm{in} + n_\textrm{out}}`. We can also
+adapt this to choose the variance when sampling weights from a uniform
+distribution. Note that the uniform distribution :math:`U(-a, a)` has
+variance :math:`\frac{a^2}{3}`. Plugging :math:`\frac{a^2}{3}` into our
+condition on :math:`\sigma^2` prompts us to initialize according to
+
+.. math:: U\left(-\sqrt{\frac{6}{n_\textrm{in} + n_\textrm{out}}}, \sqrt{\frac{6}{n_\textrm{in} + n_\textrm{out}}}\right).
+
+Though the assumption for nonexistence of nonlinearities in the above
+mathematical reasoning can be easily violated in neural networks, the
+Xavier initialization method turns out to work well in practice.
+
+Beyond
+~~~~~~
+
+The reasoning above barely scratches the surface of modern approaches to
+parameter initialization. A deep learning framework often implements
+over a dozen different heuristics. Moreover, parameter initialization
+continues to be a hot area of fundamental research in deep learning.
+Among these are heuristics specialized for tied (shared) parameters,
+super-resolution, sequence models, and other situations. For instance,
+:cite:t:`Xiao.Bahri.Sohl-Dickstein.ea.2018` demonstrated the
+possibility of training 10,000-layer neural networks without
+architectural tricks by using a carefully-designed initialization
+method.
+
+If the topic interests you we suggest a deep dive into this module’s
+offerings, reading the papers that proposed and analyzed each heuristic,
+and then exploring the latest publications on the topic. Perhaps you
+will stumble across or even invent a clever idea and contribute an
+implementation to deep learning frameworks.
+
+Summary
+-------
+
+Vanishing and exploding gradients are common issues in deep networks.
+Great care in parameter initialization is required to ensure that
+gradients and parameters remain well controlled. Initialization
+heuristics are needed to ensure that the initial gradients are neither
+too large nor too small. Random initialization is key to ensuring that
+symmetry is broken before optimization. Xavier initialization suggests
+that, for each layer, variance of any output is not affected by the
+number of inputs, and variance of any gradient is not affected by the
+number of outputs. ReLU activation functions mitigate the vanishing
+gradient problem. This can accelerate convergence.
+
+Exercises
+---------
+
+1. Can you design other cases where a neural network might exhibit
+   symmetry that needs breaking, besides the permutation symmetry in an
+   MLP’s layers?
+2. Can we initialize all weight parameters in linear regression or in
+   softmax regression to the same value?
+3. Look up analytic bounds on the eigenvalues of the product of two
+   matrices. What does this tell you about ensuring that gradients are
+   well conditioned?
+4. If we know that some terms diverge, can we fix this after the fact?
+   Look at the paper on layerwise adaptive rate scaling for inspiration
+   :cite:`You.Gitman.Ginsburg.2017`.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar text"><a href="#pytorch-7-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-7-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-7-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-7-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-7-0">
+
+`Discussions <https://discuss.d2l.ai/t/104>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-7-1">
+
+`Discussions <https://discuss.d2l.ai/t/103>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-7-2">
+
+`Discussions <https://discuss.d2l.ai/t/17986>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-7-3">
+
+`Discussions <https://discuss.d2l.ai/t/235>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>

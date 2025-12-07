@@ -1,0 +1,881 @@
+
+.. _sec_pandas:
+
+Data Preprocessing
+==================
+
+
+So far, we have been working with synthetic data that arrived in
+ready-made tensors. However, to apply deep learning in the wild we must
+extract messy data stored in arbitrary formats, and preprocess it to
+suit our needs. Fortunately, the *pandas*
+`library <https://pandas.pydata.org/>`__ can do much of the heavy
+lifting. This section, while no substitute for a proper *pandas*
+`tutorial <https://pandas.pydata.org/pandas-docs/stable/user_guide/10min.html>`__,
+will give you a crash course on some of the most common routines.
+
+Reading the Dataset
+-------------------
+
+Comma-separated values (CSV) files are ubiquitous for the storing of
+tabular (spreadsheet-like) data. In them, each line corresponds to one
+record and consists of several (comma-separated) fields, e.g., “Albert
+Einstein,March 14 1879,Ulm,Federal polytechnic school,field of
+gravitational physics”. To demonstrate how to load CSV files with
+``pandas``, we create a CSV file below ``../data/house_tiny.csv``. This
+file represents a dataset of homes, where each row corresponds to a
+distinct home and the columns correspond to the number of rooms
+(``NumRooms``), the roof type (``RoofType``), and the price (``Price``).
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    import os
+    
+    os.makedirs(os.path.join('..', 'data'), exist_ok=True)
+    data_file = os.path.join('..', 'data', 'house_tiny.csv')
+    with open(data_file, 'w') as f:
+        f.write('''NumRooms,RoofType,Price
+    NA,NA,127500
+    2,NA,106000
+    4,Slate,178100
+    NA,NA,140000''')
+
+Now let’s import ``pandas`` and load the dataset with ``read_csv``.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-3-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-3-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-3-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-3-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-3-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    import pandas as pd
+    
+    data = pd.read_csv(data_file)
+    print(data)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+       NumRooms RoofType   Price
+    0       NaN      NaN  127500
+    1       2.0      NaN  106000
+    2       4.0    Slate  178100
+    3       NaN      NaN  140000
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-3-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    import pandas as pd
+    
+    data = pd.read_csv(data_file)
+    print(data)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+       NumRooms RoofType   Price
+    0       NaN      NaN  127500
+    1       2.0      NaN  106000
+    2       4.0    Slate  178100
+    3       NaN      NaN  140000
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-3-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    import pandas as pd
+    
+    data = pd.read_csv(data_file)
+    print(data)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+       NumRooms RoofType   Price
+    0       NaN      NaN  127500
+    1       2.0      NaN  106000
+    2       4.0    Slate  178100
+    3       NaN      NaN  140000
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-3-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    import pandas as pd
+    
+    data = pd.read_csv(data_file)
+    print(data)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+       NumRooms RoofType   Price
+    0       NaN      NaN  127500
+    1       2.0      NaN  106000
+    2       4.0    Slate  178100
+    3       NaN      NaN  140000
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+Data Preparation
+----------------
+
+In supervised learning, we train models to predict a designated *target*
+value, given some set of *input* values. Our first step in processing
+the dataset is to separate out columns corresponding to input versus
+target values. We can select columns either by name or via
+integer-location based indexing (``iloc``).
+
+You might have noticed that ``pandas`` replaced all CSV entries with
+value ``NA`` with a special ``NaN`` (*not a number*) value. This can
+also happen whenever an entry is empty, e.g., “3,,,270000”. These are
+called *missing values* and they are the “bed bugs” of data science, a
+persistent menace that you will confront throughout your career.
+Depending upon the context, missing values might be handled either via
+*imputation* or *deletion*. Imputation replaces missing values with
+estimates of their values while deletion simply discards either those
+rows or those columns that contain missing values.
+
+Here are some common imputation heuristics. For categorical input
+fields, we can treat ``NaN`` as a category. Since the ``RoofType``
+column takes values ``Slate`` and ``NaN``, ``pandas`` can convert this
+column into two columns ``RoofType_Slate`` and ``RoofType_nan``. A row
+whose roof type is ``Slate`` will set values of ``RoofType_Slate`` and
+``RoofType_nan`` to 1 and 0, respectively. The converse holds for a row
+with a missing ``RoofType`` value.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-5-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-5-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-5-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-5-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-5-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    inputs, targets = data.iloc[:, 0:2], data.iloc[:, 2]
+    inputs = pd.get_dummies(inputs, dummy_na=True)
+    print(inputs)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+       NumRooms  RoofType_Slate  RoofType_nan
+    0       NaN           False          True
+    1       2.0           False          True
+    2       4.0            True         False
+    3       NaN           False          True
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-5-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    inputs, targets = data.iloc[:, 0:2], data.iloc[:, 2]
+    inputs = pd.get_dummies(inputs, dummy_na=True)
+    print(inputs)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+       NumRooms  RoofType_Slate  RoofType_nan
+    0       NaN           False          True
+    1       2.0           False          True
+    2       4.0            True         False
+    3       NaN           False          True
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-5-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    inputs, targets = data.iloc[:, 0:2], data.iloc[:, 2]
+    inputs = pd.get_dummies(inputs, dummy_na=True)
+    print(inputs)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+       NumRooms  RoofType_Slate  RoofType_nan
+    0       NaN           False          True
+    1       2.0           False          True
+    2       4.0            True         False
+    3       NaN           False          True
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-5-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    inputs, targets = data.iloc[:, 0:2], data.iloc[:, 2]
+    inputs = pd.get_dummies(inputs, dummy_na=True)
+    print(inputs)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+       NumRooms  RoofType_Slate  RoofType_nan
+    0       NaN           False          True
+    1       2.0           False          True
+    2       4.0            True         False
+    3       NaN           False          True
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+For missing numerical values, one common heuristic is to replace the
+``NaN`` entries with the mean value of the corresponding column.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-7-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-7-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-7-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-7-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-7-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    inputs = inputs.fillna(inputs.mean())
+    print(inputs)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+       NumRooms  RoofType_Slate  RoofType_nan
+    0       3.0           False          True
+    1       2.0           False          True
+    2       4.0            True         False
+    3       3.0           False          True
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-7-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    inputs = inputs.fillna(inputs.mean())
+    print(inputs)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+       NumRooms  RoofType_Slate  RoofType_nan
+    0       3.0           False          True
+    1       2.0           False          True
+    2       4.0            True         False
+    3       3.0           False          True
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-7-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    inputs = inputs.fillna(inputs.mean())
+    print(inputs)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+       NumRooms  RoofType_Slate  RoofType_nan
+    0       3.0           False          True
+    1       2.0           False          True
+    2       4.0            True         False
+    3       3.0           False          True
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-7-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    inputs = inputs.fillna(inputs.mean())
+    print(inputs)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+       NumRooms  RoofType_Slate  RoofType_nan
+    0       3.0           False          True
+    1       2.0           False          True
+    2       4.0            True         False
+    3       3.0           False          True
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+Conversion to the Tensor Format
+-------------------------------
+
+Now that all the entries in ``inputs`` and ``targets`` are numerical, we
+can load them into a tensor (recall :numref:`sec_ndarray`).
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-9-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-9-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-9-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-9-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-9-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    import torch
+    
+    X = torch.tensor(inputs.to_numpy(dtype=float))
+    y = torch.tensor(targets.to_numpy(dtype=float))
+    X, y
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    (tensor([[3., 0., 1.],
+             [2., 0., 1.],
+             [4., 1., 0.],
+             [3., 0., 1.]], dtype=torch.float64),
+     tensor([127500., 106000., 178100., 140000.], dtype=torch.float64))
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-9-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    from mxnet import np
+    
+    X, y = np.array(inputs.to_numpy(dtype=float)), np.array(targets.to_numpy(dtype=float))
+    X, y
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    [22:09:02] ../src/storage/storage.cc:196: Using Pooled (Naive) StorageManager for CPU
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    (array([[3., 0., 1.],
+            [2., 0., 1.],
+            [4., 1., 0.],
+            [3., 0., 1.]], dtype=float64),
+     array([127500., 106000., 178100., 140000.], dtype=float64))
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-9-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    from jax import numpy as jnp
+    
+    X = jnp.array(inputs.to_numpy(dtype=float))
+    y = jnp.array(targets.to_numpy(dtype=float))
+    X, y
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    No GPU/TPU found, falling back to CPU. (Set TF_CPP_MIN_LOG_LEVEL=0 and rerun for more info.)
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    (Array([[3., 0., 1.],
+            [2., 0., 1.],
+            [4., 1., 0.],
+            [3., 0., 1.]], dtype=float32),
+     Array([127500., 106000., 178100., 140000.], dtype=float32))
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-9-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    import tensorflow as tf
+    
+    X = tf.constant(inputs.to_numpy(dtype=float))
+    y = tf.constant(targets.to_numpy(dtype=float))
+    X, y
+
+
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    (<tf.Tensor: shape=(4, 3), dtype=float64, numpy=
+     array([[3., 0., 1.],
+            [2., 0., 1.],
+            [4., 1., 0.],
+            [3., 0., 1.]])>,
+     <tf.Tensor: shape=(4,), dtype=float64, numpy=array([127500., 106000., 178100., 140000.])>)
+
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+Discussion
+----------
+
+You now know how to partition data columns, impute missing variables,
+and load ``pandas`` data into tensors. In :numref:`sec_kaggle_house`,
+you will pick up some more data processing skills. While this crash
+course kept things simple, data processing can get hairy. For example,
+rather than arriving in a single CSV file, our dataset might be spread
+across multiple files extracted from a relational database. For
+instance, in an e-commerce application, customer addresses might live in
+one table and purchase data in another. Moreover, practitioners face
+myriad data types beyond categorical and numeric, for example, text
+strings, images, audio data, and point clouds. Oftentimes, advanced
+tools and efficient algorithms are required in order to prevent data
+processing from becoming the biggest bottleneck in the machine learning
+pipeline. These problems will arise when we get to computer vision and
+natural language processing. Finally, we must pay attention to data
+quality. Real-world datasets are often plagued by outliers, faulty
+measurements from sensors, and recording errors, which must be addressed
+before feeding the data into any model. Data visualization tools such as
+`seaborn <https://seaborn.pydata.org/>`__,
+`Bokeh <https://docs.bokeh.org/>`__, or
+`matplotlib <https://matplotlib.org/>`__ can help you to manually
+inspect the data and develop intuitions about the type of problems you
+may need to address.
+
+Exercises
+---------
+
+1. Try loading datasets, e.g., Abalone from the `UCI Machine Learning
+   Repository <https://archive.ics.uci.edu/ml/datasets.php>`__ and
+   inspect their properties. What fraction of them has missing values?
+   What fraction of the variables is numerical, categorical, or text?
+2. Try indexing and selecting data columns by name rather than by column
+   number. The pandas documentation on
+   `indexing <https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html>`__
+   has further details on how to do this.
+3. How large a dataset do you think you could load this way? What might
+   be the limitations? Hint: consider the time to read the data,
+   representation, processing, and memory footprint. Try this out on
+   your laptop. What happens if you try it out on a server?
+4. How would you deal with data that has a very large number of
+   categories? What if the category labels are all unique? Should you
+   include the latter?
+5. What alternatives to pandas can you think of? How about `loading
+   NumPy tensors from a
+   file <https://numpy.org/doc/stable/reference/generated/numpy.load.html>`__?
+   Check out `Pillow <https://python-pillow.org/>`__, the Python Imaging
+   Library.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar text"><a href="#pytorch-11-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-11-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-11-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-11-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-11-0">
+
+`Discussions <https://discuss.d2l.ai/t/29>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-11-1">
+
+`Discussions <https://discuss.d2l.ai/t/28>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-11-2">
+
+`Discussions <https://discuss.d2l.ai/t/17967>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-11-3">
+
+`Discussions <https://discuss.d2l.ai/t/195>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>

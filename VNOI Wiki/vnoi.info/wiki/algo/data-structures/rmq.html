@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html>
+
+<!-- Mirrored from vnoi.info/wiki/algo/data-structures/rmq.md by HTTrack Website Copier/3.x [XR&CO'2014], Wed, 13 Sep 2023 00:25:34 GMT -->
+<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
+<head>
+<meta http-equiv="Content-type" content="text/html;charset=utf-8">
+<meta name="MobileOptimized" content="width">
+<meta name="HandheldFriendly" content="true">
+<meta name="viewport" content="width=device-width">
+
+<meta property="og:url" content="rmq-2.html" />
+<link rel="stylesheet" type="text/css" href="../../gollum/assets/app-ad43ca64b295d8444b10f22ee868f18429268af498f1bc515434878b690e37a2.css" media="all">
+<link rel="stylesheet" type="text/css" href="../../gollum/assets/print-512498c368be0d3fb1ba105dfa84289ae48380ec9fcbef948bd4e23b0b095bfb.css" media="print">
+<link rel="stylesheet" type="text/css" href="../../custom.css" media="all">
+<link rel="stylesheet" href="../../../../cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+<script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','../../../../connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '3854179708000474');
+  fbq('track', 'PageView');
+  </script>
+<noscript><img height="1" width="1" style="display:none"
+  src="https://www.facebook.com/tr?id=3854179708000474&amp;ev=PageView&amp;noscript=1"
+  /></noscript>
+
+
+<script>
+  var criticMarkup = '';
+	var baseUrl = 'https://vnoi.info/wiki';
+	var uploadDest = 'uploads';
+	var perPageUploads = '';
+	if (perPageUploads == 'true') {
+	  uploadDest = uploadDest + window.location.pathname.replace(/.*gollum\/[-\w]+\//, "/").replace(/\.[^/.]+$/, "").replace(baseUrl, "")
+	}
+	  var pageFullPath = 'algo/data-structures/rmq.md';
+          var unescapedPath = 'algo/data-structures/rmq.md';
+    var pageFormat   = 'markdown';
+
+  </script>
+<script src="../../gollum/assets/app-0fd228e26bfbe6fe31a2da268eb0e98e780c1191c1a918adf383377946e9c838.js" type="text/javascript"></script>
+<script type="text/javascript">
+    window.MathJax = {
+      tex2jax: {
+        inlineMath:  [ ['$','$'], ['\\(','\\)'] ],
+        displayMath: [ ['$$','$$'], ['\\[','\\]'] ],
+        processEscapes: true
+      },
+      TeX: { extensions: ["autoload-all.js"] }
+    };
+  </script>
+<script type="text/javascript" src="../../mathjax.config.html"></script>
+<script defer src="../../gollum/assets/mathjax/MathJaxdda6.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-61806804-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'UA-61806804-1');
+  </script>
+<title>Range Minimum Query (RMQ) - Sparse Table</title>
+</head>
+<body>
+
+<div id="fb-root"></div>
+<script>(function(d, s, id) {
+      var js, fjs = d.getElementsByTagName(s)[0];
+      if (d.getElementById(id)) return;
+      js = d.createElement(s); js.id = id;
+      js.src = "../../../../connect.facebook.net/en_GB/sdk.js#xfbml=1&version=v2.7&appId=449532395210446";
+      fjs.parentNode.insertBefore(js, fjs);
+    }(document, 'script', 'facebook-jssdk'));</script>
+<script>
+      fbq('track', 'ViewContent');
+    </script>
+<div class="container-lg clearfix">
+<div id="wiki-wrapper" class="page">
+<div id="head">
+<nav class="actions pt-4">
+<div class="TableObject">
+<div class="TableObject-item">
+<a class="btn" href="../../index.html">Home</a>
+</div>
+<div class="TableObject-item TableObject-item--primary px-2">
+<form class="search-form" action="https://vnoi.info/wiki/gollum/search" method="get" id="search-form">
+<input type="text" class="form-control input-block" name="q" id="search-query" placeholder="Search" aria-label="Search site" autocomplete="off">
+</form> </div>
+<div class="TableObject-item">
+<a class="btn" href="../../gollum/overview.html">Overview</a>
+</div>
+<div class="TableObject-item">
+<a class="btn" href="https://oj.vnoi.info/tickets/new?issue_url=https://vnoi.info/wiki/algo/data-structures/rmq"><i class="fa fa-exclamation-triangle" style="color: red;"></i> Report</a>
+</div>
+</div>
+</nav>
+</div>
+<div id="wiki-content">
+<h1 class="pt-4">Range Minimum Query (RMQ) - Sparse Table</h1>
+<div class="breadcrumb"><nav aria-label="Breadcrumb"><ol>
+<li class="breadcrumb-item"><a href="../../gollum/overview/algo/index.html">algo</a></li>
+<li class="breadcrumb-item"><a href="../../gollum/overview/algo/data-structures/index.html">data-structures</a></li>
+</ol></nav></div>
+<div class>
+<div id="wiki-body" class="gollum-markdown-content overflow-hidden ">
+<div class="markdown-body ">
+<p><strong>Tác giả:</strong></p>
+<ul>
+<li>Lê Minh Hoàng - Đại học Khoa học Tự nhiên, ĐHQG-HCM</li>
+</ul>
+<p><strong>Reviewer:</strong></p>
+<ul>
+<li>Hồ Ngọc Vĩnh Phát - Đại học Khoa học Tự nhiên, ĐHQG-HCM</li>
+<li>Hoàng Xuân Nhật - Đại học Khoa học Tự nhiên, ĐHQG-HCM</li>
+<li>Nguyễn Anh Bảo - Đại học Bách Khoa Hà Nội</li>
+</ul>
+<hr/>
+<p></p><div class="toc"><div class="toc-title">Table of Contents</div><ul><li><a href="#giới-thiệu">Giới thiệu</a></li><li><a href="#sparse-table">Sparse Table</a><ul><li><a href="#range-minimum-query-rmq">Range Minimum Query (RMQ)</a><ul><li><a href="#thuật-toán-ngây-thơ">Thuật toán ngây thơ</a><ul><li><a href="#phân-tích">Phân tích</a></li></ul></li><li><a href="#thuật-toán-tối-ưu-1-1">Thuật toán tối ưu 1.1</a><ul><li><a href="#phân-tích-1">Phân tích:</a></li></ul></li><li><a href="#thuật-toán-tối-ưu-1-2">Thuật toán tối ưu 1.2</a><ul><li><a href="#phân-tích-2">Phân tích:</a></li></ul></li><li><a href="#thuật-toán-tối-ưu-1-3">Thuật toán tối ưu 1.3</a><ul><li><a href="#phân-tích-3">Phân tích:</a></li></ul></li><li><a href="#thuật-toán-tối-ưu-1-n">Thuật toán tối ưu 1.n</a></li><li><a href="#thuật-toán-tối-ưu-2">Thuật toán tối ưu 2</a></li></ul></li><li><a href="#range-sum-queries-rsq">Range Sum Queries (RSQ)</a><ul><li><a href="#bài-toán">Bài toán</a></li><li><a href="#ý-tưởng">Ý tưởng</a></li><li><a href="#cài-đặt">Cài đặt</a></li><li><a href="#lưu-ý">Lưu ý</a></li></ul></li><li><a href="#bài-tập-áp-dụng">Bài tập áp dụng</a></li></ul></li><li><a href="#sparse-table-2d">Sparse Table 2D</a><ul><li><a href="#bài-toán-codechef-chef-and-rectangle-array">Bài toán: Codechef - Chef and Rectangle Array
+</a></li><li><a href="#ý-tưởng-1">Ý tưởng</a><ul><li><a href="#phân-tích-độ-phức-tạp">Phân tích độ phức tạp</a></li></ul></li><li><a href="#cài-đặt-1">Cài đặt</a></li><li><a href="#bài-tập-áp-dụng-1">Bài tập áp dụng</a></li></ul></li></ul></div>
+<h1 class="editable"><a class="anchor" id="giới-thiệu" href="#giới-thiệu"></a>Giới thiệu</h1>
+<p>Bài toán $RMQ$ được phát biểu như sau:</p>
+<ul>
+<li>Cho mảng $A$ gồm $N$ phần tử và $Q$ truy vấn có dạng $(l, r)$. Với mỗi truy vấn, in ra giá trị nhỏ nhất trong mảng $A$ từ $l$ đến $r$.
+Ví dụ: $A = [4, 6, 1, 5, 7, 3]\rightarrow min[2\ldots5] = min(6,1,5,7)=1$</li>
+</ul>
+<p>Bài toán $RMQ$ có nhiều cách giải, nhưng $2$ cách phổ biến nhất là:</p>
+<ul>
+<li>
+<strong>Sparse Table</strong>: $\mathcal{O}(N\log{N})$ tiền xử lý, $\mathcal{O}(1)$ mỗi truy vấn.</li>
+<li>
+<a class="internal absent" href="segment-tree-basic-2.html">Segment Tree</a>: $\mathcal{O}(N)$ tiền xử lý, $\mathcal{O}(\log{N})$ mỗi truy vấn.</li>
+</ul>
+<p>Sự khác biệt giữa $2$ cách giải này nằm ở chỗ, <a class="internal absent" href="segment-tree-basic-2.html">Segment Tree</a> có thể xử lý được <strong>hoạt động sửa đổi</strong> xen kẽ với các truy vấn, còn Sparse Table thì không.</p>
+<p>Nhưng Sparse Table không "phế", sức mạnh của Sparse Table nằm ở khả năng truy vấn trong $\mathcal{O}(1)$ khi các phép toán thoả mãn tính chất <a href="https://en.wikipedia.org/wiki/Idempotence">Idempotence</a>: "một giá trị có thể <strong>xuất hiện nhiều lần</strong> nhưng <strong>không làm thay đổi kết quả</strong> phép toán", ví dụ như $min,max,gcd,lcm,and,or,\ldots$</p>
+<p>Và Sparse Table cũng có khả năng truy vấn trong $\mathcal{O}(\log{N})$ nếu phép toán không thoả mãn tính chất Idempotence (ví dụ như bài toán Range Sum Query ở <a href="#range-sum-queries-rsq">bên dưới</a>).</p>
+<p><strong>Lưu ý:</strong> Trong suốt bài viết mình dùng <code>__lg(x)</code> để tính $\log_2$ của 1 số vì ta cần giá trị nguyên, còn <code>log2(x)</code> thì trả về số thực. Nếu không muốn dùng hàm thì có thể tính trước như sau:
+</p><pre class="highlight"><code><span class="kt">int</span> <span class="n">lg2</span><span class="p">[</span><span class="n">N</span><span class="p">];</span>
+<span class="kt">void</span> <span class="nf">BuildLog2Array</span><span class="p">()</span> <span class="p">{</span>
+    <span class="n">lg2</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">2</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">N</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span>
+        <span class="n">lg2</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">lg2</span><span class="p">[</span><span class="n">i</span> <span class="o">/</span> <span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span></code></pre>
+<h1 class="editable"><a class="anchor" id="sparse-table" href="#sparse-table"></a>Sparse Table</h1>
+<p>Đầu tiên, ta sẽ tìm hiểu về ý tưởng để tối ưu thời gian truy vấn từ $\mathcal{O}(N)$ đến $\mathcal{O}(1)$ của Sparse Table qua bài toán Range Minimum Query (RMQ), và cách để truy vấn trong $\mathcal{O}(\log{N})$ nếu phép toán không thoả mãn tính chất Idempotence qua bài toán Range Sum Query (RSQ).</p>
+<h2 class="editable"><a class="anchor" id="range-minimum-query-rmq" href="#range-minimum-query-rmq"></a>Range Minimum Query (RMQ)</h2>
+<p>Cho mảng $A$ gồm $N$ phần tử và $Q$ truy vấn có dạng $(l, r)$. Với mỗi truy vấn, in ra giá trị nhỏ nhất trong mảng $A$ từ $l$ đến $r$.
+Giới hạn: $N, Q \le 10^5$</p>
+<h3 class="editable"><a class="anchor" id="thuật-toán-ngây-thơ" href="#thuật-toán-ngây-thơ"></a>Thuật toán ngây thơ</h3>
+<p>Ta duyệt qua tất cả phần tử.
+<img src="../../../../i.imgur.com/x2DCggl.gif" />
+</p><pre class="highlight"><code><span class="kt">int</span> <span class="n">a</span><span class="p">[</span><span class="n">N</span><span class="p">];</span>
+<span class="kt">int</span> <span class="nf">queryMin</span><span class="p">(</span><span class="kt">int</span> <span class="n">l</span><span class="p">,</span> <span class="kt">int</span> <span class="n">r</span><span class="p">)</span> <span class="p">{</span>
+    <span class="kt">int</span> <span class="n">mi</span> <span class="o">=</span> <span class="n">INT_MAX</span><span class="p">;</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="n">l</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="n">r</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">mi</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">mi</span><span class="p">,</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="n">mi</span><span class="p">;</span>
+<span class="p">}</span></code></pre>
+<h4 class="editable"><a class="anchor" id="phân-tích" href="#phân-tích"></a>Phân tích</h4>
+<ul>
+<li>Độ phức tạp truy vấn: $\mathcal{O}(r - l + 1) = \mathcal{O}(N)$</li>
+<li>Có $Q$ truy vấn, vì thế tổng độ phức tạp là $\mathcal{O}(Q \cdot N)$</li>
+</ul>
+<p>Câu hỏi đặt ra là ta còn có thể tối ưu thời gian truy vấn được hay không?</p>
+<ul>
+<li>Nhận xét: Thay vì duyệt qua từng phần tử, ta có thể duyệt qua từng nhóm $2$ phần tử. Từ đó, ta có thể giảm thời gian truy vấn xuống còn $\mathcal{O}(\frac{N}2)$</li>
+</ul>
+<h3 class="editable"><a class="anchor" id="thuật-toán-tối-ưu-1-1" href="#thuật-toán-tối-ưu-1-1"></a>Thuật toán tối ưu 1.1</h3>
+<ul>
+<li>Ta xây dựng mảng $a2$ với công thức <span class="kdmath">$a2_i = min(a_i, a_{i+1})$</span>.
+<img src="../../../../i.imgur.com/ORCwi7l.gif" />
+</li>
+<li>Khi truy vấn, nếu độ dài đoạn cần truy vấn $len = 1$ thì ta in ra $a[l]$, nếu $len &gt; 1$ thì ra dùng mảng $a2$:
+<img src="../../../../i.imgur.com/WE6aVdx.gif" />
+</li>
+</ul>
+<pre class="highlight"><code><span class="kt">int</span> <span class="n">a</span><span class="p">[</span><span class="n">N</span><span class="p">],</span> <span class="n">a2</span><span class="p">[</span><span class="n">N</span><span class="p">];</span>
+<span class="kt">void</span> <span class="nf">preprocess</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">a2</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]);</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+<span class="kt">int</span> <span class="nf">queryMin</span><span class="p">(</span><span class="kt">int</span> <span class="n">l</span><span class="p">,</span> <span class="kt">int</span> <span class="n">r</span><span class="p">)</span> <span class="p">{</span>
+    <span class="kt">int</span> <span class="n">len</span> <span class="o">=</span> <span class="n">r</span> <span class="o">-</span> <span class="n">l</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">len</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span> <span class="k">return</span> <span class="n">a</span><span class="p">[</span><span class="n">l</span><span class="p">];</span>
+
+    <span class="kt">int</span> <span class="n">mi</span> <span class="o">=</span> <span class="n">INT_MAX</span><span class="p">;</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="n">l</span><span class="p">;</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">r</span><span class="p">;</span> <span class="n">i</span> <span class="o">+=</span> <span class="mi">2</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">mi</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">mi</span><span class="p">,</span> <span class="n">a2</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+    <span class="p">}</span>
+    <span class="c1">// khi kết thúc vòng lặp phía trên, có thể còn 1 số phần tử chưa được xét</span>
+    <span class="c1">// ví dụ [l, r] = [1, 5], ta chỉ mới xét a[1...4] chứ chưa xét a[5]</span>
+    <span class="c1">// nhận xét: lượng phần tử chưa xét nhỏ hơn 2</span>
+    <span class="c1">//           vậy nên ta chỉ cần xét thêm a[r - 1] và a[r]</span>
+    <span class="c1">//           (sức mạnh của tính chất Idempotence bắt đầu tại đây)</span>
+    <span class="n">mi</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">mi</span><span class="p">,</span> <span class="n">a2</span><span class="p">[</span><span class="n">r</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]);</span>
+    <span class="k">return</span> <span class="n">mi</span><span class="p">;</span>
+<span class="p">}</span></code></pre>
+<h4 class="editable"><a class="anchor" id="phân-tích-1" href="#phân-tích-1"></a>Phân tích:</h4>
+<ul>
+<li>Độ phức tạp tiền xử lý: $\mathcal{O}(N)$ (tạo mảng $a2$)</li>
+<li>Độ phức tạp truy vấn: $\mathcal{O}(\frac{N}2 + 1)$ ($1$ vòng for và $1$ lệnh if cho biến $len$)</li>
+<li>Có $Q$ truy vấn, vì thế tổng độ phức tạp thời gian là $\mathcal{O}(N + Q \cdot (\frac{N}2 + 1))$</li>
+<li>Độ phức tạp bộ nhớ: $\mathcal{O}(2N)$ ($2$ mảng $a$ và $a2$)</li>
+</ul>
+<h3 class="editable"><a class="anchor" id="thuật-toán-tối-ưu-1-2" href="#thuật-toán-tối-ưu-1-2"></a>Thuật toán tối ưu 1.2</h3>
+<p>Tương tự 1.1, ta có nhận xét: Thay vì duyệt qua từng nhóm $2$ phần tử, ta có thể duyệt qua từng nhóm $4$ phần tử.
+<img src="../../../../i.imgur.com/dUAc0gY.gif" /></p>
+<p>Từ đó, ta có thể giảm thời gian truy vấn xuống còn $\mathcal{O}(\frac{N}4)$
+Khi truy vấn:</p>
+<ul>
+<li>Nếu độ dài đoạn cần truy vấn $len = 1$ thì ta in ra $a[l]$</li>
+<li>Nếu độ dài đoạn cần truy vấn $len$ thoả mãn $1 &lt; len &lt; 4$ thì ta in ra $min(a2[l], a2[r - 1])$</li>
+<li>nếu $len &gt;= 4$ thì ra dùng mảng $a4$:
+<img src="../../../../i.imgur.com/MsQwG4J.gif" />
+</li>
+</ul>
+<pre class="highlight"><code><span class="kt">int</span> <span class="n">a</span><span class="p">[</span><span class="n">N</span><span class="p">],</span> <span class="n">a2</span><span class="p">[</span><span class="n">N</span><span class="p">],</span> <span class="n">a4</span><span class="p">[</span><span class="n">N</span><span class="p">];</span>
+<span class="kt">void</span> <span class="nf">preprocess</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">a2</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]);</span>
+    <span class="p">}</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">a4</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">a2</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">a2</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">2</span><span class="p">]);</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+<span class="kt">int</span> <span class="nf">queryMin</span><span class="p">(</span><span class="kt">int</span> <span class="n">l</span><span class="p">,</span> <span class="kt">int</span> <span class="n">r</span><span class="p">)</span> <span class="p">{</span>
+    <span class="kt">int</span> <span class="n">len</span> <span class="o">=</span> <span class="n">r</span> <span class="o">-</span> <span class="n">l</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">len</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span> <span class="k">return</span> <span class="n">a</span><span class="p">[</span><span class="n">l</span><span class="p">];</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">len</span> <span class="o">&lt;</span> <span class="mi">4</span><span class="p">)</span> <span class="p">{</span>
+        <span class="k">return</span> <span class="n">min</span><span class="p">(</span><span class="n">a2</span><span class="p">[</span><span class="n">l</span><span class="p">],</span> <span class="n">a2</span><span class="p">[</span><span class="n">r</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]);</span>
+        <span class="c1">// dòng này hợp lý bởi vì chắc chắn 2 đoạn [l, l + 1] và [r - 1, r] sẽ giao nhau (vì 2 + 2 &gt; len)</span>
+    <span class="p">}</span>
+
+    <span class="kt">int</span> <span class="n">mi</span> <span class="o">=</span> <span class="n">INT_MAX</span><span class="p">;</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="n">l</span><span class="p">;</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">&lt;=</span> <span class="n">r</span><span class="p">;</span> <span class="n">i</span> <span class="o">+=</span> <span class="mi">4</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">mi</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">mi</span><span class="p">,</span> <span class="n">a4</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+    <span class="p">}</span>
+    <span class="n">mi</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">mi</span><span class="p">,</span> <span class="n">a4</span><span class="p">[</span><span class="n">r</span> <span class="o">-</span> <span class="mi">3</span><span class="p">]);</span>
+    <span class="k">return</span> <span class="n">mi</span><span class="p">;</span>
+<span class="p">}</span></code></pre>
+<h4 class="editable"><a class="anchor" id="phân-tích-2" href="#phân-tích-2"></a>Phân tích:</h4>
+<ul>
+<li>Độ phức tạp tiền xử lý: $\mathcal{O}(2N)$ (tạo mảng $a2$ và $a4$)</li>
+<li>Độ phức tạp truy vấn: $\mathcal{O}(\frac{N}4 + 2)$ ($1$ vòng for và $2$ lệnh if cho biến $len$)</li>
+<li>Có $Q$ truy vấn, vì thế tổng độ phức tạp thời gian là $\mathcal{O}(2N + Q \cdot (\frac{N}4 + 2))$</li>
+<li>Độ phức tạp bộ nhớ: $\mathcal{O}(3N)$ ($3$ mảng $a$, $a2$ và $a4$)</li>
+</ul>
+<h3 class="editable"><a class="anchor" id="thuật-toán-tối-ưu-1-3" href="#thuật-toán-tối-ưu-1-3"></a>Thuật toán tối ưu 1.3</h3>
+<p>Ta vẫn có thể tối ưu thời gian truy vấn bằng cách duyệt qua các nhóm lớn hơn (nhóm độ lớn $8$ phần tử).
+<img src="../../../../i.imgur.com/8SxlpId.gif" /></p>
+<pre class="highlight"><code><span class="kt">int</span> <span class="n">a</span><span class="p">[</span><span class="n">N</span><span class="p">],</span> <span class="n">a2</span><span class="p">[</span><span class="n">N</span><span class="p">],</span> <span class="n">a4</span><span class="p">[</span><span class="n">N</span><span class="p">],</span> <span class="n">a8</span><span class="p">[</span><span class="n">N</span><span class="p">];</span>
+<span class="kt">void</span> <span class="nf">preprocess</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">a2</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]);</span>
+    <span class="p">}</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">a4</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">a2</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">a2</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">2</span><span class="p">]);</span>
+    <span class="p">}</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">7</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">a8</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">a4</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">a4</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">4</span><span class="p">]);</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+<span class="kt">int</span> <span class="nf">queryMin</span><span class="p">(</span><span class="kt">int</span> <span class="n">l</span><span class="p">,</span> <span class="kt">int</span> <span class="n">r</span><span class="p">)</span> <span class="p">{</span>
+    <span class="kt">int</span> <span class="n">len</span> <span class="o">=</span> <span class="n">r</span> <span class="o">-</span> <span class="n">l</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">len</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span> <span class="k">return</span> <span class="n">a</span><span class="p">[</span><span class="n">l</span><span class="p">];</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">len</span> <span class="o">&lt;</span> <span class="mi">4</span><span class="p">)</span> <span class="k">return</span> <span class="n">min</span><span class="p">(</span><span class="n">a2</span><span class="p">[</span><span class="n">l</span><span class="p">],</span> <span class="n">a2</span><span class="p">[</span><span class="n">r</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]);</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">len</span> <span class="o">&lt;</span> <span class="mi">8</span><span class="p">)</span> <span class="k">return</span> <span class="n">min</span><span class="p">(</span><span class="n">a4</span><span class="p">[</span><span class="n">l</span><span class="p">],</span> <span class="n">a4</span><span class="p">[</span><span class="n">r</span> <span class="o">-</span> <span class="mi">3</span><span class="p">]);</span>
+
+    <span class="kt">int</span> <span class="n">mi</span> <span class="o">=</span> <span class="n">INT_MAX</span><span class="p">;</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="n">l</span><span class="p">;</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">7</span> <span class="o">&lt;=</span> <span class="n">r</span><span class="p">;</span> <span class="n">i</span> <span class="o">+=</span> <span class="mi">8</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">mi</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">mi</span><span class="p">,</span> <span class="n">a8</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+    <span class="p">}</span>
+    <span class="n">mi</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">mi</span><span class="p">,</span> <span class="n">a8</span><span class="p">[</span><span class="n">r</span> <span class="o">-</span> <span class="mi">7</span><span class="p">]);</span>
+    <span class="k">return</span> <span class="n">mi</span><span class="p">;</span>
+<span class="p">}</span></code></pre>
+<h4 class="editable"><a class="anchor" id="phân-tích-3" href="#phân-tích-3"></a>Phân tích:</h4>
+<ul>
+<li>Độ phức tạp tiền xử lý: $\mathcal{O}(3N)$ (tạo mảng $a2$, $a4$ và $a8$)</li>
+<li>Độ phức tạp truy vấn: $\mathcal{O}(\frac{N}8 + 3)$ ($1$ vòng for và $3$ lệnh if cho biến $len$)</li>
+<li>Có $Q$ truy vấn, vì thế tổng độ phức tạp thời gian là $\mathcal{O}(3N + Q \cdot (\frac{N}8 + 3))$</li>
+<li>Độ phức tạp bộ nhớ: $\mathcal{O}(4N)$ ($4$ mảng $a$, $a2$, $a4$ và $a8$)</li>
+</ul>
+<h3 class="editable"><a class="anchor" id="thuật-toán-tối-ưu-1-n" href="#thuật-toán-tối-ưu-1-n"></a>Thuật toán tối ưu 1.n</h3>
+<p>Nếu ta làm tiếp như thuật toán tối ưu $1.3$ (tiếp tục tạo các mảng $a16, a32, \dots, a65536$) ta sẽ có $\log_2(N)$ mảng $a$, độ phức tạp bài toán lúc này như sau:</p>
+<ul>
+<li>Độ phức tạp tiền xử lý: $\mathcal{O}(N \log N)$ ($\log_2$ mảng $a$)</li>
+<li>Độ phức tạp truy vấn: $\mathcal{O}\left(\dfrac{N}{2^{\log N}} + \log N\right) = \mathcal{O}(\log N)$ ($1$ vòng for và $log_2$ lệnh if cho biến $len$)</li>
+<li>Có $Q$ truy vấn, vì thế tổng độ phức tạp thời gian là $\mathcal{O}(N\log N + Q\log N)$</li>
+<li>Độ phức tạp bộ nhớ: $\mathcal{O}(N\log N)$ (mảng $a$ ban đầu và $\log_2$ mảng $a$ tiền xử lý)</li>
+</ul>
+<h3 class="editable"><a class="anchor" id="thuật-toán-tối-ưu-2" href="#thuật-toán-tối-ưu-2"></a>Thuật toán tối ưu 2</h3>
+<p>Nhưng nếu dùng $\log_2$ mảng $a$ sẽ mang đến cho ta nhiều bất tiện (code dài, dễ sai, …). Do đó, ta có thể đặt:</p>
+<ul>
+<li>$st[j][i]$ là giá trị nhỏ nhất của $2^j$ phần tử tính từ $i$ (min của $a[i\ldots i + 2^j - 1]$), tương ứng với $a(2^j)[i]$) ($st$ ở đây là viết tắt của $S$(parse)$T$(able)).</li>
+<li>Ta có công thức truy hồi sau:
+<span class="kdmath">$st[j][i] =
+\begin{cases}
+a[i] &amp; \text{ với } j = 0 \\
+min(st[j-1][i], st[j-1][i + 2^{j-1}]) &amp; \text{ với } j &gt; 0
+\end{cases}$</span>
+</li>
+</ul>
+<p>Nhận xét thêm:</p>
+<ul>
+<li>$\log$ lệnh if trong $queryMin$ lúc này thật ra chỉ thực hiện nhiệm vụ: tìm $k$ nhỏ nhất thoả mãn $len &lt; 2^{k+1} = 2^k + 2^k$ (hay nói cách khác là để chắc chắn $2$ đoạn $[l\ldots l+2^k-1]$ và $[r-2^k+1,r]$ giao nhau nhưng vẫn nằm trong đoạn $[l,r]$).
+<img src="../../../../i.imgur.com/Wh92peP.png" />
+</li>
+<li>Ví dụ:
+<ul>
+<li>$len=6\Rightarrow k=2$, vì $6 &lt; 2^{k+1} = 8$</li>
+<li>$len=8\Rightarrow k=3$, vì $8 &lt; 2^{k+1}=16$</li>
+</ul>
+</li>
+<li>Vậy nên, $k$ còn có một cách tính khác là <span class="kdmath">$k=\_\_lg(len)$</span> (phần nguyên của phép $\log_2(len)$)</li>
+<li>Từ đây, ta có thể giảm độ phức tạp truy vấn xuống còn $\mathcal{O}(1)!!!!!!!$</li>
+</ul>
+<pre class="highlight"><code><span class="c1">// LG là số lớn nhất thoả 2^LG &lt; N</span>
+<span class="c1">// ví dụ: N = 10^5 thì LG = 16 vì 2^16 = 65536</span>
+<span class="kt">int</span> <span class="n">a</span><span class="p">[</span><span class="n">N</span><span class="p">],</span> <span class="n">st</span><span class="p">[</span><span class="n">LG</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="n">N</span><span class="p">];</span>
+<span class="kt">void</span> <span class="nf">preprocess</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="n">st</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">j</span> <span class="o">&lt;=</span> <span class="n">LG</span><span class="p">;</span> <span class="o">++</span><span class="n">j</span><span class="p">)</span>
+        <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">j</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span>
+            <span class="n">st</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">st</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="n">i</span><span class="p">],</span> <span class="n">st</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="n">i</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))]);</span>
+<span class="p">}</span>
+<span class="kt">int</span> <span class="nf">queryMin</span><span class="p">(</span><span class="kt">int</span> <span class="n">l</span><span class="p">,</span> <span class="kt">int</span> <span class="n">r</span><span class="p">)</span> <span class="p">{</span>
+    <span class="kt">int</span> <span class="n">k</span> <span class="o">=</span> <span class="n">__lg</span><span class="p">(</span><span class="n">r</span> <span class="o">-</span> <span class="n">l</span> <span class="o">+</span> <span class="mi">1</span><span class="p">);</span>
+    <span class="k">return</span> <span class="n">min</span><span class="p">(</span><span class="n">st</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">l</span><span class="p">],</span> <span class="n">st</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">r</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]);</span>
+<span class="p">}</span></code></pre>
+<ul>
+<li>Độ phức tạp tiền xử lý: $\mathcal{O}(N \log N)$</li>
+<li>Độ phức tạp truy vấn: $\mathcal{O}(1)$</li>
+<li>Có $Q$ truy vấn, vì thế tổng độ phức tạp thời gian là $\mathcal{O}(N\log N + Q)$</li>
+<li>Độ phức tạp bộ nhớ: $\mathcal{O}(N\log N)$</li>
+</ul>
+<h2 class="editable"><a class="anchor" id="range-sum-queries-rsq" href="#range-sum-queries-rsq"></a>Range Sum Queries (RSQ)</h2>
+<h3 class="editable"><a class="anchor" id="bài-toán" href="#bài-toán"></a>Bài toán</h3>
+<p>Cho mảng $A$ gồm $N$ phần tử và $Q$ truy vấn có dạng $(l, r)$. Với mỗi truy vấn, in ra <strong>tổng</strong> các phần tử trong mảng $A$ từ $l$ đến $r$.
+Giới hạn: $N, Q \le 10^5$</p>
+<h3 class="editable"><a class="anchor" id="ý-tưởng" href="#ý-tưởng"></a>Ý tưởng</h3>
+<p>Giống như RMQ, ta vẫn sẽ dựng mảng $st[LG+1][N]$.</p>
+<p>Nhưng lúc này, ta không thể lấy <span class="kdmath">$k = \_\_lg(len)$</span> rồi $res = sum[l\ldots l+2^k-1] + sum[r-2^k+1\ldots r]$ như RMQ được nữa (vì $2$ đoạn chắc chắn giao nhau).</p>
+<p>Nhận xét: Ta luôn có thể tách một số nguyên dương thành tổng các lũy thừa phân biệt của 2 (hệ nhị phân). Ví dụ: $25 = 2^4 + 2^3 + 2^0 = 11001_2$.</p>
+<p>Từ nhận xét trên, ta có thể tách $[l\ldots r]$ thành $\log_2$ đoạn có độ dài $2^x$ như sau:</p>
+<ul>
+<li>Đặt $len = r - l + 1$</li>
+<li>Duyệt $j$ từ $0$ đến <span class="kdmath">$\_\_lg(len)$</span>, nếu bit thứ $j$ của $len$ là $1$ thì:
+<ul>
+<li>Ta tách $[l\ldots r]$ thành $[l\ldots l+2^j-1]$ và $[l+2^j\ldots r]$</li>
+<li>$l = l + 2^j$ (tiếp tục tách $[l+2^j\ldots r]$ như $[l\ldots r]$)</li>
+</ul>
+</li>
+</ul>
+<h3 class="editable"><a class="anchor" id="cài-đặt" href="#cài-đặt"></a>Cài đặt</h3>
+<pre class="highlight"><code><span class="c1">// LG là số lớn nhất thoả 2^LG &lt; N</span>
+<span class="c1">// ví dụ: N = 10^5 thì LG = 16 vì 2^16 = 65536</span>
+<span class="kt">int</span> <span class="n">a</span><span class="p">[</span><span class="n">N</span><span class="p">],</span> <span class="n">st</span><span class="p">[</span><span class="n">LG</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="n">N</span><span class="p">];</span>
+<span class="kt">void</span> <span class="nf">preprocess</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="n">st</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">j</span> <span class="o">&lt;=</span> <span class="n">LG</span><span class="p">;</span> <span class="o">++</span><span class="n">j</span><span class="p">)</span>
+        <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">j</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span>
+            <span class="n">st</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">st</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">st</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="n">i</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))];</span>
+<span class="p">}</span>
+<span class="kt">int</span> <span class="nf">querySum</span><span class="p">(</span><span class="kt">int</span> <span class="n">l</span><span class="p">,</span> <span class="kt">int</span> <span class="n">r</span><span class="p">)</span> <span class="p">{</span>
+    <span class="kt">int</span> <span class="n">len</span> <span class="o">=</span> <span class="n">r</span> <span class="o">-</span> <span class="n">l</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span>
+    <span class="kt">int</span> <span class="n">sum</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">j</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">len</span><span class="p">;</span> <span class="o">++</span><span class="n">j</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">len</span> <span class="o">&gt;&gt;</span> <span class="n">j</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="p">{</span>
+            <span class="n">sum</span> <span class="o">=</span> <span class="n">sum</span> <span class="o">+</span> <span class="n">st</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">l</span><span class="p">];</span>
+            <span class="n">l</span> <span class="o">=</span> <span class="n">l</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">j</span><span class="p">);</span>
+        <span class="p">}</span>
+    <span class="k">return</span> <span class="n">sum</span><span class="p">;</span>
+<span class="p">}</span></code></pre>
+<ul>
+<li>Độ phức tạp tiền xử lý: $\mathcal{O}(N \log N)$</li>
+<li>Độ phức tạp truy vấn: $\mathcal{O}(\log N)$</li>
+<li>Có $Q$ truy vấn, vì thế tổng độ phức tạp thời gian là $\mathcal{O}(N\log N + Q\log N)$</li>
+<li>Độ phức tạp bộ nhớ: $\mathcal{O}(N\log N)$</li>
+</ul>
+<h3 class="editable"><a class="anchor" id="lưu-ý" href="#lưu-ý"></a>Lưu ý</h3>
+<p>Mình biết rằng bài này có cách dễ hơn là dùng <a class="internal absent" href="prefix-sum-and-difference-array-2.html">Mảng Cộng Dồn</a>, nhưng lý do mảng cộng dồn sử dụng được là vì phép cộng có "phép đảo ngược" là phép trừ.</p>
+<p>Nếu xét phép toán nhân $2$ ma trận <strong>không</strong> vuông:</p>
+<ul>
+<li>Phép <a class="internal absent" href="../trick/matrix-multiplication-2.html">nhân ma trận</a> không thoả tính chất Idempotence</li>
+<li>Ma trận <strong>không</strong> vuông không có ma trận nghịch đảo nên không có "phép đảo ngược"</li>
+</ul>
+<p>Vậy bài toán lúc này không thể dùng mảng cộng dồn, cũng không thể dùng Sparse Table truy vấn $\mathcal{O}(1)$. Do đó, Sparse Table truy vấn $\mathcal{O}(\log N)$ là một giải pháp hợp lý (dù khá tốn bộ nhớ so với Segment Tree).</p>
+<h2 class="editable"><a class="anchor" id="bài-tập-áp-dụng" href="#bài-tập-áp-dụng"></a>Bài tập áp dụng</h2>
+<ul>
+<li><a href="https://judge.yosupo.jp/problem/staticrmq"><strong>Library Checker - Static RMQ</strong></a></li>
+<li><a href="https://oj.vnoi.info/problem/avlbit"><strong>VNOJ - AVLBIT (Dãy cấp số cộng)</strong></a></li>
+<li><a href="https://www.codechef.com/problems/FRMQ"><strong>Codechef - FRMQ (Chef and Array)</strong></a></li>
+<li><a href="https://codeforces.com/contest/5/problem/C"><strong>Codeforces - 5C (Longest Regular Bracket Sequence)</strong></a></li>
+<li><a href="https://codeforces.com/contest/1454/problem/F"><strong>Codeforces - 1454F (Array Partition)</strong></a></li>
+<li><a href="https://codeforces.com/contest/475/problem/D"><strong>Codeforces - 475D (CGCDSSQ)</strong></a></li>
+<li><a href="https://codeforces.com/contest/487/problem/B"><strong>Codeforces - 487B (Strip)</strong></a></li>
+</ul>
+<h1 class="editable"><a class="anchor" id="sparse-table-2d" href="#sparse-table-2d"></a>Sparse Table 2D</h1>
+<p>Ta có bài toán như sau:</p>
+<ul>
+<li>Cho một ma trận $2$ chiều độ lớn $M\times N$ và $Q$ truy vấn $(x_1, y_1, x_2, y_2)$. Với mỗi truy vấn, in ra giá trị nhỏ nhất trong ma trận con có góc trái dưới là $(x_1, y_1)$ và góc phải trên là $(x_2, y_2)$.</li>
+<li>Giới hạn:
+<ul>
+<li>$M, N \le 10^3$</li>
+<li>$Q \le 10^6$</li>
+</ul>
+</li>
+</ul>
+<p>Hiện tại, ta đang có $2$ thuật toán:</p>
+<ul>
+<li>
+<strong>Thuật toán ngây thơ:</strong> Duyệt qua tất cả phần tử trong ma trận con.
+<ul>
+<li>Độ phức tạp tiền xử lý: $\mathcal{O}(1)$</li>
+<li>Độ phức tạp truy vấn: $\mathcal{O}((x_2 - x_1 + 1)\times (y_2 - y_1 + 1)) = \mathcal{O}(M\times N)$</li>
+<li>Có $Q$ truy vấn, vì thế tổng độ phức tạp thời gian là $\mathcal{O}(Q\times M\times N)$</li>
+<li>Độ phức tạp bộ nhớ: $\mathcal{O}(M\times N)$</li>
+</ul>
+</li>
+<li>
+<strong>Thuật toán thông minh:</strong> Với mỗi hàng, ta dựng một Sparse Table 1D.
+<ul>
+<li>Độ phức tạp tiền xử lý: $\mathcal{O}(M\times N\log N)$</li>
+<li>Độ phức tạp truy vấn: $\mathcal{O}((x_2 - x_1 + 1)\times 1) = \mathcal{O}(M)$</li>
+<li>Có $Q$ truy vấn, vì thế tổng độ phức tạp thời gian là $\mathcal{O}(Q\times M)$</li>
+<li>Độ phức tạp bộ nhớ: $\mathcal{O}(M\times N\log N)$</li>
+</ul>
+</li>
+</ul>
+<p>Với giới hạn như trên, rõ ràng cả $2$ thuật toán đều không đủ nhanh, và vấn đề nằm ở thời gian truy vấn còn chậm.</p>
+<p>Để truy vấn nhanh hơn, ta có thể ứng dụng ý tưởng của Sparse Table 1D vào <strong>thuật toán thông minh</strong>:</p>
+<ul>
+<li>Xem mỗi Sparse Table 1D của mỗi hàng như $1$ "nhóm" phần tử.</li>
+<li>Để gộp $2$ "nhóm" phần tử, ta thực hiện gộp từng "phần tử" trong "nhóm".</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:center;"><img src="../../../../i.imgur.com/MPrrpbW.gif" /></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;"><img src="../../../../i.imgur.com/MnTNZ41.png" /></td>
+</tr>
+<tr>
+<td style="text-align:center;">Gộp $2$ "nhóm" Sparse Table</td>
+</tr>
+</tbody>
+</table>
+<p>Từ ý tưởng trên, ta xây dựng công thức như sau:</p>
+<ul>
+<li>Đặt $st(k, i)(l, j)$ là giá trị nhỏ nhất của hình chữ nhật $[i\ldots i+2^k-1][j\ldots j+2^l-1]$</li>
+<li>Khi $k = 0$, ta dựng Sparse Table 1D của hàng $i$ (vì $2^k=1$), là $st(0,i)$:
+<span class="kdmath">$st(0,i)(l,j)=\left\{
+\begin{matrix}
+A[i][j] &amp; \text{ với } l = 0 \\
+min\left\{st(0,i)(l-1,j), st(0,i)(l-1,j+2^{l-1})\right\} &amp; \text{ với } l &gt; 0
+\end{matrix}
+\right.$</span>
+</li>
+<li>Khi $k &gt; 0$, ta dựng $st(k,i)$ bằng cách gộp $st(k-1,i)$ và $st(k-1,i + 2^{k-1})$.</li>
+</ul>
+<p>Tóm lại, ta có công thức truy hồi như sau:
+<span class="kdmath">$st(k,i)(l,j)=\left\{
+\begin{matrix}
+A[i][j]
+&amp; \text{ với } k = 0 \text{ và } l = 0 \\
+min\left\{st(k,i)(l - 1,j), st(k,i)(l - 1,j+2^{l-1})\right\}
+&amp; \text{ với } k = 0 \text{ và } l &gt; 0 \\
+min\left\{st(k - 1,i)(l,j), st(k - 1,i+2^{k-1})(l,j)\right\}
+&amp; \text{ với } k &gt; 0 \\
+\end{matrix}
+\right.$</span></p>
+<p></p><pre class="highlight"><code><span class="kt">int</span> <span class="n">a</span><span class="p">[</span><span class="n">M</span><span class="p">][</span><span class="n">N</span><span class="p">],</span> <span class="n">st</span><span class="p">[</span><span class="n">LGM</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="n">M</span><span class="p">][</span><span class="n">LGN</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="n">N</span><span class="p">];</span>
+<span class="kt">void</span> <span class="nf">preprocess</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">k</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">k</span> <span class="o">&lt;=</span> <span class="n">LGM</span><span class="p">;</span> <span class="o">++</span><span class="n">k</span><span class="p">)</span> <span class="p">{</span>
+        <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">m</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span>
+            <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">l</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">l</span> <span class="o">&lt;=</span> <span class="n">LGN</span><span class="p">;</span> <span class="o">++</span><span class="n">l</span><span class="p">)</span> <span class="p">{</span>
+                <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">j</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">l</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">j</span><span class="p">)</span> <span class="p">{</span>
+                    <span class="k">if</span> <span class="p">(</span><span class="n">k</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+                        <span class="k">if</span> <span class="p">(</span><span class="n">l</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+                            <span class="n">st</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">];</span>
+                        <span class="p">}</span>
+                        <span class="k">else</span> <span class="p">{</span>
+                            <span class="n">st</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">i</span><span class="p">][</span><span class="n">l</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">st</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">i</span><span class="p">][</span><span class="n">l</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="n">j</span><span class="p">],</span> <span class="n">st</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">i</span><span class="p">][</span><span class="n">l</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="n">j</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="n">l</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))]);</span>
+                        <span class="p">}</span>
+                    <span class="p">}</span>
+                    <span class="k">else</span> <span class="p">{</span>
+                        <span class="n">st</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">i</span><span class="p">][</span><span class="n">l</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">st</span><span class="p">[</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="n">i</span><span class="p">][</span><span class="n">l</span><span class="p">][</span><span class="n">j</span><span class="p">],</span> <span class="n">st</span><span class="p">[</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="n">i</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))][</span><span class="n">l</span><span class="p">][</span><span class="n">j</span><span class="p">]);</span>
+                    <span class="p">}</span>
+                <span class="p">}</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span></code></pre>
+Để truy vấn $min([x\ldots a][y\ldots b])$ trong $\mathcal{O}(1)$ bằng Sparse Table 2D, ta làm tương tự như <a href="#Range-Minimum-Queries-RMQ">Bài Toán RMQ</a>, nhưng tách cả $2$ chiều $M$ và $N$, nghĩa là:
+<span class="kdmath">$\begin{cases}
+k = \log_2(a - x + 1) \\
+l = \log_2(b - y + 1) \\
+min([x\ldots a][y\ldots b]) = min(&amp; min([x\ldots x+2^k][y\ldots y+2^l]), \\
+&amp; min([x\ldots x+2^k][b-2^l+1\ldots b]), \\
+&amp; min([a-2^k+1\ldots a][y\ldots y+2^l]), \\
+&amp; min([a-2^k+1\ldots a][b-2^l+1\ldots b])
+\end{cases}$</span>
+<pre class="highlight"><code><span class="kt">int</span> <span class="nf">getMin</span><span class="p">(</span><span class="kt">int</span> <span class="n">x</span><span class="p">,</span> <span class="kt">int</span> <span class="n">y</span><span class="p">,</span> <span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span>
+    <span class="kt">int</span> <span class="n">k</span> <span class="o">=</span> <span class="n">__lg</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">x</span> <span class="o">+</span> <span class="mi">1</span><span class="p">);</span>
+    <span class="kt">int</span> <span class="n">l</span> <span class="o">=</span> <span class="n">__lg</span><span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="n">y</span> <span class="o">+</span> <span class="mi">1</span><span class="p">);</span>
+    <span class="k">return</span> <span class="n">min</span><span class="p">({</span> <span class="n">st</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">x</span><span class="p">][</span><span class="n">l</span><span class="p">][</span><span class="n">y</span><span class="p">],</span>
+                 <span class="n">st</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">x</span><span class="p">][</span><span class="n">l</span><span class="p">][</span><span class="n">b</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">l</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span>
+                 <span class="n">st</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">a</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="n">l</span><span class="p">][</span><span class="n">y</span><span class="p">],</span>
+                 <span class="n">st</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">a</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="n">l</span><span class="p">][</span><span class="n">b</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">l</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="p">});</span></code></pre>
+<h2 class="editable"><a class="anchor" id="bài-toán-codechef-chef-and-rectangle-array" href="#bài-toán-codechef-chef-and-rectangle-array"></a>Bài toán: <a href="https://www.codechef.com/problems/CHSQARR">Codechef - Chef and Rectangle Array</a>
+</h2>
+<p><a href="https://s3.amazonaws.com/codechef_shared/download/translated/JUNE16/vietnamese/CHSQARR.pdf">Link đề bài tiếng Việt</a></p>
+<p>Cho ma trận $2$ chiều $A$ có kích thước $M \times N$.</p>
+<p>Một ma trận $2$ chiều được gọi là "đẹp" nếu tồn tại một ma trận con $a \times b$ sao cho tất cả phần tử đều bằng nhau. Trong một thao tác, ta có thể tăng giá trị của $1$ phần tử trong ma trận A lên $1$ đơn vị.</p>
+<p>Có $Q$ truy vấn, mỗi truy vấn gồm hai số $a$ và $b$, ta cần in ra số thao tác tối thiểu để ma trận $A$ được gọi là "đẹp".</p>
+<p>Giới hạn:</p>
+<ul>
+<li>$1 \le M, N, A_{ij} \le 1000$</li>
+<li>$1 \le Q \le 50$</li>
+<li>$1 \le a \le M$</li>
+<li>$1 \le b \le N$</li>
+</ul>
+<h2 class="editable"><a class="anchor" id="ý-tưởng-1" href="#ý-tưởng-1"></a>Ý tưởng</h2>
+<ul>
+<li>Duyệt qua tất cả các ma trận con $a \times b$, số thao tác tối thiểu để các phần tử của ma trận con $a \times b$ bằng nhau là $maxValue \times a \times b - sumValue$.</li>
+</ul>
+<h3 class="editable"><a class="anchor" id="phân-tích-độ-phức-tạp" href="#phân-tích-độ-phức-tạp"></a>Phân tích độ phức tạp</h3>
+<ul>
+<li>Độ phức tạp tiền xử lý: $\mathcal{O}(MN\log M\log N)$</li>
+<li>Độ phức tạp truy vấn: $\mathcal{O}(1)$</li>
+<li>Có $Q$ truy vấn, vì thế tổng độ phức tạp thời gian là $\mathcal{O}(MN\log M\log N + Q)$</li>
+<li>Độ phức tạp bộ nhớ: $\mathcal{O}(MN\log M\log N)$</li>
+</ul>
+<h2 class="editable"><a class="anchor" id="cài-đặt-1" href="#cài-đặt-1"></a>Cài đặt</h2>
+<pre class="highlight"><code><span class="cp">#include &lt;bits/stdc++.h&gt;
+</span><span class="k">using</span> <span class="k">namespace</span> <span class="n">std</span><span class="p">;</span>
+
+<span class="k">const</span> <span class="kt">int</span> <span class="n">N</span> <span class="o">=</span> <span class="mi">1000</span> <span class="o">+</span> <span class="mi">3</span><span class="p">,</span> <span class="n">LG</span> <span class="o">=</span> <span class="mi">9</span><span class="p">;</span>
+<span class="kt">int</span> <span class="n">m</span><span class="p">,</span> <span class="n">n</span><span class="p">;</span>
+<span class="kt">int</span> <span class="n">a</span><span class="p">[</span><span class="n">N</span><span class="p">][</span><span class="n">N</span><span class="p">];</span>
+
+<span class="kt">int</span> <span class="n">prf</span><span class="p">[</span><span class="n">N</span><span class="p">][</span><span class="n">N</span><span class="p">];</span>
+<span class="kt">int</span> <span class="n">st</span><span class="p">[</span><span class="n">LG</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="n">N</span><span class="p">][</span><span class="n">LG</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="n">N</span><span class="p">];</span>
+<span class="kt">void</span> <span class="nf">preprocess</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="n">m</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span>
+        <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">j</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">j</span><span class="p">)</span> <span class="p">{</span>
+            <span class="n">prf</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">prf</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">+</span> <span class="n">prf</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">prf</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">];</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">k</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">k</span> <span class="o">&lt;=</span> <span class="n">LG</span><span class="p">;</span> <span class="o">++</span><span class="n">k</span><span class="p">)</span> <span class="p">{</span>
+        <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">m</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span>
+            <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">l</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">l</span> <span class="o">&lt;=</span> <span class="n">LG</span><span class="p">;</span> <span class="o">++</span><span class="n">l</span><span class="p">)</span> <span class="p">{</span>
+                <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">j</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">l</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">j</span><span class="p">)</span> <span class="p">{</span>
+                    <span class="k">if</span> <span class="p">(</span><span class="n">k</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+                        <span class="k">if</span> <span class="p">(</span><span class="n">l</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+                            <span class="n">st</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">];</span>
+                        <span class="p">}</span>
+                        <span class="k">else</span> <span class="p">{</span>
+                            <span class="n">st</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">i</span><span class="p">][</span><span class="n">l</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">max</span><span class="p">(</span><span class="n">st</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">i</span><span class="p">][</span><span class="n">l</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="n">j</span><span class="p">],</span> <span class="n">st</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">i</span><span class="p">][</span><span class="n">l</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="n">j</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="n">l</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))]);</span>
+                        <span class="p">}</span>
+                    <span class="p">}</span>
+                    <span class="k">else</span> <span class="p">{</span>
+                        <span class="n">st</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">i</span><span class="p">][</span><span class="n">l</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">max</span><span class="p">(</span><span class="n">st</span><span class="p">[</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="n">i</span><span class="p">][</span><span class="n">l</span><span class="p">][</span><span class="n">j</span><span class="p">],</span> <span class="n">st</span><span class="p">[</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="n">i</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))][</span><span class="n">l</span><span class="p">][</span><span class="n">j</span><span class="p">]);</span>
+                    <span class="p">}</span>
+                <span class="p">}</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+<span class="kt">int</span> <span class="nf">getSum</span><span class="p">(</span><span class="kt">int</span> <span class="n">x</span><span class="p">,</span> <span class="kt">int</span> <span class="n">y</span><span class="p">,</span> <span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="n">prf</span><span class="p">[</span><span class="n">a</span><span class="p">][</span><span class="n">b</span><span class="p">]</span> <span class="o">-</span> <span class="n">prf</span><span class="p">[</span><span class="n">a</span><span class="p">][</span><span class="n">y</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">prf</span><span class="p">[</span><span class="n">x</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="n">b</span><span class="p">]</span> <span class="o">+</span> <span class="n">prf</span><span class="p">[</span><span class="n">x</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="n">y</span> <span class="o">-</span> <span class="mi">1</span><span class="p">];</span>
+<span class="p">}</span>
+<span class="kt">int</span> <span class="nf">getMax</span><span class="p">(</span><span class="kt">int</span> <span class="n">x</span><span class="p">,</span> <span class="kt">int</span> <span class="n">y</span><span class="p">,</span> <span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span>
+    <span class="kt">int</span> <span class="n">k</span> <span class="o">=</span> <span class="n">__lg</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">x</span> <span class="o">+</span> <span class="mi">1</span><span class="p">);</span>
+    <span class="kt">int</span> <span class="n">l</span> <span class="o">=</span> <span class="n">__lg</span><span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="n">y</span> <span class="o">+</span> <span class="mi">1</span><span class="p">);</span>
+    <span class="k">return</span> <span class="n">max</span><span class="p">({</span> <span class="n">st</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">x</span><span class="p">][</span><span class="n">l</span><span class="p">][</span><span class="n">y</span><span class="p">],</span>
+                 <span class="n">st</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">x</span><span class="p">][</span><span class="n">l</span><span class="p">][</span><span class="n">b</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">l</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span>
+                 <span class="n">st</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">a</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="n">l</span><span class="p">][</span><span class="n">y</span><span class="p">],</span>
+                 <span class="n">st</span><span class="p">[</span><span class="n">k</span><span class="p">][</span><span class="n">a</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="n">l</span><span class="p">][</span><span class="n">b</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">l</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="p">});</span>
+<span class="p">}</span>
+
+<span class="kt">int</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="n">cin</span> <span class="o">&gt;&gt;</span> <span class="n">m</span> <span class="o">&gt;&gt;</span> <span class="n">n</span><span class="p">;</span>
+    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="n">m</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span>
+        <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">j</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">j</span><span class="p">)</span> <span class="p">{</span>
+            <span class="n">cin</span> <span class="o">&gt;&gt;</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">];</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+    <span class="n">preprocess</span><span class="p">();</span>
+
+    <span class="kt">int</span> <span class="n">q</span><span class="p">;</span>
+    <span class="n">cin</span> <span class="o">&gt;&gt;</span> <span class="n">q</span><span class="p">;</span>
+    <span class="k">while</span> <span class="p">(</span><span class="n">q</span><span class="o">--</span><span class="p">)</span> <span class="p">{</span>
+        <span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">;</span>
+        <span class="n">cin</span> <span class="o">&gt;&gt;</span> <span class="n">a</span> <span class="o">&gt;&gt;</span> <span class="n">b</span><span class="p">;</span>
+
+        <span class="kt">int</span> <span class="n">ans</span> <span class="o">=</span> <span class="n">INT_MAX</span><span class="p">;</span>
+        <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="n">a</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="n">m</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span>
+            <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="n">b</span><span class="p">;</span> <span class="n">j</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">;</span> <span class="o">++</span><span class="n">j</span><span class="p">)</span> <span class="p">{</span>
+                <span class="kt">int</span> <span class="n">tmp</span> <span class="o">=</span> <span class="n">getMax</span><span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="n">a</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">j</span> <span class="o">-</span> <span class="n">b</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span> <span class="o">*</span> <span class="n">a</span> <span class="o">*</span> <span class="n">b</span> <span class="o">-</span> <span class="n">getSum</span><span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="n">a</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">j</span> <span class="o">-</span> <span class="n">b</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">);</span>
+                <span class="n">ans</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">ans</span><span class="p">,</span> <span class="n">tmp</span><span class="p">);</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+        <span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">ans</span> <span class="o">&lt;&lt;</span> <span class="sc">'\n'</span><span class="p">;</span>
+    <span class="p">}</span>
+<span class="p">}</span></code></pre>
+<h2 class="editable"><a class="anchor" id="bài-tập-áp-dụng-1" href="#bài-tập-áp-dụng-1"></a>Bài tập áp dụng</h2>
+<ul>
+<li><a href="https://www.codechef.com/problems/CHSQARR"><strong>Codechef - Chef and Rectangle Array</strong></a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div id="footer" class="pt-4">
+</div>
+</div>
+<hr><br>
+<div class="fb-like" data-href="/wiki/algo/data-structures/rmq" data-width="1080" data-layout="button_count" data-action="like" data-size="large" data-show-faces="true" data-share="true"></div>
+<div class="fb-save" data-uri="/wiki/algo/data-structures/rmq" data-size="large"></div>
+<br>
+<div class="fb-comments" data-href="vnoi.info//wiki/algo/data-structures/rmq" data-width="100%" data-numposts="5"></div>
+</div>
+</div>
+</body>
+
+<!-- Mirrored from vnoi.info/wiki/algo/data-structures/rmq.md by HTTrack Website Copier/3.x [XR&CO'2014], Wed, 13 Sep 2023 00:25:40 GMT -->
+</html>

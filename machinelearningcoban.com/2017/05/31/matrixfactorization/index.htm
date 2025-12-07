@@ -1,0 +1,1347 @@
+﻿<!DOCTYPE html>
+<html>
+<head prefix="og: http://ogp.me/ns# fb: http://ogp.me/ns/fb# article: http://ogp.me/ns/article#">
+<meta charset="utf-8">
+<meta http-equiv='X-UA-Compatible' content='IE=edge'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0'>
+<title>Machine Learning cơ bản</title>
+  <link rel="stylesheet" href="../../../../bootstrap/3.3.7/css/bootstrap.min.css">
+  <script src="../../../../ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+  <script src="../../../../bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <link href="../../../../css?family=Open+Sans+Condensed:300" rel="stylesheet">
+  <!-- <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> -->
+  <link href="../../../../css-1?family=Roboto|Source+Sans+Pro" rel="stylesheet">
+  <link href="../../../../css-2?family=Ubuntu" rel="stylesheet">
+  <link href="../../../../css-3?family=Fira+Sans" rel="stylesheet">
+
+<!-- Include CSS SCSS -->
+
+   <link rel="stylesheet" type="text/css" href="../../../../style/post.css">
+   <link rel="stylesheet" type="text/css" href="../../../../css%20%281%29/monokai.css">
+   <link rel="stylesheet" type="text/css" href="../../../../css%20%281%29/mystyle.css">
+   <!-- <link rel="stylesheet" type="text/css" href="/css/github.css" /> -->
+
+
+<title>Bài 25: Matrix Factorization Collaborative Filtering</title>
+<!-- <script>
+var pageProperties = {
+    
+    category: "Recommendation-systems",
+    
+    url: "/2017/05/31/matrixfactorization/",
+    title: "Bài 25: Matrix Factorization Collaborative Filtering",
+    scripts: [
+        
+    ],
+};
+
+</script>
+<script src="/scripts/modules.js" async></script>
+ -->
+
+<link rel="icon" type="image/png" href="../../../../tiepvupsu/tiepvupsu.github.io/master/assets/latex/new_logo9.png" sizes="32x32">
+<link rel="canonical" href="index.htm">
+<meta name="author" content="Tiep Vu ">
+
+
+   <meta property="og:title" content="Bài 25: Matrix Factorization Collaborative Filtering">
+   <meta property="og:site_name" content="Tiep Vu's blog">
+   <meta property="og:url" content="https://machinelearningcoban.com/2017/05/31/matrixfactorization/">
+   <meta property="og:description" content="">
+   
+   <meta property="og:type" content="article">
+   <meta property="article:published_time" content="2017-05-31">
+   
+
+   <meta property="article:author" content="Tiep Vu">
+   <meta property="article:section" content="Recommendation-systems">
+   
+      <meta property="article:tag" content="Recommendation-systems,">
+   
+      <meta property="article:tag" content="dimensionality-reduction">
+   
+
+
+<link rel="alternate" type="application/atom+xml" title="Tiep Vu's blog - Atom feed" href="../../../../feed.xml">
+
+
+
+<!-- Google Analytics -->
+
+<script>
+(function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+(i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+})(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+ga('create', 'UA-89509207-1', 'auto');
+// ga('send', 'pageview');
+ga('send', 'pageview', {
+'page': '/2017/05/31/matrixfactorization/',
+'title': 'Bài 25: Matrix Factorization Collaborative Filtering'
+});
+</script>
+
+
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KTCD8BX');</script>
+<!-- End Google Tag Manager -->
+</head>
+
+<body>
+	<div id="fb-root"></div>
+<script>(function(d, s, id) {
+  var js, fjs = d.getElementsByTagName(s)[0];
+  if (d.getElementById(id)) return;
+  js = d.createElement(s); js.id = id;
+  js.src = "//connect.facebook.net/en_US/sdk.js#xfbml=1&version=v2.9";
+  fjs.parentNode.insertBefore(js, fjs);
+}(document, 'script', 'facebook-jssdk'));</script>
+    <br>
+    <div class="container">
+      	<div class="row">
+	        <div class="col-md-2 hidden-xs hidden-sm">
+	          	<a href="../../../../index.htm">
+            <!-- <img width="80%" src="/images/logo.svg" /> -->
+            <!-- <img width="100%" src="/images/logoTet.png" /> -->
+            <!-- <img width="100%" src="/images/logo2.png" /> -->
+            <!-- <img width="100%" style="padding-bottom: 3mm;" src="/images/logo_new.png" /> </a> -->
+            <img width="100%" style="padding-bottom: 3mm;" src="../../../../assets/latex/new_logo92.png"> </a>
+          <!-- <img width="100%" style="padding-bottom: 3mm;" src="/assets/latex/new_logo2_rau.png" /> </a> -->
+
+            <br>
+            <a href="../../../../buymeacoffee/index.htm">
+            <img width="100%" style="padding-bottom: 3mm;" src="../../../../images/Buymeacoffee_blue.png">
+
+            <br>
+            <a href="../../../../ebook/index.htm">
+            <img width="100%" style="padding-bottom: 3mm;" src="../../../../images/ebook_logo.png">
+
+
+            <!-- <script type='text/javascript' src='https://ko-fi.com/widgets/widget_2.js'></script><script type='text/javascript'>kofiwidget2.init('Buy Me a Coffee', '#074B80', 
+            'A40822MV');kofiwidget2.draw();</script>  --><!-- 
+            <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_top">
+            <input type="hidden" name="cmd" value="_donations">
+            <input type="hidden" name="business" value="vuhuutiep@gmail.com">
+            <input type="hidden" name="lc" value="US">
+            <input type="hidden" name="item_name" value="I find machinelearningcoban.com helpful. I'd like to buy Tiep Vu a coffee ^^. (Thank you so much for your support.)">
+            <input type="hidden" name="no_note" value="0">
+            <input type="hidden" name="currency_code" value="USD">
+            <input type="hidden" name="bn" value="PP-DonationsBF:Buymeacoffee.png:NonHostedGuest">
+            <input type="image" src="/images/Buymeacoffee_blue.png" border="0" style="padding-bottom: -9mm;" width = 100% name="submit" alt="PayPal - The safer, easier way to pay online!">
+            </form> -->
+
+            <!-- <script type='text/javascript' src='https://ko-fi.com/widgets/widget_2.js'></script><script type='text/javascript'>kofiwidget2.init('Buy Me a Coffee', '#805007', 'A40822MV');kofiwidget2.draw();</script>  -->
+
+          </a>
+
+          <!-- Google search -->
+         <!--  <table border="0">
+          <div id = "top-widget" style="width: 292px; margin-left: -13.5px; margin-top: -10px; margin-bottom: -15px;">
+         <script>
+           (function() {
+             var cx = '012053542614118746585:ktgei4l2oek';
+             var gcse = document.createElement('script');
+             gcse.type = 'text/javascript';
+             gcse.async = true;
+             gcse.src = 'https://cse.google.com/cse.js?cx=' + cx;
+             var s = document.getElementsByTagName('script')[0];
+             s.parentNode.insertBefore(gcse, s);
+           })();
+         </script>
+         <gcse:search></gcse:search>
+          </div>
+          </table> -->
+
+          <!-- <nav>
+          
+            <div class="header">Popular</div>
+            <ul>
+              <li> (**): > 10k views</li>
+              <li> (*) : > 5k views</li>
+            </ul>
+          </nav> -->
+          
+
+          
+          <nav>
+          
+            <div class="header">Latest by category</div>
+            <ul>
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="index.htm">25. Matrix Factorization Collaborative Filtering</a></li>
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="../../24/collaborativefiltering/index.htm">24. Neighborhood-Based Collaborative Filtering</a></li>
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="../../17/contentbasedrecommendersys/index.htm">23. Content-based Recommendation Systems</a></li>
+                  
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+            </ul>
+          </nav>
+          
+
+
+
+          <nav>
+            <div class="header">Latest</div>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../lifesofar2/index.htm">Con đường học PhD của tôi</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/10/03/conv2d.html">37. Tích chập hai chiều</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/09/11/forum/index.htm">Diễn đàn</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/07/06/deeplearning/index.htm">36. Keras</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/06/22/deeplearning/index.htm">35. Lược sử Deep Learning</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/03/22/phuonghoagiang/index.htm">Con đường học Khoa học dữ liệu của một sinh viên Kinh tế</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/01/14/id3/index.htm">34. Decision Trees (1): ID3</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../08/31/evaluation/index.htm">33. Đánh giá hệ thống phân lớp</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../10/20/fundaml_vectors/index.htm">FundaML 3: Các mảng ngẫu nhiên</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../10/20/fundaml_matrices/index.htm">FundaML 2: Ma trận</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../10/12/fundaml_vectors/index.htm">FundaML 1: Mảng một chiều</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../09/24/fundaml/index.htm">FundaML.com</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../08/08/nbc/index.htm">32. Naive Bayes Classifier</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../08/05/phdlife/index.htm">Viết và nhận xét các bài báo khoa học</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../07/17/mlemap/index.htm">31. Maximum Likelihood và Maximum A Posteriori</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../lifesofar/index.htm">Con đường học Toán của tôi</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../07/09/prob/index.htm">30. Ôn tập Xác Suất</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../07/02/tl/index.htm">Q2. Transfer Learning</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/30/lda/index.htm">29. Linear Discriminant Analysis</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/22/qns1/index.htm">Q1. Quick Notes 1</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/21/pca2/index.htm">28. Principal Component Analysis (2/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/15/pca/index.htm">27. Principal Component Analysis (1/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/07/svd/index.htm">26. Singular Value Decomposition</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="index.htm">25. Matrix Factorization Collaborative Filtering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../24/collaborativefiltering/index.htm">24. Neighborhood-Based Collaborative Filtering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../17/contentbasedrecommendersys/index.htm">23. Content-based Recommendation Systems</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/28/multiclasssmv/index.htm">22. Multi-class SVM</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/22/kernelsmv/index.htm">21. Kernel SVM</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/13/softmarginsmv/index.htm">20. Soft Margin SVM</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/09/smv/index.htm">19. Support Vector Machine</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/02/duality/index.htm">18. Duality</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../03/19/convexopt/index.htm">17. Convex Optimization Problems</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../03/12/convexity/index.htm">16. Convex sets và convex functions</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../03/04/overfitting/index.htm">15. Overfitting</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../02/24/mlp/index.htm">14. Multi-layer Perceptron và Backpropagation</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../02/17/softmax/index.htm">13. Softmax Regression</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../02/11/binaryclassifiers/index.htm">12. Binary Classifiers</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../general/2017/02/06/featureengineering/index.htm">11. Feature Engineering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../02/02/howdoIcreatethisblog/index.htm"></a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/27/logisticregression/index.htm">10. Logistic Regression</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/21/perceptron/index.htm">9. Perceptron Learning Algorithm</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/16/gradientdescent2/index.htm">8. Gradient Descent (2/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/12/gradientdescent/index.htm">7. Gradient Descent (1/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/08/knn/index.htm">6. K-nearest neighbors</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/04/kmeans2/index.htm">5. K-means Clustering - Applications</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../01/01/kmeans/index.htm">4. K-means Clustering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2016/12/28/linearregression/index.htm">3. Linear Regression</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2016/12/27/categories/index.htm">2. Phân nhóm các thuật toán Machine Learning</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2016/12/26/introduce/index.htm">1. Giới thiệu về Machine Learning</a></li>
+              
+            
+          </nav>
+
+          
+          
+          <!-- <img style = "transform: scaleX(1); width:100%; margin-left:00px;position: absolute;" src = "/images/mai.jpg"> -->
+         
+         <!--   
+            <nav>
+              <div class="header">Previous by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #074B80;" href="/2017/05/24/collaborativefiltering/">Bài 24: Neighborhood-Based Collaborative Filtering</a></li>
+              </ul>
+            </nav>
+           
+           
+            <nav>
+              <div class="header">Next by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #074B80;" href="/2017/06/07/svd/">Bài 26: Singular Value Decomposition</a></li>
+              </ul>
+            </nav>
+            -->
+		       
+	        </div>
+	        <div class="col-md-8 col-xs-12" style="z-index: 1">
+	        	 <!-- <br> -->
+ <nav class="navbar navbar-inverse" style="background-color: #074B80">
+  <div class="container-fluid">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#myNavbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span> 
+      </button>
+      <a class="navbar-brand" href="../../../../index.htm"><span style="color: #fff">Machine Learning cơ bản</span></a>
+        <!-- <form class="navbar-form navbar-left" role="search">
+            <div class="form-group" align="right">
+                <input type="text" class="form-control" placeholder="Search">
+            </div>
+            <button type="submit" class="btn btn-default">
+                <span></span>
+            </button>
+        </form> -->
+        
+
+
+    </div>
+    <div class="collapse navbar-collapse navbar-right" id="myNavbar">
+      <ul class="nav navbar-nav">
+        <li><a href="../../../../about/index.htm"><span style="color: #fff"> About</span></a></li>
+        <li><a href="../../../../index/index.htm"><span style="color: #fff">Index</span></a></li>
+        <li><a href="../../../../tags/index.htm"><span style="color: #fff">Tags</span></a></li>
+        <li><a href="../../../../categories/index.htm"><span style="color: #fff">Categories</span></a></li>
+        <li><a href="../../../../archive/index.htm"><span style="color: #fff">Archive</span></a></li>
+        <li><a href="../../../../math/index.htm"><span style="color: #fff">Math</span></a></li>
+        <!-- <li><a href="https://docs.google.com/forms/d/e/1FAIpQLScq3GkxM1I2fDevR7gth-O9QqxM7grf4AFc0WT1hFORv4flaw/viewform"><span style = "color: #fff">Survey</span></a></li> -->
+        <li><a href="../../../../copyrights/index.htm"><span style="color: #fff">Copyrights</span></a></li>
+        <!-- <li><a href="/faqs/"><span style = "color: #fff">FAQs</span></a></li> -->
+        <li><a href="../../../../ebook/index.htm"><span style="color: #fff">ebook</span></a></li>
+        <li><a href="../../../../search/index.htm"><span style="color: #fff">Search</span></a></li>
+        <!-- <li><a href="https://github.com/tiepvupsu/tiepvupsu.github.io/blob/master/assets/latex/book.pdf"><span style = "color: #fff">Book</span></a></li> -->
+        <!-- <li><a href="https://www.facebook.com/groups/257768141347267/"><span style = "color: #fff">Forum</span></a></li> -->
+        <!-- <li><a href="/subscribe/">Subscribe</a></li> -->
+
+        <li> 
+      </li></ul>
+    </div>
+  </div>
+</nav>
+
+	            <!-- <div class = "row"> -->
+   <!-- <div class = "col-xs-12 hidden-md hidden-lg"> -->
+      <!-- previous and next posts -->
+      <div class="PageNavigation">
+         
+            <a class="prev" style="color: #074B80;" href="../../24/collaborativefiltering/index.htm">&laquo; Bài 24: Neighborhood-Based Collaborative Filtering</a>
+         <!-- <hr> -->
+         
+         
+            <a class="next" style="float: right; color: #074B80;" href="../../../06/07/svd/index.htm">Bài 26: Singular Value Decomposition &raquo;</a>
+         <hr>
+         
+      </div>
+  <!-- </div> -->
+<!-- </div> -->
+<h1 itemprop="name" class="post-title">Bài 25: Matrix Factorization Collaborative Filtering</h1>
+
+
+<ul class="tags">
+   
+      <a href="../../../../tags/index.htm#Recommendation-systems," class="tag">Recommendation-systems,</a>
+   
+      <a href="../../../../tags/index.htm#dimensionality-reduction" class="tag">dimensionality-reduction</a>
+   
+</ul>
+
+
+
+<span class="post-date" style="color: gray; font-style: italic;">May 31, 2017
+            </span>
+<!-- Main content -->
+<br>
+<br>
+
+
+
+<div itemprop="articleBody">
+   <p><strong>Trong trang này:</strong>
+<!-- MarkdownTOC --></p>
+
+<ul>
+  <li><a href="#-gioi-thieu">1. Giới thiệu</a></li>
+  <li><a href="#-xay-dung-va-toi-uu-ham-mat-mat">2. Xây dựng và tối ưu hàm mất mát</a>
+    <ul>
+      <li><a href="#-ham-mat-mat">2.1. Hàm mất mát</a></li>
+      <li><a href="#-toi-uu-ham-mat-mat">2.2. Tối ưu hàm mất mát</a></li>
+    </ul>
+  </li>
+  <li><a href="#-lap-trinh-python">3. Lập trình Python</a>
+    <ul>
+      <li><a href="#-class-mf">3.1.<code class="language-plaintext highlighter-rouge">class MF</code></a></li>
+      <li><a href="#-ap-dung-len-movielens-k">3.2. Áp dụng lên MovieLens 100k</a></li>
+      <li><a href="#-ap-dung-len-movielens-m">3.3. Áp dụng lên MovieLens 1M</a></li>
+    </ul>
+  </li>
+  <li><a href="#-thao-luan">4. Thảo luận</a>
+    <ul>
+      <li><a href="#-khi-co-bias">4.1. Khi có bias</a></li>
+      <li><a href="#-nonnegative-matrix-factorization">4.2. Nonnegative Matrix Factorization</a></li>
+      <li><a href="#-incremental-matrix-factorization">4.3. Incremental Matrix Factorization</a></li>
+      <li><a href="#-others">4.4. Others</a></li>
+    </ul>
+  </li>
+  <li><a href="#-tai-lieu-tham-khao">5. Tài liệu tham khảo</a></li>
+</ul>
+
+<!-- /MarkdownTOC -->
+
+<p><a name="-gioi-thieu"></a></p>
+
+<h2 id="1-giới-thiệu">1. Giới thiệu</h2>
+<p>Trong <a href="../../24/collaborativefiltering/index.htm">Bài 24</a>, chúng ta đã làm quen với một hướng tiếp cận trong Collaborative Filtering dựa trên hành vi của các <em>users</em> hoặc <em>items</em> lân cận có tên là Neighborhood-based Collaborative Filtering. Trong bài viết này, chúng ta sẽ làm quen với một hướng tiếp cận khác cho Collaborative Filtering dựa trên <em>Matrix Factorization</em> (hoặc <em>Matrix Decomposition</em>), tức <em>Phân tích ma trận thành nhân tử</em>.</p>
+
+<p>Nhắc lại rằng trong <a href="../../17/contentbasedrecommendersys/index.htm">Content-based Recommendation Systems</a>, mỗi <em>item</em> được mô tả bằng một vector \(\mathbf{x}\) được gọi là <em>item profile</em>. Trong phương pháp này, ta cần tìm một vector hệ số \(\mathbf{w}\) tương ứng với mỗi <em>user</em> sao cho <em>rating</em> đã biết mà <em>user</em> đó cho <em>item</em> xấp xỉ với: 
+\[
+y \approx \mathbf{xw}
+\]</p>
+
+<p>Với cách làm trên, <a href="../../17/contentbasedrecommendersys/index.htm#-utility-matrix"><em>Utility Matrix</em></a> \(\mathbf{Y}\), giả sử đã được điền hết, sẽ xấp xỉ với:</p>
+
+<p>\[
+\mathbf{Y} \approx \left[ \begin{matrix}
+\mathbf{x}_1\mathbf{w}_1 &amp; \mathbf{x}_1\mathbf{w}_2 &amp; \dots &amp; \mathbf{x}_1 \mathbf{w}_N \newline
+\mathbf{x}_2\mathbf{w}_1 &amp; \mathbf{x}_2\mathbf{w}_2 &amp; \dots &amp; \mathbf{x}_2 \mathbf{w}_N \newline
+\dots &amp; \dots &amp; \ddots &amp; \dots \newline
+\mathbf{x}_M\mathbf{w}_1 &amp; \mathbf{x}_M\mathbf{w}_2 &amp; \dots &amp; \mathbf{x}_M \mathbf{w}_N \newline
+\end{matrix} \right]
+ = \left[ \begin{matrix}
+\mathbf{x}_1 \newline
+\mathbf{x}_2 \newline
+\dots \newline
+\mathbf{x}_M \newline
+\end{matrix} \right]
+\left[ \begin{matrix}
+\mathbf{w}_1 &amp; \mathbf{w}_2 &amp; \dots &amp; \mathbf{w}_N
+\end{matrix} \right] = \mathbf{XW}
+\]</p>
+
+<p>với \(M, N\) lần lượt l
+à số <em>items</em> và số <em>users</em>.</p>
+
+<p>Chú ý rằng, \(\mathbf{x}\) được xây dựng dựa trên thông tin mô tả của <em>item</em> và quá trình xây dựng này độc lập với quá trịnh đi tìm hệ số phù hợp cho mỗi <em>user</em>. Như vậy, việc xây dựng <em>item profile</em> đóng vai trò rất quan trọng và có ảnh hưởng trực tiếp lên hiệu năng của mô hình. Thêm nữa, việc xây dựng từng mô hình riêng lẻ cho mỗi <em>user</em> dẫn đến kết quả chưa thực sự tốt vì không khai thác được đặc điểm của những <em>users</em> gần giống nhau.</p>
+
+<p>Bây giờ, giả sử rằng ta không cần xây dựng từ trước các <em>item profile</em> \(\mathbf{x}\) mà vector đặc trưng cho mỗi <em>item</em> này có thể được huấn luyện đồng thời với mô hình của mỗi <em>user</em> (ở đây là 1 vector hệ số). Điều này nghĩa là, biến số trong bài toán tối ưu là cả \(\mathbf{X}\) và \(\mathbf{W}\); trong đó, \(\mathbf{X}\) là ma trận của toàn bộ <em>item profiles</em>, mỗi <strong>hàng</strong> tương ứng với 1 <em>item</em>, \(\mathbf{W}\) là ma trận của toàn bộ <em>user models</em>, mỗi <strong>cột</strong> tương ứng với 1 <em>user</em>.</p>
+
+<p>Với cách làm này, chúng ta đang cố gắng xấp xỉ <em>Utility Matrix</em> \(\mathbf{Y} \in \mathbb{R}^{M \times N}\) bằng tích của hai ma trận \(\mathbf{X}\in \mathbb{R}^{M\times K}\) và \(\mathbf{W} \in \mathbb{R}^{K \times N}\).</p>
+
+<p>Thông thường, \(K\) được chọn là một số nhỏ hơn rất nhiều so với \(M, N\). Khi đó, cả hai ma trận \(\mathbf{X}\) và \(\mathbf{W}\) đều có rank không vượt quá \(K\). Chính vì vậy, phương pháp này còn được gọi là <em>Low-Rank Matrix Factorization</em> (xem Hình 1).</p>
+<hr>
+
+<div class="imgcap">
+<img src="../../../../assets/25_mf/mf1.png" align="center" width="800">
+<div class="thecap" align="left">Hình 1: Matrix Factorization. Utility matrix \(\mathbf{Y}\) được phân tích thành tích của hai ma trận low-rank \(\mathbf{X}\) và \\(\mathbf{W}\) </div>
+</div>
+<hr>
+
+<p>Có một vài điểm lưu ý ở đây:</p>
+
+<ul>
+  <li>
+    <p>Ý tưởng chính đằng sau Matrix Factorization cho Recommendation Systems là tồn tại các <em>latent features</em> (tính chất ẩn) mô tả sự liên quan giữa các <em>items</em> và <em>users</em>. Ví dụ với hệ thống gợi ý các bộ phim, tính chất ẩn có thể là <em>hình sự</em>, <em>chính trị</em>, <em>hành động</em>, <em>hài</em>, …; cũng có thể là một sự kết hợp nào đó của các thể loại này; hoặc cũng có thể là bất cứ điều gì mà chúng ta không thực sự cần đặt tên. Mỗi <em>item</em> sẽ mang tính chất ẩn ở một mức độ nào đó tương ứng với các hệ số trong vector \(\mathbf{x}\) của nó, hệ số càng cao tương ứng với việc mang tính chất đó càng cao. Tương tự, mỗi <em>user</em> cũng sẽ có xu hướng thích những tính chất ẩn nào đó và được mô tả bởi các hệ số trong vector \(\mathbf{w}\) của nó. Hệ số cao tương ứng với việc <em>user</em> thích các bộ phim có tính chất ẩn đó. Giá trị của biểu thức \(\mathbf{xw}\) sẽ cao nếu các thành phần tương ứng của \(\mathbf{x}\) và \(\mathbf{w}\) đều cao. Điều này nghĩa là <em>item</em> mang các tính chất ẩn mà <em>user</em> thích, vậy thì nên gợi ý <em>item</em> này cho <em>user</em> đó.</p>
+  </li>
+  <li>
+    <p>Vậy tại sao Matrix Factorization lại được xếp vào Collaborative Filtering? Câu trả lời đến từ việc đi tối ưu hàm mất mát mà chúng ta sẽ thảo luận ở Mục 2. Về cơ bản, để tìm nghiệm của bài toán tối ưu, ta phải lần lượt đi tìm \(\mathbf{X}\) và \(\mathbf{W}\) khi thành phần còn lại được cố định. Như vậy, mỗi hàng của \(\mathbf{X}\) sẽ phụ thuộc vào toàn bộ các cột của \(\mathbf{W}\). Ngược lại, mỗi cột của \(\mathbf{W}\) lại phục thuộc vào toàn bộ các hàng của \(\mathbf{X}\). Như vậy, có những mỗi quan hệ ràng buộc <em>chằng chịt</em> giữa các thành phần của hai ma trận trên. Tức chúng ta cần sử dụng thông tin của tất cả để suy ra tất cả. Vậy nên phương pháp này cũng được xếp vào Collaborative Filtering.</p>
+  </li>
+  <li>
+    <p>Trong các bài toán thực tế, số lượng <em>items</em> \(M\) và số lượng <em>users</em> \(N\) thường rất lớn. Việc tìm ra các mô hình đơn giản giúp dự đoán <em>ratings</em> cần được thực hiện một cách nhanh nhất có thể. <a href="../../24/collaborativefiltering/index.htm">Neighborhood-based Collaborative Filtering</a> không yêu cầu việc <em>learning</em> quá nhiều, nhưng trong quá trình dự đoán (<em>inference</em>), ta cần đi tìm độ <em>similarity</em> của <em>user</em> đang xét với <em>toàn bộ</em> các <em>users</em> còn lại rồi suy ra kết quả. Ngược lại, với Matrix Factorization, việc <em>learning</em> có thể hơi phức tạp một chút vì phải lặp đi lặp lại việc tối ưu một ma trận khi cố định ma trận còn lại, nhưng việc <em>inference</em> đơn giản hơn vì ta chỉ cần lấy tích của hai vector \(\mathbf{xw}\), mỗi vector có độ dài \(K\) là một số nhỏ hơn nhiều so với \(M, N\). Vậy nên quá trình <em>inference</em> không yêu cầu khả năng tính toán cao. Việc này khiến nó phù hợp với các mô hình có tập dữ liệu lớn.</p>
+  </li>
+  <li>
+    <p>Thêm nữa, việc lưu trữ hai ma trận \(\mathbf{X}\) và \(\mathbf{W}\) yêu cầu lượng bộ nhớ nhỏ khi so với việc lưu toàn bộ <em>Similarity matrix</em> trong Neighborhood-based Collaborative Filtering. Cụ thể, ta cần bộ nhớ để chứa \(K(M+N)\) phần tử thay vì lưu \(M^2\) hoặc \(N^2\) của <em>Similarity matrix</em>.</p>
+  </li>
+</ul>
+
+<p>Tiếp theo, chúng ta cùng đi xây dựng hàm mất mát và cách tối ưu nó.</p>
+
+<p><a name="-xay-dung-va-toi-uu-ham-mat-mat"></a></p>
+
+<h2 id="2-xây-dựng-và-tối-ưu-hàm-mất-mát">2. Xây dựng và tối ưu hàm mất mát</h2>
+
+<p><a name="-ham-mat-mat"></a></p>
+
+<h3 id="21-hàm-mất-mát">2.1. Hàm mất mát</h3>
+<p><a href="../../17/contentbasedrecommendersys/index.htm#-xay-dung-ham-mat-mat">Tương tự như trong Content-based Recommendation Systems</a>, việc xây dựng hàm mất mát cũng được dựa trên các thành phần đã được điền của Utility Matrix \(\mathbf{Y}\), có khác một chút là không có thành phần bias và biến tối ưu là cả \(\mathbf{X}\) và \(\mathbf{W}\). Việc thêm bias vào sẽ được thảo luận ở Mục 4. Việc xây dựng hàm mất mát cho Matrix Factorization là tương đối dễ hiểu:</p>
+
+<p>\[
+\mathcal{L}(\mathbf{X}, \mathbf{W}) = \frac{1}{2s} \sum_{n=1}^N \sum_{m:r_{mn} = 1} (y_{mn} - \mathbf{x}_m\mathbf{w}_n)^2 + \frac{\lambda}{2} (||\mathbf{X}||_F^2 + ||\mathbf{W}||_F^2) ~~~~~ (1)
+\]</p>
+
+<p>trong đó \(r_{mn} = 1\) nếu <em>item</em> thứ \(m\) đã được đánh giá bởi <em>user</em> thứ \(n\), \(||\bullet||_F^2\) là <a href="../../../../math/index.htm#chuan-cua-ma-tran">Frobineous norm</a>, tức căn bậc hai của tổng bình phương tất cả các phần tử của ma trận (giống với norm 2 trong vector), \(s\) là toàn bộ số <em>ratings</em> đã có. Thành phần thứ nhất chính là trung bình sai số của mô hình. Thành phần thứ hai trong hàm mất mát phía trên là <a href="../../../03/04/overfitting/index.htm#-\\l\\-regularization">\(l_2\) regularization</a>, giúp tránh <a href="../../../03/04/overfitting/index.htm">overfitting</a>.</p>
+
+<blockquote>
+  <p><strong>Lưu ý:</strong> Giá trị <em>ratings</em> thường là các giá trị đã được chuẩn hoá, bằng cách trừ mỗi hàng của Utility Matrix đi trung bình cộng của các giá trị đã biết của hàng đó (item-based) hoặc trừ mỗi cột đi trung bình cộng của các giá trị đã biết trong cột đó (user_based). Trong một số trường hợp nhất định, ta không cần chuẩn hoá ma trận này, nhưng kèm theo đó phải có thêm các kỹ thuật khác để giải quyết vấn đề <em>thiên lệch</em> trong khi <em>rating</em>.</p>
+</blockquote>
+
+<p>Việc tối ưu đồng thời \(\mathbf{X}, \mathbf{W}\) là tương đối phức tạp, thay vào đó, phương pháp được sử dụng là lần lượt tối ưu một ma trận trong khi cố định ma trận kia, tới khi hội tụ.</p>
+
+<p><a name="-toi-uu-ham-mat-mat"></a></p>
+
+<h3 id="22-tối-ưu-hàm-mất-mát">2.2. Tối ưu hàm mất mát</h3>
+<p>Khi cố định \(\mathbf{X}\), việc tối ưu \(\mathbf{W}\) chính là bài toán tối ưu trong Content-based Recommendation Systems:</p>
+
+<p>\[
+\mathcal{L}(\mathbf{W}) = \frac{1}{2s} \sum_{n=1}^N \sum_{m:r_{mn} = 1} (y_{mn} - \mathbf{x}_m\mathbf{w}_n)^2 + \frac{\lambda}{2} ||\mathbf{W}||_F^2 ~~~~~ (2)
+\]</p>
+
+<p>Khi cố định \(\mathbf{W}\), việc tối ưu \(\mathbf{X}\) được đưa về tối ưu hàm:</p>
+
+<p>\[
+\mathcal{L}(\mathbf{X}) = \frac{1}{2s} \sum_{n=1}^N \sum_{m:r_{mn} = 1} (y_{mn} - \mathbf{x}_m\mathbf{w}_n)^2 + \frac{\lambda}{2} ||\mathbf{X}||_F^2 ~~~~~ (3)
+\]</p>
+
+<p>Hai bài toán này sẽ được tối ưu bằng <a href="../../../01/12/gradientdescent/index.htm">Gradient Descent</a>.</p>
+
+<p>Chúng ta có thể thấy rằng bài toán \((2)\) có thể được tách thành \(N\) bài toán nhỏ, mỗi bài toán ứng với việc đi tối ưu một cột của ma trận \(\mathbf{W}\): 
+\[
+\mathcal{L}(\mathbf{w}_n) = \frac{1}{2s} \sum_{m:r_{mn} = 1} (y_{mn} - \mathbf{x}_m\mathbf{w}_n)^2 + \frac{\lambda}{2}||\mathbf{w}_n||_2^2 ~~~~ (4)
+\]</p>
+
+<p>Vì biểu thức trong dấu \(\sum\) chỉ phụ thuộc vào các <em>items</em> đã được <em>rated</em> bởi <em>user</em> đang xét, ta có thể đơn giản nó bằng cách đặt \(\hat{\mathbf{X}}_n\) là ma trận được tạo bởi các hàng tương ứng với các <em>items</em> đã được <em>rated</em> đó, và \(\hat{\mathbf{y}}_n\) là các <em>ratings</em> tương ứng. Khi đó: 
+\[
+\mathcal{L}(\mathbf{w}_n) = \frac{1}{2s} ||\hat{\mathbf{y}}_n - \hat{\mathbf{X}}_n\mathbf{w}_n||^2 + \frac{\lambda}{2}||\mathbf{w}_n||_2^2 ~~~~~(5)
+\]
+và đạo hàm của nó: 
+\[
+\frac{\partial \mathcal{L}(\mathbf{w}_n)}{\partial \mathbf{w}_n} = -\frac{1}{s}\hat{\mathbf{X}}_n^T(\hat{\mathbf{y}}_n - \hat{\mathbf{X}}_n\mathbf{w}_n) + \lambda \mathbf{w}_n ~~~~~ (6)
+\]</p>
+
+<p><strong>Vậy công thức cập nhật cho mỗi cột của \(\mathbf{W}\) là:</strong> 
+\[
+\mathbf{w}_n = \mathbf{w}_n - \eta \left(-\frac{1}{s}\hat{\mathbf{X}}_n^T (\hat{\mathbf{y}}_n - \hat{\mathbf{X}}_n\mathbf{w}_n) + \lambda \mathbf{w}_n\right) ~~~~~(7)
+\]</p>
+
+<p>Tương tự như thế, mỗi cột của \(\mathbf{X}\), tức vector cho mỗi <em>item</em>, sẽ được tìm bằng cách tối ưu: 
+\[
+\begin{eqnarray}
+\mathcal{L}(\mathbf{x}_m) &amp;=&amp; \frac{1}{2s}\sum_{n:r_{mn} = 1} (y_{mn} - \mathbf{x}_m\mathbf{w}_n)^2 + \frac{\lambda}{2}||\mathbf{x}_m||_2^2 ~~~~ (8)
+\end{eqnarray}
+\]</p>
+
+<p>Đặt \(\hat{\mathbf{W}}_m\) là ma trận được tạo bằng các cột của \(\mathbf{W}\) ứng với các <em>users</em> đã đánh giá <em>item</em> đó và \(\hat{\mathbf{y}}^m\) là vector <em>ratings</em> tương ứng. \((8)\) trở thành:</p>
+
+<p>\[
+\mathcal{L}(\mathbf{x}_m)
+ = \frac{1}{2s}||\hat{\mathbf{y}}^m - {\mathbf{x}}_m\hat{\mathbf{W}}_m||_2^2 + \frac{\lambda}{2} ||\mathbf{x}_m||_2^2 ~~~~~ (9)
+\]
+Tương tự như trên, <strong>công thức cập nhật cho mồi hàng của \(\mathbf{X}\) sẽ có dạng:</strong>
+\[
+\mathbf{x}_m = \mathbf{x}_m - \eta\left(-\frac{1}{s}(\hat{\mathbf{y}}^m - \mathbf{x}_m\hat{\mathbf{W}}_m)\hat{\mathbf{W}}_m^T + \lambda \mathbf{x}_m\right) ~~~~~ (10)
+\]</p>
+
+<p><em>Bạn đọc có thể muốn xem thêm <a href="../../../../math/index.htm#-dao-ham-cua-ham-nhieu-bien">Đạo hàm của hàm nhiều biến</a></em>
+<a name="-lap-trinh-python"></a></p>
+
+<h2 id="3-lập-trình-python">3. Lập trình Python</h2>
+<p>Tiếp theo, chúng ta sẽ đi sâu vào phần lập trình.</p>
+
+<p><a name="-class-mf"></a></p>
+
+<h3 id="31-class-mf">3.1. <code class="language-plaintext highlighter-rouge">class MF</code></h3>
+
+<p><strong>Khởi tạo và chuẩn hoá:</strong></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span> 
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">from</span> <span class="nn">sklearn.metrics.pairwise</span> <span class="kn">import</span> <span class="n">cosine_similarity</span>
+<span class="kn">from</span> <span class="nn">scipy</span> <span class="kn">import</span> <span class="n">sparse</span> 
+
+<span class="k">class</span> <span class="nc">MF</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+    <span class="s">"""docstring for CF"""</span>
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">Y_data</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">lam</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">,</span> <span class="n">Xinit</span> <span class="o">=</span> <span class="bp">None</span><span class="p">,</span> <span class="n">Winit</span> <span class="o">=</span> <span class="bp">None</span><span class="p">,</span> 
+            <span class="n">learning_rate</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">max_iter</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span> <span class="n">print_every</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span> <span class="n">user_based</span> <span class="o">=</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">Y_raw_data</span> <span class="o">=</span> <span class="n">Y_data</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">K</span> <span class="o">=</span> <span class="n">K</span>
+        <span class="c1"># regularization parameter
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">lam</span> <span class="o">=</span> <span class="n">lam</span>
+        <span class="c1"># learning rate for gradient descent
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">learning_rate</span> <span class="o">=</span> <span class="n">learning_rate</span>
+        <span class="c1"># maximum number of iterations
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">max_iter</span> <span class="o">=</span> <span class="n">max_iter</span>
+        <span class="c1"># print results after print_every iterations
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">print_every</span> <span class="o">=</span> <span class="n">print_every</span>
+        <span class="c1"># user-based or item-based
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">user_based</span> <span class="o">=</span> <span class="n">user_based</span>
+        <span class="c1"># number of users, items, and ratings. Remember to add 1 since id starts from 0
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">n_users</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nb">max</span><span class="p">(</span><span class="n">Y_data</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]))</span> <span class="o">+</span> <span class="mi">1</span> 
+        <span class="bp">self</span><span class="p">.</span><span class="n">n_items</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nb">max</span><span class="p">(</span><span class="n">Y_data</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]))</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">n_ratings</span> <span class="o">=</span> <span class="n">Y_data</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        
+        <span class="k">if</span> <span class="n">Xinit</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span> <span class="c1"># new
+</span>            <span class="bp">self</span><span class="p">.</span><span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">randn</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">n_items</span><span class="p">,</span> <span class="n">K</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span> <span class="c1"># or from saved data
+</span>            <span class="bp">self</span><span class="p">.</span><span class="n">X</span> <span class="o">=</span> <span class="n">Xinit</span> 
+        
+        <span class="k">if</span> <span class="n">Winit</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span> 
+            <span class="bp">self</span><span class="p">.</span><span class="n">W</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">randn</span><span class="p">(</span><span class="n">K</span><span class="p">,</span> <span class="bp">self</span><span class="p">.</span><span class="n">n_users</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span> <span class="c1"># from daved data
+</span>            <span class="bp">self</span><span class="p">.</span><span class="n">W</span> <span class="o">=</span> <span class="n">Winit</span>
+            
+        <span class="c1"># normalized data, update later in normalized_Y function
+</span>        <span class="bp">self</span><span class="p">.</span><span class="n">Y_data_n</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">Y_raw_data</span><span class="p">.</span><span class="n">copy</span><span class="p">()</span>
+
+
+    <span class="k">def</span> <span class="nf">normalize_Y</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="p">.</span><span class="n">user_based</span><span class="p">:</span>
+            <span class="n">user_col</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="n">item_col</span> <span class="o">=</span> <span class="mi">1</span>
+            <span class="n">n_objects</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">n_users</span>
+
+        <span class="c1"># if we want to normalize based on item, just switch first two columns of data
+</span>        <span class="k">else</span><span class="p">:</span> <span class="c1"># item bas
+</span>            <span class="n">user_col</span> <span class="o">=</span> <span class="mi">1</span>
+            <span class="n">item_col</span> <span class="o">=</span> <span class="mi">0</span> 
+            <span class="n">n_objects</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">n_items</span>
+
+        <span class="n">users</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">Y_raw_data</span><span class="p">[:,</span> <span class="n">user_col</span><span class="p">]</span> 
+        <span class="bp">self</span><span class="p">.</span><span class="n">mu</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n_objects</span><span class="p">,))</span>
+        <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_objects</span><span class="p">):</span>
+            <span class="c1"># row indices of rating done by user n
+</span>            <span class="c1"># since indices need to be integers, we need to convert
+</span>            <span class="n">ids</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">where</span><span class="p">(</span><span class="n">users</span> <span class="o">==</span> <span class="n">n</span><span class="p">)[</span><span class="mi">0</span><span class="p">].</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">int32</span><span class="p">)</span>
+            <span class="c1"># indices of all ratings associated with user n
+</span>            <span class="n">item_ids</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">Y_data_n</span><span class="p">[</span><span class="n">ids</span><span class="p">,</span> <span class="n">item_col</span><span class="p">]</span> 
+            <span class="c1"># and the corresponding ratings 
+</span>            <span class="n">ratings</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">Y_data_n</span><span class="p">[</span><span class="n">ids</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+            <span class="c1"># take mean
+</span>            <span class="n">m</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">mean</span><span class="p">(</span><span class="n">ratings</span><span class="p">)</span> 
+            <span class="k">if</span> <span class="n">np</span><span class="p">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
+                <span class="n">m</span> <span class="o">=</span> <span class="mi">0</span> <span class="c1"># to avoid empty array and nan value
+</span>            <span class="bp">self</span><span class="p">.</span><span class="n">mu</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">m</span>
+            <span class="c1"># normalize
+</span>            <span class="bp">self</span><span class="p">.</span><span class="n">Y_data_n</span><span class="p">[</span><span class="n">ids</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">ratings</span> <span class="o">-</span> <span class="bp">self</span><span class="p">.</span><span class="n">mu</span><span class="p">[</span><span class="n">n</span><span class="p">]</span>
+</code></pre></div></div>
+
+<p><strong>Tính giá trị hàm mất mát:</strong></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="k">def</span> <span class="nf">loss</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">L</span> <span class="o">=</span> <span class="mi">0</span> 
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">n_ratings</span><span class="p">):</span>
+            <span class="c1"># user, item, rating
+</span>            <span class="n">n</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">rate</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">Y_data_n</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">Y_data_n</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="mi">1</span><span class="p">]),</span> <span class="bp">self</span><span class="p">.</span><span class="n">Y_data_n</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+            <span class="n">L</span> <span class="o">+=</span> <span class="mf">0.5</span><span class="o">*</span><span class="p">(</span><span class="n">rate</span> <span class="o">-</span> <span class="bp">self</span><span class="p">.</span><span class="n">X</span><span class="p">[</span><span class="n">m</span><span class="p">,</span> <span class="p">:].</span><span class="n">dot</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">W</span><span class="p">[:,</span> <span class="n">n</span><span class="p">]))</span><span class="o">**</span><span class="mi">2</span>
+        
+        <span class="c1"># take average
+</span>        <span class="n">L</span> <span class="o">/=</span> <span class="bp">self</span><span class="p">.</span><span class="n">n_ratings</span>
+        <span class="c1"># regularization, don't ever forget this 
+</span>        <span class="n">L</span> <span class="o">+=</span> <span class="mf">0.5</span><span class="o">*</span><span class="bp">self</span><span class="p">.</span><span class="n">lam</span><span class="o">*</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">linalg</span><span class="p">.</span><span class="n">norm</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">X</span><span class="p">,</span> <span class="s">'fro'</span><span class="p">)</span> <span class="o">+</span> <span class="n">np</span><span class="p">.</span><span class="n">linalg</span><span class="p">.</span><span class="n">norm</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">W</span><span class="p">,</span> <span class="s">'fro'</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">L</span> 
+</code></pre></div></div>
+
+<p><strong>Xác định các <em>items</em> được đánh giá bởi 1 <em>user</em>, và <em>users</em> đã đánh giá 1 <em>item</em> và các <em>ratings</em> tương ứng:</strong></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="k">def</span> <span class="nf">get_items_rated_by_user</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">user_id</span><span class="p">):</span>
+        <span class="s">"""
+        get all items which are rated by user user_id, and the corresponding ratings
+        """</span>
+        <span class="n">ids</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">where</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">Y_data_n</span><span class="p">[:,</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">user_id</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> 
+        <span class="n">item_ids</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">Y_data_n</span><span class="p">[</span><span class="n">ids</span><span class="p">,</span> <span class="mi">1</span><span class="p">].</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">int32</span><span class="p">)</span> <span class="c1"># indices need to be integers
+</span>        <span class="n">ratings</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">Y_data_n</span><span class="p">[</span><span class="n">ids</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">item_ids</span><span class="p">,</span> <span class="n">ratings</span><span class="p">)</span>
+        
+        
+    <span class="k">def</span> <span class="nf">get_users_who_rate_item</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">item_id</span><span class="p">):</span>
+        <span class="s">"""
+        get all users who rated item item_id and get the corresponding ratings
+        """</span>
+        <span class="n">ids</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">where</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">Y_data_n</span><span class="p">[:,</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">item_id</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> 
+        <span class="n">user_ids</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">Y_data_n</span><span class="p">[</span><span class="n">ids</span><span class="p">,</span> <span class="mi">0</span><span class="p">].</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">int32</span><span class="p">)</span>
+        <span class="n">ratings</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">Y_data_n</span><span class="p">[</span><span class="n">ids</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">user_ids</span><span class="p">,</span> <span class="n">ratings</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><strong>Cập nhật \(\mathbf{X}, \mathbf{W}\):</strong></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="k">def</span> <span class="nf">updateX</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">n_items</span><span class="p">):</span>
+            <span class="n">user_ids</span><span class="p">,</span> <span class="n">ratings</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">get_users_who_rate_item</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+            <span class="n">Wm</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">W</span><span class="p">[:,</span> <span class="n">user_ids</span><span class="p">]</span>
+            <span class="c1"># gradient
+</span>            <span class="n">grad_xm</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="n">ratings</span> <span class="o">-</span> <span class="bp">self</span><span class="p">.</span><span class="n">X</span><span class="p">[</span><span class="n">m</span><span class="p">,</span> <span class="p">:].</span><span class="n">dot</span><span class="p">(</span><span class="n">Wm</span><span class="p">)).</span><span class="n">dot</span><span class="p">(</span><span class="n">Wm</span><span class="p">.</span><span class="n">T</span><span class="p">)</span><span class="o">/</span><span class="bp">self</span><span class="p">.</span><span class="n">n_ratings</span> <span class="o">+</span> \
+                                               <span class="bp">self</span><span class="p">.</span><span class="n">lam</span><span class="o">*</span><span class="bp">self</span><span class="p">.</span><span class="n">X</span><span class="p">[</span><span class="n">m</span><span class="p">,</span> <span class="p">:]</span>
+            <span class="bp">self</span><span class="p">.</span><span class="n">X</span><span class="p">[</span><span class="n">m</span><span class="p">,</span> <span class="p">:]</span> <span class="o">-=</span> <span class="bp">self</span><span class="p">.</span><span class="n">learning_rate</span><span class="o">*</span><span class="n">grad_xm</span><span class="p">.</span><span class="n">reshape</span><span class="p">((</span><span class="bp">self</span><span class="p">.</span><span class="n">K</span><span class="p">,))</span>
+    
+    <span class="k">def</span> <span class="nf">updateW</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">n_users</span><span class="p">):</span>
+            <span class="n">item_ids</span><span class="p">,</span> <span class="n">ratings</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">get_items_rated_by_user</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+            <span class="n">Xn</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">X</span><span class="p">[</span><span class="n">item_ids</span><span class="p">,</span> <span class="p">:]</span>
+            <span class="c1"># gradient
+</span>            <span class="n">grad_wn</span> <span class="o">=</span> <span class="o">-</span><span class="n">Xn</span><span class="p">.</span><span class="n">T</span><span class="p">.</span><span class="n">dot</span><span class="p">(</span><span class="n">ratings</span> <span class="o">-</span> <span class="n">Xn</span><span class="p">.</span><span class="n">dot</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">W</span><span class="p">[:,</span> <span class="n">n</span><span class="p">]))</span><span class="o">/</span><span class="bp">self</span><span class="p">.</span><span class="n">n_ratings</span> <span class="o">+</span> \
+                        <span class="bp">self</span><span class="p">.</span><span class="n">lam</span><span class="o">*</span><span class="bp">self</span><span class="p">.</span><span class="n">W</span><span class="p">[:,</span> <span class="n">n</span><span class="p">]</span>
+            <span class="bp">self</span><span class="p">.</span><span class="n">W</span><span class="p">[:,</span> <span class="n">n</span><span class="p">]</span> <span class="o">-=</span> <span class="bp">self</span><span class="p">.</span><span class="n">learning_rate</span><span class="o">*</span><span class="n">grad_wn</span><span class="p">.</span><span class="n">reshape</span><span class="p">((</span><span class="bp">self</span><span class="p">.</span><span class="n">K</span><span class="p">,))</span>
+</code></pre></div></div>
+
+<p><strong>Phần thuật toán chính:</strong></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="k">def</span> <span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">normalize_Y</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">it</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">max_iter</span><span class="p">):</span>
+            <span class="bp">self</span><span class="p">.</span><span class="n">updateX</span><span class="p">()</span>
+            <span class="bp">self</span><span class="p">.</span><span class="n">updateW</span><span class="p">()</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">it</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="bp">self</span><span class="p">.</span><span class="n">print_every</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">rmse_train</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">evaluate_RMSE</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">Y_raw_data</span><span class="p">)</span>
+                <span class="k">print</span> <span class="s">'iter ='</span><span class="p">,</span> <span class="n">it</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="s">', loss ='</span><span class="p">,</span> <span class="bp">self</span><span class="p">.</span><span class="n">loss</span><span class="p">(),</span> <span class="s">', RMSE train ='</span><span class="p">,</span> <span class="n">rmse_train</span>
+</code></pre></div></div>
+
+<p><strong>Dự đoán:</strong></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="k">def</span> <span class="nf">pred</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span>
+        <span class="s">""" 
+        predict the rating of user u for item i 
+        if you need the un
+        """</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+        <span class="n">i</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="p">.</span><span class="n">user_based</span><span class="p">:</span>
+            <span class="n">bias</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">mu</span><span class="p">[</span><span class="n">u</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span> 
+            <span class="n">bias</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">mu</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="n">pred</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">X</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="p">:].</span><span class="n">dot</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">W</span><span class="p">[:,</span> <span class="n">u</span><span class="p">])</span> <span class="o">+</span> <span class="n">bias</span> 
+        <span class="c1"># truncate if results are out of range [0, 5]
+</span>        <span class="k">if</span> <span class="n">pred</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mi">0</span> 
+        <span class="k">if</span> <span class="n">pred</span> <span class="o">&gt;</span> <span class="mi">5</span><span class="p">:</span> 
+            <span class="k">return</span> <span class="mi">5</span> 
+        <span class="k">return</span> <span class="n">pred</span> 
+        
+    
+    <span class="k">def</span> <span class="nf">pred_for_user</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">user_id</span><span class="p">):</span>
+        <span class="s">"""
+        predict ratings one user give all unrated items
+        """</span>
+        <span class="n">ids</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">where</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">Y_data_n</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">user_id</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">items_rated_by_u</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">Y_data_n</span><span class="p">[</span><span class="n">ids</span><span class="p">,</span> <span class="mi">1</span><span class="p">].</span><span class="n">tolist</span><span class="p">()</span>              
+        
+        <span class="n">y_pred</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">X</span><span class="p">.</span><span class="n">dot</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">W</span><span class="p">[:,</span> <span class="n">user_id</span><span class="p">])</span> <span class="o">+</span> <span class="bp">self</span><span class="p">.</span><span class="n">mu</span><span class="p">[</span><span class="n">user_id</span><span class="p">]</span>
+        <span class="n">predicted_ratings</span><span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">n_items</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">i</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">items_rated_by_u</span><span class="p">:</span>
+                <span class="n">predicted_ratings</span><span class="p">.</span><span class="n">append</span><span class="p">((</span><span class="n">i</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">[</span><span class="n">i</span><span class="p">]))</span>
+        
+        <span class="k">return</span> <span class="n">predicted_ratings</span>
+</code></pre></div></div>
+
+<p><strong>Đánh giá kết quả bằng cách đo Root Mean Square Error:</strong></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>    <span class="k">def</span> <span class="nf">evaluate_RMSE</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rate_test</span><span class="p">):</span>
+        <span class="n">n_tests</span> <span class="o">=</span> <span class="n">rate_test</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">SE</span> <span class="o">=</span> <span class="mi">0</span> <span class="c1"># squared error
+</span>        <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_tests</span><span class="p">):</span>
+            <span class="n">pred</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">pred</span><span class="p">(</span><span class="n">rate_test</span><span class="p">[</span><span class="n">n</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">rate_test</span><span class="p">[</span><span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+            <span class="n">SE</span> <span class="o">+=</span> <span class="p">(</span><span class="n">pred</span> <span class="o">-</span> <span class="n">rate_test</span><span class="p">[</span><span class="n">n</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span><span class="o">**</span><span class="mi">2</span> 
+
+        <span class="n">RMSE</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">SE</span><span class="o">/</span><span class="n">n_tests</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">RMSE</span>
+</code></pre></div></div>
+
+<p><a name="-ap-dung-len-movielens-k"></a></p>
+
+<h3 id="32-áp-dụng-lên-movielens-100k">3.2. Áp dụng lên MovieLens 100k</h3>
+
+<p>Chúng ta cùng quay lại với cơ sở dữ liệu <a href="../../17/contentbasedrecommendersys/index.htm#-co-so-du-lieu-movielens-k">MovieLens 100k</a></p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">r_cols</span> <span class="o">=</span> <span class="p">[</span><span class="s">'user_id'</span><span class="p">,</span> <span class="s">'movie_id'</span><span class="p">,</span> <span class="s">'rating'</span><span class="p">,</span> <span class="s">'unix_timestamp'</span><span class="p">]</span>
+
+<span class="n">ratings_base</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s">'ml-100k/ub.base'</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s">'</span><span class="se">\t</span><span class="s">'</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="n">r_cols</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">'latin-1'</span><span class="p">)</span>
+<span class="n">ratings_test</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s">'ml-100k/ub.test'</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s">'</span><span class="se">\t</span><span class="s">'</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="n">r_cols</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">'latin-1'</span><span class="p">)</span>
+
+<span class="n">rate_train</span> <span class="o">=</span> <span class="n">ratings_base</span><span class="p">.</span><span class="n">as_matrix</span><span class="p">()</span>
+<span class="n">rate_test</span> <span class="o">=</span> <span class="n">ratings_test</span><span class="p">.</span><span class="n">as_matrix</span><span class="p">()</span>
+
+<span class="c1"># indices start from 0
+</span><span class="n">rate_train</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+<span class="n">rate_test</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+</code></pre></div></div>
+
+<p>Kết quả nếu sư dụng cách <strong>chuẩn hoá dựa trên <em>user</em>:</strong></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rs</span> <span class="o">=</span> <span class="n">MF</span><span class="p">(</span><span class="n">rate_train</span><span class="p">,</span> <span class="n">K</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span> <span class="n">lam</span> <span class="o">=</span> <span class="p">.</span><span class="mi">1</span><span class="p">,</span> <span class="n">print_every</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span> 
+    <span class="n">learning_rate</span> <span class="o">=</span> <span class="mf">0.75</span><span class="p">,</span> <span class="n">max_iter</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span> <span class="n">user_based</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">rs</span><span class="p">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="c1"># evaluate on test data
+</span><span class="n">RMSE</span> <span class="o">=</span> <span class="n">rs</span><span class="p">.</span><span class="n">evaluate_RMSE</span><span class="p">(</span><span class="n">rate_test</span><span class="p">)</span>
+<span class="k">print</span> <span class="s">'</span><span class="se">\n</span><span class="s">User-based MF, RMSE ='</span><span class="p">,</span> <span class="n">RMSE</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>iter = 10 , loss = 5.67288309116 , RMSE train = 1.20479476967
+iter = 20 , loss = 2.64823713338 , RMSE train = 1.03727078113
+iter = 30 , loss = 1.34749564429 , RMSE train = 1.02937828335
+iter = 40 , loss = 0.754769340402 , RMSE train = 1.0291792473
+iter = 50 , loss = 0.48310745143 , RMSE train = 1.0292035212
+iter = 60 , loss = 0.358530096403 , RMSE train = 1.02921183102
+iter = 70 , loss = 0.30139979707 , RMSE train = 1.02921377947
+iter = 80 , loss = 0.27520033847 , RMSE train = 1.02921421055
+iter = 90 , loss = 0.263185542009 , RMSE train = 1.02921430477
+iter = 100 , loss = 0.257675693217 , RMSE train = 1.02921432529
+
+User-based MF, RMSE = 1.06037991127
+</code></pre></div></div>
+
+<p>Ta nhận thấy rằng giá trị <code class="language-plaintext highlighter-rouge">loss</code> giảm dần và <code class="language-plaintext highlighter-rouge">RMSE train</code> cũng giảm dần khi số vòng lặp tăng lên. RMSE có cao hơn so với Neighborhood-based Collaborative Filtering (~0.99) một chút nhưng vẫn tốt hơn kết quả của Content-based Recommendation Systems rất nhiều (~1.2).</p>
+
+<p>Nếu <strong>chuẩn hoá dựa trên <em>item</em>:</strong></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rs</span> <span class="o">=</span> <span class="n">MF</span><span class="p">(</span><span class="n">rate_train</span><span class="p">,</span> <span class="n">K</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span> <span class="n">lam</span> <span class="o">=</span> <span class="p">.</span><span class="mi">1</span><span class="p">,</span> <span class="n">print_every</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span> <span class="n">learning_rate</span> <span class="o">=</span> <span class="mf">0.75</span><span class="p">,</span> <span class="n">max_iter</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span> <span class="n">user_based</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">rs</span><span class="p">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="c1"># evaluate on test data
+</span><span class="n">RMSE</span> <span class="o">=</span> <span class="n">rs</span><span class="p">.</span><span class="n">evaluate_RMSE</span><span class="p">(</span><span class="n">rate_test</span><span class="p">)</span>
+<span class="k">print</span> <span class="s">'</span><span class="se">\n</span><span class="s">Item-based MF, RMSE ='</span><span class="p">,</span> <span class="n">RMSE</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>iter = 10 , loss = 5.62978100103 , RMSE train = 1.18231933756
+iter = 20 , loss = 2.61820113008 , RMSE train = 1.00601013825
+iter = 30 , loss = 1.32429630221 , RMSE train = 0.996672160644
+iter = 40 , loss = 0.734890958031 , RMSE train = 0.99621264651
+iter = 50 , loss = 0.464793412146 , RMSE train = 0.996184081495
+iter = 60 , loss = 0.340943058213 , RMSE train = 0.996181347407
+iter = 70 , loss = 0.284148579208 , RMSE train = 0.996180972472
+iter = 80 , loss = 0.258103818785 , RMSE train = 0.996180914097
+iter = 90 , loss = 0.246160195903 , RMSE train = 0.996180905172
+iter = 100 , loss = 0.240683073898 , RMSE train = 0.996180903957
+
+Item-based MF, RMSE = 1.04980475198
+</code></pre></div></div>
+
+<p>Kết quả có tốt hơn một chút.</p>
+
+<p>Chúng ta cùng làm thêm một thí nghiệm nữa khi không sử dụng regularization, tức <code class="language-plaintext highlighter-rouge">lam = 0</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rs</span> <span class="o">=</span> <span class="n">MF</span><span class="p">(</span><span class="n">rate_train</span><span class="p">,</span> <span class="n">K</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="n">lam</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">print_every</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span> <span class="n">learning_rate</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">max_iter</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span> <span class="n">user_based</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">rs</span><span class="p">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="c1"># evaluate on test data
+</span><span class="n">RMSE</span> <span class="o">=</span> <span class="n">rs</span><span class="p">.</span><span class="n">evaluate_RMSE</span><span class="p">(</span><span class="n">rate_test</span><span class="p">)</span>
+<span class="k">print</span> <span class="s">'</span><span class="se">\n</span><span class="s">Item-based MF, RMSE ='</span><span class="p">,</span> <span class="n">RMSE</span>
+</code></pre></div></div>
+
+<p>Nếu các bạn chạy đoạn code trên, các bạn sẽ thấy chất lượng của mô hình giảm đi rõ rệt (RMSE cao).</p>
+
+<p><a name="-ap-dung-len-movielens-m"></a></p>
+
+<h3 id="33-áp-dụng-lên-movielens-1m">3.3. Áp dụng lên MovieLens 1M</h3>
+
+<p>Tiếp theo, chúng ta cùng đến với một bộ cơ sở dữ liệu lớn hơn là <a href="https://grouplens.org/datasets/movielens/1m/">MovieLens 1M</a> bao gồm xấp xỉ 1 triệu <em>ratings</em> của 6000 người dùng lên 4000 bộ phim. Đây là một bộ cơ sở dữ liệu lớn, thời gian <em>training</em> cũng sẽ tăng theo. Bạn đọc cũng có thể thử áp dụng mô hình Neighborhood-based Collaborative Filtering lên cơ sở dữ liệu này để so sánh kết quả. Tôi dự đoán là thời gian <em>training</em> sẽ nhanh nhưng thời gian <em>inference</em> sẽ rất lâu.</p>
+
+<p><strong>Load dữ liệu:</strong></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">r_cols</span> <span class="o">=</span> <span class="p">[</span><span class="s">'user_id'</span><span class="p">,</span> <span class="s">'movie_id'</span><span class="p">,</span> <span class="s">'rating'</span><span class="p">,</span> <span class="s">'unix_timestamp'</span><span class="p">]</span>
+
+<span class="n">ratings_base</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s">'ml-1m/ratings.dat'</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s">'::'</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="n">r_cols</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">'latin-1'</span><span class="p">)</span>
+<span class="n">ratings</span> <span class="o">=</span> <span class="n">ratings_base</span><span class="p">.</span><span class="n">as_matrix</span><span class="p">()</span>
+
+<span class="c1"># indices in Python start from 0
+</span><span class="n">ratings</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+</code></pre></div></div>
+
+<p><strong>Tách tập training và test, sử dụng 1/3 dữ liệu cho test</strong></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">sklearn.model_selection</span> <span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="n">rate_train</span><span class="p">,</span> <span class="n">rate_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span><span class="n">ratings</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.33</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="k">print</span> <span class="n">X_train</span><span class="p">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">X_test</span><span class="p">.</span><span class="n">shape</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(670140, 4) (330069, 4)
+</code></pre></div></div>
+
+<p><strong>Áp dụng Matrix Factorization:</strong></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rs</span> <span class="o">=</span> <span class="n">MF</span><span class="p">(</span><span class="n">rate_train</span><span class="p">,</span> <span class="n">K</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="n">lam</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">,</span> <span class="n">print_every</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="n">learning_rate</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="n">max_iter</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span> <span class="n">user_based</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">rs</span><span class="p">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="c1"># evaluate on test data
+</span><span class="n">RMSE</span> <span class="o">=</span> <span class="n">rs</span><span class="p">.</span><span class="n">evaluate_RMSE</span><span class="p">(</span><span class="n">rate_test</span><span class="p">)</span>
+<span class="k">print</span> <span class="s">'</span><span class="se">\n</span><span class="s">Item-based MF, RMSE ='</span><span class="p">,</span> <span class="n">RMSE</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>iter = 2 , loss = 6.80832412832 , RMSE train = 1.12359545594
+iter = 4 , loss = 4.35238943299 , RMSE train = 1.00312745587
+iter = 6 , loss = 2.85065420416 , RMSE train = 0.978490200028
+iter = 8 , loss = 1.90134941041 , RMSE train = 0.974189487594
+iter = 10 , loss = 1.29580344305 , RMSE train = 0.973438724579
+
+Item-based MF, RMSE = 0.981631017423
+</code></pre></div></div>
+
+<p>Kết quả khá ấn tượng sau 10 vòng lặp. Kết quả khi áp dụng Neighborhood-based Collaborative Filtering là khoảng 0.92 nhưng thời gian <em>inference</em> khá lớn.</p>
+
+<p><a name="-thao-luan"></a></p>
+
+<h2 id="4-thảo-luận">4. Thảo luận</h2>
+
+<p><a name="-khi-co-bias"></a></p>
+
+<h3 id="41-khi-có-bias">4.1. Khi có bias</h3>
+<p>Một lợi thế của hướng tiếp cận Matrix Factorization cho Collaborative Filtering là khả năng linh hoạt của nó khi có thêm các điều kiện ràng buộc khác, các điều kiện này có thể liên quan đến quá trình xử lý dữ liệu hoặc đến từng ứng dụng cụ thể.</p>
+
+<p>Giả sử ta chưa chuẩn hoá các giá trị <em>ratings</em> mà sử dụng trực tiếp giá trị ban đầu của chúng trong đẳng thức \((1)\). Việc chuẩn hoá cũng có thể được tích hợp trực tiếp vào trong hàm mất mát. Như tôi đã đề cập, các <em>ratings</em> thực tế đều có những thiên lệch về <em>users</em> hoặc/và <em>items</em>. Có <em>user</em> dễ và khó tính, cũng có những <em>item</em> được <em>rated</em> cao hơn những <em>items</em> khác chỉ vì <em>user</em> thấy các <em>users</em> khác đã đánh giá <em>item</em> đó cao rồi. Vấn đề thiên lệch có thể được giải quyết bằng các biến gọi là <em>biases</em>, phụ thuộc vào mỗi <em>user</em> và <em>item</em> và có thể được tối ưu cùng với \(\mathbf{X}\) và \(\mathbf{W}\). Khi đó, <em>ratings</em> của <em>user</em> \(n\) lên <em>item</em> \(m\) không chỉ được xấp xỉ bằng \(\mathbf{x}_m\mathbf{w}_n\) mà còn phụ thuộc vào các <em>biases</em> của <em>item</em> \(m\) và <em>user</em> \(n\) nữa. Ngoài ra, giá trị này cũng có thể phụ thuộc vào giá trị trung bình của toàn bộ <em>ratings</em> nữa:</p>
+
+<p>\[
+y_{mn} \approx \mathbf{x}_m \mathbf{w}_n + b_m + d_n + \mu
+\]</p>
+
+<p>với \(b_m, d_n, \mu\) lần lượt là bias của <em>item</em> \(m\), <em>user</em> \(n\), và giá trị trung bình của toàn bộ các <em>ratings</em> (là hằng số).</p>
+
+<p>Lúc này, hàm mất mát có thể được thay đổi thành: 
+\[
+\begin{eqnarray}
+\mathcal{L}(\mathbf{X}, \mathbf{W}, \mathbf{b}, \mathbf{d}) &amp;=&amp; \frac{1}{2s} \sum_{n=1}^N \sum_{m:r_{mn} = 1} (\mathbf{x}_m\mathbf{w}_n + b_m + d_n +\mu - y_{mn})^2 + \newline 
+&amp;&amp; + \frac{\lambda}{2} (||\mathbf{X}||_F^2 + ||\mathbf{W}||_F^2 + ||\mathbf{b}||_2^2  + ||\mathbf{d}||_2^2)
+\end{eqnarray}
+\]</p>
+
+<p>Việc tính toán đạo hàm cho từng biến không quá phức tạp, tôi sẽ không bàn tiếp ở đây. Tuy nhiên, nếu bạn quan tâm, bạn có thể tham khảo <a href="https://github.com/tiepvupsu/tiepvupsu.github.io/tree/master/assets/25_mf/python">source code mà tôi viết tại đây</a>. Link này cũng kèm theo các ví dụ nêu trong Mục 3 và dữ liệu liên quan.</p>
+
+<p><a name="-nonnegative-matrix-factorization"></a></p>
+
+<h3 id="42-nonnegative-matrix-factorization">4.2. Nonnegative Matrix Factorization</h3>
+<p>Khi dữ liệu chưa được chuẩn hoá, chúng đều mang các giá trị không âm. Nếu dải giá trị của <em>ratings</em> có chứa giá trị âm, ta chỉ cần cộng thêm vào Utility Matrix một giá trị hợp lý để có được các <em>ratings</em> là các số không âm. Khi đó, một phương pháp Matrix Factorization khác cũng được sử dụng rất nhiều và mang lại hiệu quả cao trong Recommendation Systems là Nonnegative Matrix Factorization, tức phân tích ma trận thành tích các ma trận có các phần tử không âm.</p>
+
+<p>Bằng Matrix Factorization, các <em>users</em> và <em>items</em> được liên kết với nhau bởi các <em>latent features</em> (tính chất ẩn). Độ liên kết của mỗi <em>user</em> và <em>item</em> tới mỗi latent feature được đo bằng thành phần tương ứng trong feature vector hệ số của chúng, giá trị càng lớn thể hiện việc <em>user</em> hoặc <em>item</em> có liên quan đến latent feature đó càng lớn. Bằng trực giác, sự liên quan của một <em>user</em> hoặc <em>item</em> đến một latent feature nên là một số không âm với giá trị 0 thể hiện việc <em>không liên quan</em>. Hơn nữa, mỗi <em>user</em> và <em>item</em> chỉ <em>liên quan</em> đến một vài <em>latent feature</em> nhất định. Vậy nên feature vectors cho <em>users</em> và <em>items</em> nên là các vectors không âm và có rất nhiều giá trị bằng 0. Những nghiệm này có thể đạt được bằng cách cho thêm ràng buộc không âm vào các thành phần của \(\mathbf{X}\) và \(\mathbf{W}\).</p>
+
+<p>Bạn đọc muốn tìm hiểu thêm về Nonnegative Matrix Factorization có thể tham khảo các tài liệu ở Mục 6.</p>
+
+<p><a name="-incremental-matrix-factorization"></a></p>
+
+<h3 id="43-incremental-matrix-factorization">4.3. Incremental Matrix Factorization</h3>
+<p>Như đã đề cập, thời gian <em>inference</em> của Recommendation Systems sử dụng Matrix Factorization là rất nhanh nhưng thời gian <em>training</em> là khá lâu với các tập dữ liệu lớn. Thực tế cho thấy, Utility Matrix thay đổi liên tục vì có thêm <em>users</em>, <em>items</em> cũng như các <em>ratings</em> mới hoặc <em>user</em> muốn thay đổi <em>ratings</em> của họ, vì vậy hai ma trận \(\mathbf{X}\) và \(\mathbf{W}\) phải thường xuyên được cập nhật. Điều này đồng nghĩa với việc ta phải tiếp tục thực hiện quá trình <em>training</em> vốn tốn khá nhiều thời gian.</p>
+
+<p>Việc này được giải quyết phần nào bằng Incremental Matrix Factorization. Bạn đọc quan tâm có thể đọc <a href="https://ai2-s2-pdfs.s3.amazonaws.com/c827/d2267640a7a913250fa5046a16ff078a5ce4.pdf">Fast incremental matrix factorization for recommendation with positive-only feedback</a>.</p>
+
+<p><a name="-others"></a></p>
+
+<h3 id="44-others">4.4. Others</h3>
+
+<ul>
+  <li>
+    <p>Bài toán Matrix Factorization có nhiều hướng giải quyết khác ngoài Gradient Descent. Bạn đọc có thể xem thêm <a href="../../../../~rezab/classes/cme323/S15/notes/lec14.pdf">Alternating Least Square (ALS)</a>, <a href="../../../../~rezab/classes/cme323/S15/notes/lec14.pdf">Generalized Low Rank Models</a>. Trong bài tiếp theo, tôi sẽ viết về <a href="https://en.wikipedia.org/wiki/Singular_value_decomposition">Singular Value Decomposition (SVD)</a>, một phương pháp phổ biến trong Matrix Factorization,  được sử dụng không những trong (Recommendation) Systems mà còn trong nhiều hệ thống khác. Mời các bạn đón đọc.</p>
+  </li>
+  <li>
+    <p><a href="https://github.com/tiepvupsu/tiepvupsu.github.io/tree/master/assets/25_mf/python">Source code</a>
+<a name="-tai-lieu-tham-khao"></a></p>
+  </li>
+</ul>
+
+<h2 id="6-tài-liệu-tham-khảo">6. Tài liệu tham khảo</h2>
+
+<p>[1] <a href="../../../../~ullman/mmds/ch9.pdf">Recommendation Systems - Stanford InfoLab</a></p>
+
+<p>[2] <a href="https://www.youtube.com/watch?v=h9gpufJFF-0&t=436s">Collaborative Filtering - Stanford University</a></p>
+
+<p>[3] <a href="https://www.youtube.com/watch?v=saXRzxgFN0o&list=PL_npY1DYXHPT-3dorG7Em6d18P4JRFDvH">Recommendation systems - Machine Learning - Andrew Ng</a></p>
+
+<p>[4] Ekstrand, Michael D., John T. Riedl, and Joseph A. Konstan. “<a href="http://herbrete.vvv.enseirb-matmeca.fr/IR/CF_Recsys_Survey.pdf">Collaborative filtering recommender systems.</a>” Foundations and Trends® in Human–Computer Interaction 4.2 (2011): 81-173.</p>
+
+<p>[5] <a href="../../../../data-science-repo/Recommender-Systems-%5BNetflix%5D.pdf">Matrix factorization techniques for recommender systems</a></p>
+
+<p>[6] <a href="http://joyceho.github.io/cs584_s16/slides/mf-16.pdf">Matrix Factorization For Recommender Systems</a></p>
+
+<p>[7] <a href="http://www.siam.org/meetings/sdm06/proceedings/059zhangs2.pdf">Learning from Incomplete Ratings Using Non-negative Matrix Factorization</a></p>
+
+<p>[8] <a href="https://ai2-s2-pdfs.s3.amazonaws.com/c827/d2267640a7a913250fa5046a16ff078a5ce4.pdf">Fast Incremental Matrix Factorization for Recommendation with Positive-Only Feedback</a></p>
+
+</div>
+
+<hr> 
+<em>Nếu có câu hỏi, Bạn có thể để lại comment bên dưới hoặc trên <a href="https://www.facebook.com/groups/257768141347267/">Forum</a> để nhận được câu trả lời sớm hơn.</em>
+<br>
+<em>Bạn đọc có thể ủng hộ blog qua <a href="../../../../buymeacoffee/index.htm">'Buy me a cofee'</a> ở góc trên bên trái của blog.
+</em>
+
+<br>
+<em>Tôi vừa hoàn thành cuốn ebook 'Machine Learning cơ bản', bạn có thể đặt sách <a href="../../../../ebook/index.htm">tại đây</a>.
+
+Cảm ơn bạn.</em>
+
+<hr>
+
+<!-- previous and next posts -->
+<div class="PageNavigation">
+   
+      <a class="prev" style="color: #204081;" href="../../24/collaborativefiltering/index.htm">&laquo; Bài 24: Neighborhood-Based Collaborative Filtering</a>
+   
+   
+      <a class="next" style="float: right; color: #204081;" href="../../../06/07/svd/index.htm">Bài 26: Singular Value Decomposition &raquo;</a>
+   
+</div>
+
+
+<!-- disqus comments -->
+
+      <hr>
+   
+<div id="disqus_thread"></div>
+<script type="text/javascript">
+  var disqus_shortname  = 'tiepvu';
+  var disqus_identifier = 'tiepvupsu.github.io' + '/2017/05/31/matrixfactorization/';
+
+  (function() {
+    var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+    dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+    (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+  })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+    <script id="dsq-count-scr" src="../../../../count.js" async></script>
+
+
+
+
+
+   <!-- Start of StatCounter Code for Default Guide -->
+<script type="text/javascript">
+var sc_project=11358048; 
+var sc_invisible=0; 
+var sc_security="5bef7cd2"; 
+var sc_text=2; 
+var scJsHost = (("https:" == document.location.protocol) ?
+"https://secure." : "http://www.");
+document.write("Total visits: <sc"+"ript type='text/javascript' src='" +
+scJsHost+
+"statcounter.com/counter/counter.js'> </"+"script>");
+</script>
+<noscript><div class="statcounter"><a title="web analytics" href="http://statcounter.com/" target="_blank"><img class="statcounter" src="../../../../11358048/0/5bef7cd2/0/index.htm" alt="web
+analytics"></a> </div></noscript>
+<!-- End of StatCounter Code for Default Guide -->
+
+<!-- <script type="text/javascript" src="//cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script> -->
+
+<script type="text/javascript" async src="../../../../ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-MML-AM_CHTML">
+</script>
+<!-- 
+<script type="text/javascript" async
+  src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?...">
+</script> -->
+	        </div>
+	        <div class="col-md-2 hidden-xs hidden-sm">
+	        	
+          <!-- Google search -->
+<!--           <table border="0">
+          <div id = "top-widget" style="width: 252px; margin-left: -13.5px; margin-top: -10px; margin-bottom: -15px;">
+         <script>
+           (function() {
+             var cx = '012053542614118746585:ktgei4l2oek';
+             var gcse = document.createElement('script');
+             gcse.type = 'text/javascript';
+             gcse.async = true;
+             gcse.src = 'https://cse.google.com/cse.js?cx=' + cx;
+             var s = document.getElementsByTagName('script')[0];
+             s.parentNode.insertBefore(gcse, s);
+           })();
+         </script>
+         <gcse:search></gcse:search>
+          </div>
+          </table> -->
+
+          
+
+         <!--  
+          <nav>
+          
+            <div class="header">Latest by category</div>
+            <ul>
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2017/05/31/matrixfactorization/">Bài 25: Matrix Factorization Collaborative Filtering</a></li>
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2017/05/24/collaborativefiltering/">Bài 24: Neighborhood-Based Collaborative Filtering</a></li>
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2017/05/17/contentbasedrecommendersys/">Bài 23: Content-based Recommendation Systems</a></li>
+                  
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+            </ul>
+          </nav>
+          
+
+
+
+          <nav>
+            <div class="header">Latest</div>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/lifesofar2/">Con đường học PhD của tôi</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/10/03/conv2d">Bài 37: Tích chập hai chiều</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/09/11/forum/">Giới thiệu Diễn đàn Machine Learning cơ bản</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/07/06/deeplearning/">Bài 36. Giới thiệu về Keras</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/06/22/deeplearning/">Bài 35: Lược sử Deep Learning</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/03/22/phuonghoagiang/">Bạn đọc viết: Con đường học Khoa học dữ liệu của một sinh viên Kinh tế</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/01/14/id3/">Bài 34: Decision Trees (1): Iterative Dichotomiser 3</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/08/31/evaluation/">Bài 33: Các phương pháp đánh giá một hệ thống phân lớp</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/10/20/fundaml_vectors/">FundaML 3: Làm việc với các mảng ngẫu nhiên</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/10/20/fundaml_matrices/">FundaML 2: Làm việc với ma trận</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/10/12/fundaml_vectors/">FundaML 1: Làm việc với mảng một chiều</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/09/24/fundaml/">Giới thiệu trang web FundaML.com</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/08/08/nbc/">Bài 32: Naive Bayes Classifier</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/08/05/phdlife/">PhD life 1: Quá trình viết và nhận xét các bài báo khoa học</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/07/17/mlemap/">Bài 31: Maximum Likelihood và Maximum A Posteriori estimation</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/lifesofar/">Con đường học Toán của tôi</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/07/09/prob/">Bài 30: Ôn tập Xác Suất cho Machine Learning</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/07/02/tl/">Quick Note 2: Transfer Learning cho bài toán phân loại ảnh</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/06/30/lda/">Bài 29: Linear Discriminant Analysis</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/06/22/qns1/">Quick Notes 1</a></li>
+              
+            </ul>
+          </nav> -->
+
+          <aside class="social">
+          <div class="header">Share</div>
+          <div class="share-page">
+    <!-- <b>Share this on:</b>  <br> -->
+
+    <!-- Facebook -->
+    <!-- <a href="https://facebook.com/sharer/sharer.php?u=https://machinelearningcoban.com/2017/05/31/matrixfactorization/" rel="nofollow" target="_blank" title="Share on Facebook"><img src = "/assets/images/facebook.png" width="25"></a> -->
+
+    <div class="fb-share-button" data-href="https://machinelearningcoban.com/2017/05/31/matrixfactorization/" data-layout="button_count" data-size="small" data-mobile-iframe="true"><a class="fb-xfbml-parse-ignore" target="_blank" href="https://facebook.com/sharer/sharer.php?u=https://machinelearningcoban.com/2017/05/31/matrixfactorization/">Share</a></div>
+
+
+    <!-- Twitter -->
+    <!-- <a href="https://twitter.com/intent/tweet?text=Bài 25: Matrix Factorization Collaborative Filtering&url=https://machinelearningcoban.com/2017/05/31/matrixfactorization/&via=&related=" rel="nofollow" target="_blank" title="Share on Twitter" width="25" ><img src = "/assets/images/twitter.png" width="25"></a> -->
+
+    <!-- Google -->
+    <!-- <a href="https://plus.google.com/share?url=https://machinelearningcoban.com/2017/05/31/matrixfactorization/" rel="nofollow" target="_blank" title="Share on Google+"><img src = "/assets/images/google.png" width="25"></a> -->
+
+    
+    <!-- LinkedIn -->
+    <!-- <a href="http://www.linkedin.com/shareArticle?mini=true&amp;url=https://machinelearningcoban.com/2017/05/31/matrixfactorization/" target="_blank"> <img src="/assets/images/linkedin.png" alt="LinkedIn" width="25"/> -->
+    <!-- </a> -->
+
+    <!-- Email -->
+    <a href="../../../../cdn-cgi/l/email-protection.html#97a8c4e2f5fdf2f4e3aac4fefae7fbf2b7c4fff6e5f2b7d5e2e3e3f8f9e4b1f6fae7acd5f8f3eeaadeb2a5a7e4f6e0b2a5a7e3fffee4b2a5a7f6f9f3b2a5a7e3fff8e2f0ffe3b2a5a7f8f1b2a5a7eef8e2b6b2a5a7b7ffe3e3e7e4adb8b8faf6f4fffef9f2fbf2f6e5f9fef9f0f4f8f5f6f9b9f4f8fab8a5a7a6a0b8a7a2b8a4a6b8faf6e3e5feeff1f6f4e3f8e5feedf6e3fef8f9b8">
+        <img src="../../../../assets/images/email.png" alt="Email" width="25">
+    </a>
+    <!-- Print -->
+    <a href="javascript:;" onclick="window.print()">
+        <img src="../../../../assets/images/print.png" alt="Print" width="25">
+    </a>
+   </div>
+          </aside>
+          
+           <nav>
+            <div class="header">Diễn đàn</div>
+            <a href="https://forum.machinelearningcoban.com">
+            <img width="100%" src="../../../../assets/latex/new_logo9-2.png">  </a>
+          </nav>
+          
+          <nav>
+            <div class="header">Interactive Learning</div>
+            <a href="https://fundaml.com">
+            <img width="100%" src="../../../../images/fundaml_web.png">  </a>
+          </nav>
+
+          <nav>
+          <div class="header" with="100%">Facebook page</div>
+          <!-- <a href = "https://www.facebook.com/machinelearningbasicvn/" target="_blank" title="Follow us"><img src = "/assets/images/facebook.png" width="30"></a> -->
+          <!-- facebook page -->
+
+         <div class="fb-page" data-href="https://www.facebook.com/machinelearningbasicvn/" data-width="250" data-small-header="false" data-adapt-container-width="true" data-hide-cover="false" data-show-facepile="false"><blockquote cite="https://www.facebook.com/machinelearningbasicvn/" class="fb-xfbml-parse-ignore"><a style="color: #204081" href="https://www.facebook.com/machinelearningbasicvn/">Machine Learning cơ bản</a></blockquote></div>
+          <!--end facebook page -->
+
+          </nav>
+          <nav>
+            <div class="header">Facebook group</div>
+            <a href="https://www.facebook.com/groups/257768141347267/">
+            <img width="100%" src="../../../../assets/14_mlp/multi_layers.png">  </a>
+          </nav>
+          
+
+
+          <nav>
+
+          <div class="header">Recommended books</div>
+            <ul>
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=1&cad=rja&uact=8&ved=0ahUKEwjd7Y_Q-tzTAhVISyYKHUXyCekQFggvMAA&url=http%3A%2F%2Fusers.isr.ist.utl.pt%2F~wurmd%2FLivros%2Fschool%2FBishop%2520-%2520Pattern%2520Recognition%2520And%2520Machine%2520Learning%2520-%2520Springer%2520%25202006.pdf&usg=AFQjCNEVQzQ_dEpxG4P7NamTWUXnVXzCng&sig2=H1WVtom4rq3uh8UfbGX4oA">"Pattern recognition and Machine Learning.", C. Bishop </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://github.com/tpn/pdfs/blob/master/The%20Elements%20of%20Statistical%20Learning%20-%20Data%20Mining%2C%20Inference%20and%20Prediction%20-%202nd%20Edition%20(ESLII_print4).pdf">"The Elements of Statistical Learning", T. Hastie et al.  </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://www.computervisionmodels.com/">"Computer Vision:  Models, Learning, and Inference", Simon J.D. Prince </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://stanford.edu/~boyd/cvxbook/">"Convex Optimization", Boyd and Vandenberghe</a></li>
+
+            </ul>
+          </nav>
+
+          <nav>
+          <div class="header">Recommended courses</div>
+
+          <ul>
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.coursera.org/learn/machine-learning?utm_source=gg&utm_medium=sem&campaignid=693373197&adgroupid=36745103515&device=c&keyword=machine%20learning%20andrew%20ng&matchtype=e&network=g&devicemodel=&adpostion=1t1&creativeid=156061453588&hide_mobile_promo&gclid=Cj0KEQjwt6fHBRDtm9O8xPPHq4gBEiQAdxotvNEC6uHwKB5Ik_W87b9mo-zTkmj9ietB4sI8-WWmc5UaAi6a8P8HAQ">"Machine Learning", Andrew Ng </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://web.stanford.edu/class/cs224n/">CS224n: Natural Language Processing with Deep Learning</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://cs231n.stanford.edu/">CS231n: Convolutional Neural Networks for Visual Recognition</a></li>           
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://web.stanford.edu/class/cs246/">CS246: Mining Massive Data Sets</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://web.stanford.edu/class/cs20si/syllabus.html">CS20SI: Tensorflow for Deep Learning Research </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.edx.org/course/introduction-computer-science-mitx-6-00-1x-10">Introduction to Computer Science and Programming Using Python</a></li>           
+
+            </ul>
+          </nav>
+
+          <nav>
+          <div class="header">Others</div>
+          <ul>
+              <li> <a style="text-align: left; color: #074B80;" href="https://github.com/ZuzooVn/machine-learning-for-software-engineers">Top-down learning path: Machine Learning for Software Engineers</a></li>
+              
+              <li> <a style="text-align: left; color: #074B80;" href="../../../02/02/howdoIcreatethisblog/index.htm">Blog này được tạo như thế nào?</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://thepresentwriter.com/chung-toi-da-apply-va-hoc-tien-si-nhu-the-nao-phan-1/">Chúng tôi đã apply và học tiến sỹ như thế nào? (1/2)</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://thepresentwriter.com/chung-toi-da-apply-va-hoc-tien-si-nhu-the-nao-phan-2/">Chúng tôi đã apply và học tiến sỹ như thế nào? (2/2)</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://machinelearningmastery.com/inspirational-applications-deep-learning/">8 Inspirational Applications of Deep Learning</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="../../../../~dattorro/matrixcalc.pdf">Matrix calculus</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://github.com/aymericdamien/TensorFlow-Examples">TensorFlow-Examples</a></li>
+              
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.forbes.com/sites/quora/2017/04/05/eight-easy-steps-to-get-started-learning-artificial-intelligence/#53c29fa5b117">Eight Easy Steps To Get Started Learning Artificial Intelligence</a></li>
+              <li> <a style="text-align: left; color: #074B80;" href="https://adeshpande3.github.io/adeshpande3.github.io/The-9-Deep-Learning-Papers-You-Need-To-Know-About.html">The 9 Deep Learning Papers You Need To Know About</a></li>
+
+                     
+
+            </ul>
+          </nav>
+          <!-- <img style = "transform: scaleX(1); width:100%; margin-left:00px;position: absolute;" src = "/images/mai.jpg"> -->
+         
+         <!--   
+            <nav>
+              <div class="header">Previous by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #074B80;" href="/2017/05/24/collaborativefiltering/">Bài 24: Neighborhood-Based Collaborative Filtering</a></li>
+              </ul>
+            </nav>
+           
+           
+            <nav>
+              <div class="header">Next by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #204081;" href="/2017/06/07/svd/">Bài 26: Singular Value Decomposition</a></li>
+              </ul>
+            </nav>
+            -->
+	        <!-- <img style = "transform: scaleX(1); width:250%; margin-left:-100px;" src = "/images/dao.jpg"> -->
+	        <!-- <a href ="https://www.facebook.com/masspvn/?fref=nf&pnref=story">MaSSP</a> -->
+	        </div>
+      	</div>
+    </div>
+<script data-cfasync="false" src="../../../../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script></body>
+
+</html>

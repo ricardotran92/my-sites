@@ -1,0 +1,1552 @@
+
+.. _sec_oo-design:
+
+Object-Oriented Design for Implementation
+=========================================
+
+
+In our introduction to linear regression, we walked through various
+components including the data, the model, the loss function, and the
+optimization algorithm. Indeed, linear regression is one of the simplest
+machine learning models. Training it, however, uses many of the same
+components that other models in this book require. Therefore, before
+diving into the implementation details it is worth designing some of the
+APIs that we use throughout. Treating components in deep learning as
+objects, we can start by defining classes for these objects and their
+interactions. This object-oriented design for implementation will
+greatly streamline the presentation and you might even want to use it in
+your projects.
+
+Inspired by open-source libraries such as `PyTorch
+Lightning <https://www.pytorchlightning.ai/>`__, at a high level we wish
+to have three classes: (i) ``Module`` contains models, losses, and
+optimization methods; (ii) ``DataModule`` provides data loaders for
+training and validation; (iii) both classes are combined using the
+``Trainer`` class, which allows us to train models on a variety of
+hardware platforms. Most code in this book adapts ``Module`` and
+``DataModule``. We will touch upon the ``Trainer`` class only when we
+discuss GPUs, CPUs, parallel training, and optimization algorithms.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-1-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-1-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-1-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-1-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-1-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    import time
+    import numpy as np
+    import torch
+    from torch import nn
+    from d2l import torch as d2l
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-1-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    import time
+    import numpy as np
+    from mxnet.gluon import nn
+    from d2l import mxnet as d2l
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-1-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    import time
+    from dataclasses import field
+    from typing import Any
+    import jax
+    import numpy as np
+    from flax import linen as nn
+    from flax.training import train_state
+    from jax import numpy as jnp
+    from d2l import jax as d2l
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    No GPU/TPU found, falling back to CPU. (Set TF_CPP_MIN_LOG_LEVEL=0 and rerun for more info.)
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-1-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    import time
+    import numpy as np
+    import tensorflow as tf
+    from d2l import tensorflow as d2l
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+.. _oo-design-utilities:
+
+Utilities
+---------
+
+
+We need a few utilities to simplify object-oriented programming in
+Jupyter notebooks. One of the challenges is that class definitions tend
+to be fairly long blocks of code. Notebook readability demands short
+code fragments, interspersed with explanations, a requirement
+incompatible with the style of programming common for Python libraries.
+The first utility function allows us to register functions as methods in
+a class *after* the class has been created. In fact, we can do so *even
+after* we have created instances of the class! It allows us to split the
+implementation of a class into multiple code blocks.
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    def add_to_class(Class):  #@save
+        """Register functions as methods in created class."""
+        def wrapper(obj):
+            setattr(Class, obj.__name__, obj)
+        return wrapper
+
+Let’s have a quick look at how to use it. We plan to implement a class
+``A`` with a method ``do``. Instead of having code for both ``A`` and
+``do`` in the same code block, we can first declare the class ``A`` and
+create an instance ``a``.
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    class A:
+        def __init__(self):
+            self.b = 1
+    
+    a = A()
+
+Next we define the method ``do`` as we normally would, but not in class
+``A``\ ’s scope. Instead, we decorate this method by ``add_to_class``
+with class ``A`` as its argument. In doing so, the method is able to
+access the member variables of ``A`` just as we would expect had it been
+included as part of ``A``\ ’s definition. Let’s see what happens when we
+invoke it for the instance ``a``.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-7-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-7-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-7-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-7-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-7-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    @add_to_class(A)
+    def do(self):
+        print('Class attribute "b" is', self.b)
+    
+    a.do()
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    Class attribute "b" is 1
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-7-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    @add_to_class(A)
+    def do(self):
+        print('Class attribute "b" is', self.b)
+    
+    a.do()
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    Class attribute "b" is 1
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-7-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    @add_to_class(A)
+    def do(self):
+        print('Class attribute "b" is', self.b)
+    
+    a.do()
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    Class attribute "b" is 1
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-7-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    @add_to_class(A)
+    def do(self):
+        print('Class attribute "b" is', self.b)
+    
+    a.do()
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    Class attribute "b" is 1
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+The second one is a utility class that saves all arguments in a class’s
+``__init__`` method as class attributes. This allows us to extend
+constructor call signatures implicitly without additional code.
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    class HyperParameters:  #@save
+        """The base class of hyperparameters."""
+        def save_hyperparameters(self, ignore=[]):
+            raise NotImplemented
+
+We defer its implementation into :numref:`sec_utils`. To use it, we
+define our class that inherits from ``HyperParameters`` and calls
+``save_hyperparameters`` in the ``__init__`` method.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-11-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-11-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-11-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-11-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-11-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    # Call the fully implemented HyperParameters class saved in d2l
+    class B(d2l.HyperParameters):
+        def __init__(self, a, b, c):
+            self.save_hyperparameters(ignore=['c'])
+            print('self.a =', self.a, 'self.b =', self.b)
+            print('There is no self.c =', not hasattr(self, 'c'))
+    
+    b = B(a=1, b=2, c=3)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    self.a = 1 self.b = 2
+    There is no self.c = True
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-11-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    # Call the fully implemented HyperParameters class saved in d2l
+    class B(d2l.HyperParameters):
+        def __init__(self, a, b, c):
+            self.save_hyperparameters(ignore=['c'])
+            print('self.a =', self.a, 'self.b =', self.b)
+            print('There is no self.c =', not hasattr(self, 'c'))
+    
+    b = B(a=1, b=2, c=3)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    self.a = 1 self.b = 2
+    There is no self.c = True
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-11-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    # Call the fully implemented HyperParameters class saved in d2l
+    class B(d2l.HyperParameters):
+        def __init__(self, a, b, c):
+            self.save_hyperparameters(ignore=['c'])
+            print('self.a =', self.a, 'self.b =', self.b)
+            print('There is no self.c =', not hasattr(self, 'c'))
+    
+    b = B(a=1, b=2, c=3)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    self.a = 1 self.b = 2
+    There is no self.c = True
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-11-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    # Call the fully implemented HyperParameters class saved in d2l
+    class B(d2l.HyperParameters):
+        def __init__(self, a, b, c):
+            self.save_hyperparameters(ignore=['c'])
+            print('self.a =', self.a, 'self.b =', self.b)
+            print('There is no self.c =', not hasattr(self, 'c'))
+    
+    b = B(a=1, b=2, c=3)
+
+
+.. raw:: latex
+
+   \diilbookstyleoutputcell
+
+.. parsed-literal::
+    :class: output
+
+    self.a = 1 self.b = 2
+    There is no self.c = True
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+The final utility allows us to plot experiment progress interactively
+while it is going on. In deference to the much more powerful (and
+complex) `TensorBoard <https://www.tensorflow.org/tensorboard>`__ we
+name it ``ProgressBoard``. The implementation is deferred to
+:numref:`sec_utils`. For now, let’s simply see it in action.
+
+The ``draw`` method plots a point ``(x, y)`` in the figure, with
+``label`` specified in the legend. The optional ``every_n`` smooths the
+line by only showing :math:`1/n` points in the figure. Their values are
+averaged from the :math:`n` neighbor points in the original figure.
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    class ProgressBoard(d2l.HyperParameters):  #@save
+        """The board that plots data points in animation."""
+        def __init__(self, xlabel=None, ylabel=None, xlim=None,
+                     ylim=None, xscale='linear', yscale='linear',
+                     ls=['-', '--', '-.', ':'], colors=['C0', 'C1', 'C2', 'C3'],
+                     fig=None, axes=None, figsize=(3.5, 2.5), display=True):
+            self.save_hyperparameters()
+    
+        def draw(self, x, y, label, every_n=1):
+            raise NotImplemented
+
+In the following example, we draw ``sin`` and ``cos`` with a different
+smoothness. If you run this code block, you will see the lines grow in
+animation.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-15-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-15-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-15-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-15-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-15-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    board = d2l.ProgressBoard('x')
+    for x in np.arange(0, 10, 0.1):
+        board.draw(x, np.sin(x), 'sin', every_n=2)
+        board.draw(x, np.cos(x), 'cos', every_n=10)
+
+
+
+.. figure:: output_oo-design_a0c19f_56_0.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-15-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    board = d2l.ProgressBoard('x')
+    for x in np.arange(0, 10, 0.1):
+        board.draw(x, np.sin(x), 'sin', every_n=2)
+        board.draw(x, np.cos(x), 'cos', every_n=10)
+
+
+
+.. figure:: output_oo-design_a0c19f_59_0.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-15-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    board = d2l.ProgressBoard('x')
+    for x in np.arange(0, 10, 0.1):
+        board.draw(x, np.sin(x), 'sin', every_n=2)
+        board.draw(x, np.cos(x), 'cos', every_n=10)
+
+
+
+.. figure:: output_oo-design_a0c19f_62_0.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-15-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    board = d2l.ProgressBoard('x')
+    for x in np.arange(0, 10, 0.1):
+        board.draw(x, np.sin(x), 'sin', every_n=2)
+        board.draw(x, np.cos(x), 'cos', every_n=10)
+
+
+
+.. figure:: output_oo-design_a0c19f_65_0.svg
+
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+.. _subsec_oo-design-models:
+
+Models
+------
+
+
+The ``Module`` class is the base class of all models we will implement.
+At the very least we need three methods. The first, ``__init__``, stores
+the learnable parameters, the ``training_step`` method accepts a data
+batch to return the loss value, and finally, ``configure_optimizers``
+returns the optimization method, or a list of them, that is used to
+update the learnable parameters. Optionally we can define
+``validation_step`` to report the evaluation measures. Sometimes we put
+the code for computing the output into a separate ``forward`` method to
+make it more reusable.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar text"><a href="#pytorch-17-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-17-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-17-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-17-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-17-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    class Module(nn.Module, d2l.HyperParameters):  #@save
+        """The base class of models."""
+        def __init__(self, plot_train_per_epoch=2, plot_valid_per_epoch=1):
+            super().__init__()
+            self.save_hyperparameters()
+            self.board = ProgressBoard()
+    
+        def loss(self, y_hat, y):
+            raise NotImplementedError
+    
+        def forward(self, X):
+            assert hasattr(self, 'net'), 'Neural network is defined'
+            return self.net(X)
+    
+        def plot(self, key, value, train):
+            """Plot a point in animation."""
+            assert hasattr(self, 'trainer'), 'Trainer is not inited'
+            self.board.xlabel = 'epoch'
+            if train:
+                x = self.trainer.train_batch_idx / \
+                    self.trainer.num_train_batches
+                n = self.trainer.num_train_batches / \
+                    self.plot_train_per_epoch
+            else:
+                x = self.trainer.epoch + 1
+                n = self.trainer.num_val_batches / \
+                    self.plot_valid_per_epoch
+            self.board.draw(x, value.to(d2l.cpu()).detach().numpy(),
+                            ('train_' if train else 'val_') + key,
+                            every_n=int(n))
+    
+        def training_step(self, batch):
+            l = self.loss(self(*batch[:-1]), batch[-1])
+            self.plot('loss', l, train=True)
+            return l
+    
+        def validation_step(self, batch):
+            l = self.loss(self(*batch[:-1]), batch[-1])
+            self.plot('loss', l, train=False)
+    
+        def configure_optimizers(self):
+            raise NotImplementedError
+
+You may notice that ``Module`` is a subclass of ``nn.Module``, the base
+class of neural networks in PyTorch. It provides convenient features for
+handling neural networks. For example, if we define a ``forward``
+method, such as ``forward(self, X)``, then for an instance ``a`` we can
+invoke this method by ``a(X)``. This works since it calls the
+``forward`` method in the built-in ``__call__`` method. You can find
+more details and examples about ``nn.Module`` in
+:numref:`sec_model_construction`.
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-17-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    class Module(nn.Block, d2l.HyperParameters):  #@save
+        """The base class of models."""
+        def __init__(self, plot_train_per_epoch=2, plot_valid_per_epoch=1):
+            super().__init__()
+            self.save_hyperparameters()
+            self.board = ProgressBoard()
+        def loss(self, y_hat, y):
+            raise NotImplementedError
+    
+        def forward(self, X):
+            assert hasattr(self, 'net'), 'Neural network is defined'
+            return self.net(X)
+    
+        def plot(self, key, value, train):
+            """Plot a point in animation."""
+            assert hasattr(self, 'trainer'), 'Trainer is not inited'
+            self.board.xlabel = 'epoch'
+            if train:
+                x = self.trainer.train_batch_idx / \
+                    self.trainer.num_train_batches
+                n = self.trainer.num_train_batches / \
+                    self.plot_train_per_epoch
+            else:
+                x = self.trainer.epoch + 1
+                n = self.trainer.num_val_batches / \
+                    self.plot_valid_per_epoch
+            self.board.draw(x, value.asnumpy(), (
+                'train_' if train else 'val_') + key, every_n=int(n))
+        def training_step(self, batch):
+            l = self.loss(self(*batch[:-1]), batch[-1])
+            self.plot('loss', l, train=True)
+            return l
+    
+        def validation_step(self, batch):
+            l = self.loss(self(*batch[:-1]), batch[-1])
+            self.plot('loss', l, train=False)
+    
+        def configure_optimizers(self):
+            raise NotImplementedError
+
+You may notice that ``Module`` is a subclass of ``nn.Block``, the base
+class of neural networks in Gluon. It provides convenient features for
+handling neural networks. For example, if we define a ``forward``
+method, such as ``forward(self, X)``, then for an instance ``a`` we can
+invoke this method by ``a(X)``. This works since it calls the
+``forward`` method in the built-in ``__call__`` method. You can find
+more details and examples about ``nn.Block`` in
+:numref:`sec_model_construction`.
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-17-2">
+
+With the introduction of
+`dataclasses <https://docs.python.org/3/library/dataclasses.html>`__ in
+Python 3.7, classes decorated with ``@dataclass`` automatically add
+magic methods such as ``__init__`` and ``__repr__``. The member
+variables are defined using type annotations. All Flax modules are
+Python 3.7 dataclasses.
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    class Module(nn.Module, d2l.HyperParameters):  #@save
+        """The base class of models."""
+        # No need for save_hyperparam when using Python dataclass
+        plot_train_per_epoch: int = field(default=2, init=False)
+        plot_valid_per_epoch: int = field(default=1, init=False)
+        # Use default_factory to make sure new plots are generated on each run
+        board: ProgressBoard = field(default_factory=lambda: ProgressBoard(),
+                                     init=False)
+    
+        def loss(self, y_hat, y):
+            raise NotImplementedError
+    
+        # JAX & Flax do not have a forward-method-like syntax. Flax uses setup
+        # and built-in __call__ magic methods for forward pass. Adding here
+        # for consistency
+        def forward(self, X, *args, **kwargs):
+            assert hasattr(self, 'net'), 'Neural network is defined'
+            return self.net(X, *args, **kwargs)
+    
+        def __call__(self, X, *args, **kwargs):
+            return self.forward(X, *args, **kwargs)
+    
+        def plot(self, key, value, train):
+            """Plot a point in animation."""
+            assert hasattr(self, 'trainer'), 'Trainer is not inited'
+            self.board.xlabel = 'epoch'
+            if train:
+                x = self.trainer.train_batch_idx / \
+                    self.trainer.num_train_batches
+                n = self.trainer.num_train_batches / \
+                    self.plot_train_per_epoch
+            else:
+                x = self.trainer.epoch + 1
+                n = self.trainer.num_val_batches / \
+                    self.plot_valid_per_epoch
+            self.board.draw(x, jax.device_put(value, d2l.cpu()),
+                            ('train_' if train else 'val_') + key,
+                            every_n=int(n))
+    
+        def training_step(self, params, batch, state):
+            l, grads = jax.value_and_grad(self.loss)(params, batch[:-1],
+                                                     batch[-1], state)
+            self.plot("loss", l, train=True)
+            return l, grads
+    
+        def validation_step(self, params, batch, state):
+            l = self.loss(params, batch[:-1], batch[-1], state)
+            self.plot('loss', l, train=False)
+    
+        def apply_init(self, dummy_input, key):
+            """To be defined later in :numref:`sec_lazy_init`"""
+            raise NotImplementedError
+    
+        def configure_optimizers(self):
+            raise NotImplementedError
+
+You may notice that ``Module`` is a subclass of ``linen.Module``, the
+base class of neural networks in Flax. It provides convenient features
+for handling neural networks. For example, it handles the model
+parameters, provides the ``nn.compact`` decorator to simplify code,
+invokes the ``__call__`` method among other things. Here we also
+redirect ``__call__`` to the ``forward`` method. We do this to make our
+code more similar to other framework implementations.
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-17-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    class Module(tf.keras.Model, d2l.HyperParameters):  #@save
+        """The base class of models."""
+        def __init__(self, plot_train_per_epoch=2, plot_valid_per_epoch=1):
+            super().__init__()
+            self.save_hyperparameters()
+            self.board = ProgressBoard()
+            self.training = None
+    
+        def loss(self, y_hat, y):
+            raise NotImplementedError
+    
+        def forward(self, X):
+            assert hasattr(self, 'net'), 'Neural network is defined'
+            return self.net(X)
+    
+        def call(self, X, *args, **kwargs):
+            if kwargs and "training" in kwargs:
+                self.training = kwargs['training']
+            return self.forward(X, *args)
+    
+        def plot(self, key, value, train):
+            """Plot a point in animation."""
+            assert hasattr(self, 'trainer'), 'Trainer is not inited'
+            self.board.xlabel = 'epoch'
+            if train:
+                x = self.trainer.train_batch_idx / \
+                    self.trainer.num_train_batches
+                n = self.trainer.num_train_batches / \
+                    self.plot_train_per_epoch
+            else:
+                x = self.trainer.epoch + 1
+                n = self.trainer.num_val_batches / \
+                    self.plot_valid_per_epoch
+            self.board.draw(x, value.numpy(), (
+                'train_' if train else 'val_') + key, every_n=int(n))
+        def training_step(self, batch):
+            l = self.loss(self(*batch[:-1]), batch[-1])
+            self.plot('loss', l, train=True)
+            return l
+    
+        def validation_step(self, batch):
+            l = self.loss(self(*batch[:-1]), batch[-1])
+            self.plot('loss', l, train=False)
+    
+        def configure_optimizers(self):
+            raise NotImplementedError
+
+You may notice that ``Module`` is a subclass of ``tf.keras.Model``, the
+base class of neural networks in TensorFlow. It provides convenient
+features for handling neural networks. For example, it invokes the
+``call`` method in the built-in ``__call__`` method. Here we redirect
+``call`` to the ``forward`` method, saving its arguments as a class
+attribute. We do this to make our code more similar to other framework
+implementations.
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+.. _oo-design-data:
+
+Data
+----
+
+
+The ``DataModule`` class is the base class for data. Quite frequently
+the ``__init__`` method is used to prepare the data. This includes
+downloading and preprocessing if needed. The ``train_dataloader``
+returns the data loader for the training dataset. A data loader is a
+(Python) generator that yields a data batch each time it is used. This
+batch is then fed into the ``training_step`` method of ``Module`` to
+compute the loss. There is an optional ``val_dataloader`` to return the
+validation dataset loader. It behaves in the same manner, except that it
+yields data batches for the ``validation_step`` method in ``Module``.
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar code"><a href="#pytorch-19-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-19-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-19-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-19-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-19-0">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    class DataModule(d2l.HyperParameters):  #@save
+        """The base class of data."""
+        def __init__(self, root='../data', num_workers=4):
+            self.save_hyperparameters()
+    
+        def get_dataloader(self, train):
+            raise NotImplementedError
+    
+        def train_dataloader(self):
+            return self.get_dataloader(train=True)
+    
+        def val_dataloader(self):
+            return self.get_dataloader(train=False)
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-19-1">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    class DataModule(d2l.HyperParameters):  #@save
+        """The base class of data."""
+        def __init__(self, root='../data', num_workers=4):
+            self.save_hyperparameters()
+    
+        def get_dataloader(self, train):
+            raise NotImplementedError
+    
+        def train_dataloader(self):
+            return self.get_dataloader(train=True)
+    
+        def val_dataloader(self):
+            return self.get_dataloader(train=False)
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-19-2">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    class DataModule(d2l.HyperParameters):  #@save
+        """The base class of data."""
+        def __init__(self, root='../data'):
+            self.save_hyperparameters()
+    
+        def get_dataloader(self, train):
+            raise NotImplementedError
+    
+        def train_dataloader(self):
+            return self.get_dataloader(train=True)
+    
+        def val_dataloader(self):
+            return self.get_dataloader(train=False)
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-19-3">
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    class DataModule(d2l.HyperParameters):  #@save
+        """The base class of data."""
+        def __init__(self, root='../data'):
+            self.save_hyperparameters()
+    
+        def get_dataloader(self, train):
+            raise NotImplementedError
+    
+        def train_dataloader(self):
+            return self.get_dataloader(train=True)
+    
+        def val_dataloader(self):
+            return self.get_dataloader(train=False)
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+.. _oo-design-training:
+
+Training
+--------
+
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar text"><a href="#pytorch-21-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-21-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-21-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-21-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-21-0">
+
+The ``Trainer`` class trains the learnable parameters in the ``Module``
+class with data specified in ``DataModule``. The key method is ``fit``,
+which accepts two arguments: ``model``, an instance of ``Module``, and
+``data``, an instance of ``DataModule``. It then iterates over the
+entire dataset ``max_epochs`` times to train the model. As before, we
+will defer the implementation of this method to later chapters.
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    class Trainer(d2l.HyperParameters):  #@save
+        """The base class for training models with data."""
+        def __init__(self, max_epochs, num_gpus=0, gradient_clip_val=0):
+            self.save_hyperparameters()
+            assert num_gpus == 0, 'No GPU support yet'
+    
+        def prepare_data(self, data):
+            self.train_dataloader = data.train_dataloader()
+            self.val_dataloader = data.val_dataloader()
+            self.num_train_batches = len(self.train_dataloader)
+            self.num_val_batches = (len(self.val_dataloader)
+                                    if self.val_dataloader is not None else 0)
+    
+        def prepare_model(self, model):
+            model.trainer = self
+            model.board.xlim = [0, self.max_epochs]
+            self.model = model
+    
+        def fit(self, model, data):
+            self.prepare_data(data)
+            self.prepare_model(model)
+            self.optim = model.configure_optimizers()
+            self.epoch = 0
+            self.train_batch_idx = 0
+            self.val_batch_idx = 0
+            for self.epoch in range(self.max_epochs):
+                self.fit_epoch()
+    
+        def fit_epoch(self):
+            raise NotImplementedError
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-21-1">
+
+The ``Trainer`` class trains the learnable parameters in the ``Module``
+class with data specified in ``DataModule``. The key method is ``fit``,
+which accepts two arguments: ``model``, an instance of ``Module``, and
+``data``, an instance of ``DataModule``. It then iterates over the
+entire dataset ``max_epochs`` times to train the model. As before, we
+will defer the implementation of this method to later chapters.
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    class Trainer(d2l.HyperParameters):  #@save
+        """The base class for training models with data."""
+        def __init__(self, max_epochs, num_gpus=0, gradient_clip_val=0):
+            self.save_hyperparameters()
+            assert num_gpus == 0, 'No GPU support yet'
+    
+        def prepare_data(self, data):
+            self.train_dataloader = data.train_dataloader()
+            self.val_dataloader = data.val_dataloader()
+            self.num_train_batches = len(self.train_dataloader)
+            self.num_val_batches = (len(self.val_dataloader)
+                                    if self.val_dataloader is not None else 0)
+    
+        def prepare_model(self, model):
+            model.trainer = self
+            model.board.xlim = [0, self.max_epochs]
+            self.model = model
+    
+        def fit(self, model, data):
+            self.prepare_data(data)
+            self.prepare_model(model)
+            self.optim = model.configure_optimizers()
+            self.epoch = 0
+            self.train_batch_idx = 0
+            self.val_batch_idx = 0
+            for self.epoch in range(self.max_epochs):
+                self.fit_epoch()
+    
+        def fit_epoch(self):
+            raise NotImplementedError
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-21-2">
+
+The ``Trainer`` class trains the learnable parameters ``params`` with
+data specified in ``DataModule``. The key method is ``fit``, which
+accepts three arguments: ``model``, an instance of ``Module``, ``data``,
+an instance of ``DataModule``, and ``key``, a JAX ``PRNGKeyArray``. We
+make the ``key`` argument optional here to simplify the interface, but
+it is recommended to always pass and initialize the model parameters
+with a root key in JAX and Flax. It then iterates over the entire
+dataset ``max_epochs`` times to train the model. As before, we will
+defer the implementation of this method to later chapters.
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    class Trainer(d2l.HyperParameters):  #@save
+        """The base class for training models with data."""
+        def __init__(self, max_epochs, num_gpus=0, gradient_clip_val=0):
+            self.save_hyperparameters()
+            assert num_gpus == 0, 'No GPU support yet'
+    
+        def prepare_data(self, data):
+            self.train_dataloader = data.train_dataloader()
+            self.val_dataloader = data.val_dataloader()
+            self.num_train_batches = len(self.train_dataloader)
+            self.num_val_batches = (len(self.val_dataloader)
+                                    if self.val_dataloader is not None else 0)
+    
+        def prepare_model(self, model):
+            model.trainer = self
+            model.board.xlim = [0, self.max_epochs]
+            self.model = model
+    
+        def fit(self, model, data, key=None):
+            self.prepare_data(data)
+            self.prepare_model(model)
+            self.optim = model.configure_optimizers()
+    
+            if key is None:
+                root_key = d2l.get_key()
+            else:
+                root_key = key
+            params_key, dropout_key = jax.random.split(root_key)
+            key = {'params': params_key, 'dropout': dropout_key}
+    
+            dummy_input = next(iter(self.train_dataloader))[:-1]
+            variables = model.apply_init(dummy_input, key=key)
+            params = variables['params']
+    
+            if 'batch_stats' in variables.keys():
+                # Here batch_stats will be used later (e.g., for batch norm)
+                batch_stats = variables['batch_stats']
+            else:
+                batch_stats = {}
+    
+            # Flax uses optax under the hood for a single state obj TrainState.
+            # More will be discussed later in the dropout and batch
+            # normalization section
+            class TrainState(train_state.TrainState):
+                batch_stats: Any
+                dropout_rng: jax.random.PRNGKeyArray
+    
+            self.state = TrainState.create(apply_fn=model.apply,
+                                           params=params,
+                                           batch_stats=batch_stats,
+                                           dropout_rng=dropout_key,
+                                           tx=model.configure_optimizers())
+            self.epoch = 0
+            self.train_batch_idx = 0
+            self.val_batch_idx = 0
+            for self.epoch in range(self.max_epochs):
+                self.fit_epoch()
+    
+        def fit_epoch(self):
+            raise NotImplementedError
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-21-3">
+
+The ``Trainer`` class trains the learnable parameters in the ``Module``
+class with data specified in ``DataModule``. The key method is ``fit``,
+which accepts two arguments: ``model``, an instance of ``Module``, and
+``data``, an instance of ``DataModule``. It then iterates over the
+entire dataset ``max_epochs`` times to train the model. As before, we
+will defer the implementation of this method to later chapters.
+
+.. raw:: latex
+
+   \diilbookstyleinputcell
+
+.. code:: python
+
+    class Trainer(d2l.HyperParameters):  #@save
+        """The base class for training models with data."""
+        def __init__(self, max_epochs, num_gpus=0, gradient_clip_val=0):
+            self.save_hyperparameters()
+            assert num_gpus == 0, 'No GPU support yet'
+    
+        def prepare_data(self, data):
+            self.train_dataloader = data.train_dataloader()
+            self.val_dataloader = data.val_dataloader()
+            self.num_train_batches = len(self.train_dataloader)
+            self.num_val_batches = (len(self.val_dataloader)
+                                    if self.val_dataloader is not None else 0)
+    
+        def prepare_model(self, model):
+            model.trainer = self
+            model.board.xlim = [0, self.max_epochs]
+            self.model = model
+    
+        def fit(self, model, data):
+            self.prepare_data(data)
+            self.prepare_model(model)
+            self.optim = model.configure_optimizers()
+            self.epoch = 0
+            self.train_batch_idx = 0
+            self.val_batch_idx = 0
+            for self.epoch in range(self.max_epochs):
+                self.fit_epoch()
+    
+        def fit_epoch(self):
+            raise NotImplementedError
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>
+
+Summary
+-------
+
+To highlight the object-oriented design for our future deep learning
+implementation, the above classes simply show how their objects store
+data and interact with each other. We will keep enriching
+implementations of these classes, such as via ``@add_to_class``, in the
+rest of the book. Moreover, these fully implemented classes are saved in
+the `D2L library <https://github.com/d2l-ai/d2l-en/tree/master/d2l>`__,
+a *lightweight toolkit* that makes structured modeling for deep learning
+easy. In particular, it facilitates reusing many components between
+projects without changing much at all. For instance, we can replace just
+the optimizer, just the model, just the dataset, etc.; this degree of
+modularity pays dividends throughout the book in terms of conciseness
+and simplicity (this is why we added it) and it can do the same for your
+own projects.
+
+Exercises
+---------
+
+1. Locate full implementations of the above classes that are saved in
+   the `D2L
+   library <https://github.com/d2l-ai/d2l-en/tree/master/d2l>`__. We
+   strongly recommend that you look at the implementation in detail once
+   you have gained some more familiarity with deep learning modeling.
+2. Remove the ``save_hyperparameters`` statement in the ``B`` class. Can
+   you still print ``self.a`` and ``self.b``? Optional: if you have
+   dived into the full implementation of the ``HyperParameters`` class,
+   can you explain why?
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect"><div class="mdl-tabs__tab-bar text"><a href="#pytorch-23-0" onclick="tagClick('pytorch'); return false;" class="mdl-tabs__tab is-active">pytorch</a><a href="#mxnet-23-1" onclick="tagClick('mxnet'); return false;" class="mdl-tabs__tab ">mxnet</a><a href="#jax-23-2" onclick="tagClick('jax'); return false;" class="mdl-tabs__tab ">jax</a><a href="#tensorflow-23-3" onclick="tagClick('tensorflow'); return false;" class="mdl-tabs__tab ">tensorflow</a></div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel is-active" id="pytorch-23-0">
+
+`Discussions <https://discuss.d2l.ai/t/6646>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="mxnet-23-1">
+
+`Discussions <https://discuss.d2l.ai/t/6645>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="jax-23-2">
+
+`Discussions <https://discuss.d2l.ai/t/17974>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    <div class="mdl-tabs__panel " id="tensorflow-23-3">
+
+`Discussions <https://discuss.d2l.ai/t/6647>`__
+
+
+
+.. raw:: html
+
+    </div>
+
+
+
+.. raw:: html
+
+    </div>

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html>
+
+<!-- Mirrored from vnoi.info/wiki/algo/string/manacher by HTTrack Website Copier/3.x [XR&CO'2014], Wed, 13 Sep 2023 00:26:37 GMT -->
+<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
+<head>
+<meta http-equiv="Content-type" content="text/html;charset=utf-8">
+<meta name="MobileOptimized" content="width">
+<meta name="HandheldFriendly" content="true">
+<meta name="viewport" content="width=device-width">
+
+<meta property="og:url" content="manacher-2.html" />
+<link rel="stylesheet" type="text/css" href="../../gollum/assets/app-ad43ca64b295d8444b10f22ee868f18429268af498f1bc515434878b690e37a2.css" media="all">
+<link rel="stylesheet" type="text/css" href="../../gollum/assets/print-512498c368be0d3fb1ba105dfa84289ae48380ec9fcbef948bd4e23b0b095bfb.css" media="print">
+<link rel="stylesheet" type="text/css" href="../../custom.css" media="all">
+<link rel="stylesheet" href="../../../../cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+<script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','../../../../connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '3854179708000474');
+  fbq('track', 'PageView');
+  </script>
+<noscript><img height="1" width="1" style="display:none"
+  src="https://www.facebook.com/tr?id=3854179708000474&amp;ev=PageView&amp;noscript=1"
+  /></noscript>
+
+
+<script>
+  var criticMarkup = '';
+	var baseUrl = 'https://vnoi.info/wiki';
+	var uploadDest = 'uploads';
+	var perPageUploads = '';
+	if (perPageUploads == 'true') {
+	  uploadDest = uploadDest + window.location.pathname.replace(/.*gollum\/[-\w]+\//, "/").replace(/\.[^/.]+$/, "").replace(baseUrl, "")
+	}
+	  var pageFullPath = 'algo/string/manacher.md';
+          var unescapedPath = 'algo/string/manacher.md';
+    var pageFormat   = 'markdown';
+
+  </script>
+<script src="../../gollum/assets/app-0fd228e26bfbe6fe31a2da268eb0e98e780c1191c1a918adf383377946e9c838.js" type="text/javascript"></script>
+<script type="text/javascript">
+    window.MathJax = {
+      tex2jax: {
+        inlineMath:  [ ['$','$'], ['\\(','\\)'] ],
+        displayMath: [ ['$$','$$'], ['\\[','\\]'] ],
+        processEscapes: true
+      },
+      TeX: { extensions: ["autoload-all.js"] }
+    };
+  </script>
+<script type="text/javascript" src="../../mathjax.config.html"></script>
+<script defer src="../../gollum/assets/mathjax/MathJaxdda6.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-61806804-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'UA-61806804-1');
+  </script>
+<title>Thuật toán Manacher</title>
+</head>
+<body>
+
+<div id="fb-root"></div>
+<script>(function(d, s, id) {
+      var js, fjs = d.getElementsByTagName(s)[0];
+      if (d.getElementById(id)) return;
+      js = d.createElement(s); js.id = id;
+      js.src = "../../../../connect.facebook.net/en_GB/sdk.js#xfbml=1&version=v2.7&appId=449532395210446";
+      fjs.parentNode.insertBefore(js, fjs);
+    }(document, 'script', 'facebook-jssdk'));</script>
+<script>
+      fbq('track', 'ViewContent');
+    </script>
+<div class="container-lg clearfix">
+<div id="wiki-wrapper" class="page">
+<div id="head">
+<nav class="actions pt-4">
+<div class="TableObject">
+<div class="TableObject-item">
+<a class="btn" href="../../index.html">Home</a>
+</div>
+<div class="TableObject-item TableObject-item--primary px-2">
+<form class="search-form" action="https://vnoi.info/wiki/gollum/search" method="get" id="search-form">
+<input type="text" class="form-control input-block" name="q" id="search-query" placeholder="Search" aria-label="Search site" autocomplete="off">
+</form> </div>
+<div class="TableObject-item">
+<a class="btn" href="../../gollum/overview.html">Overview</a>
+</div>
+<div class="TableObject-item">
+<a class="btn" href="https://oj.vnoi.info/tickets/new?issue_url=https://vnoi.info/wiki/algo/string/manacher"><i class="fa fa-exclamation-triangle" style="color: red;"></i> Report</a>
+</div>
+</div>
+</nav>
+</div>
+<div id="wiki-content">
+<h1 class="pt-4">Thuật toán Manacher</h1>
+<div class="breadcrumb"><nav aria-label="Breadcrumb"><ol>
+<li class="breadcrumb-item"><a href="../../gollum/overview/algo/index.html">algo</a></li>
+<li class="breadcrumb-item"><a href="../../gollum/overview/algo/string/index.html">string</a></li>
+</ol></nav></div>
+<div class>
+<div id="wiki-body" class="gollum-markdown-content overflow-hidden ">
+<div class="markdown-body ">
+<p><strong>Người viết:</strong> Phạm Hoàng Hiệp - University of Georgia</p>
+<p><strong>Review bởi:</strong></p>
+<ul>
+<li>Nguyễn Minh Hiển - Trường Đại học Công nghệ, ĐHQGHN</li>
+<li>Nguyễn Minh Nhật - Trường THPT chuyên Khoa học Tự nhiên, ĐHQGHN</li>
+<li>Ngô Nhật Quang - The University of Texas at Dallas</li>
+</ul>
+<p></p><div class="toc"><div class="toc-title">Table of Contents</div><ul><li><a href="#giới-thiệu">Giới thiệu</a><ul><li><a href="#bài-toán">Bài toán</a></li><li><a href="#một-số-khái-niệm-và-ký-hiệu-trong-bài">Một số khái niệm và ký hiệu trong bài</a></li></ul></li><li><a href="#thuật-toán-ngây-thơ">Thuật toán ngây thơ</a><ul><li><a href="#sai-lầm-thường-gặp">Sai lầm thường gặp</a></li><li><a href="#thuật-toán-ngây-thơ-1">Thuật toán ngây thơ</a><ul><li><a href="#code-mẫu">Code mẫu</a></li></ul></li></ul></li><li><a href="#thuật-toán-manacher">Thuật toán Manacher</a><ul><li><a href="#tìm-các-xâu-đối-xứng-có-độ-dài-lẻ">Tìm các xâu đối xứng có độ dài lẻ</a></li><li><a href="#tìm-các-xâu-đối-xứng-có-độ-dài-chẵn">Tìm các xâu đối xứng có độ dài chẵn</a></li><li><a href="#độ-phức-tạp">Độ phức tạp</a></li><li><a href="#cài-đặt">Cài đặt</a><ul><li><a href="#code-mẫu-1">Code mẫu</a></li></ul></li></ul></li><li><a href="#ví-dụ">Ví dụ</a><ul><li><a href="#tóm-tắt-đề-bài">Tóm tắt đề bài</a></li><li><a href="#gợi-ý">Gợi ý</a></li><li><a href="#lời-giải">Lời giải</a></li><li><a href="#code-mẫu-2">Code mẫu</a></li></ul></li><li><a href="#nhận-xét-về-thuật-toán">Nhận xét về thuật toán</a></li><li><a href="#bài-tập-luyện-tập">Bài tập luyện tập</a></li></ul></div>
+<h1 class="editable"><a class="anchor" id="giới-thiệu" href="#giới-thiệu"></a>Giới thiệu</h1>
+<h2 class="editable"><a class="anchor" id="bài-toán" href="#bài-toán"></a>Bài toán</h2>
+<p>Cho xâu $S$ có độ dài $n$. Hãy tìm tất cả các xâu con đối xứng (palindrome) trong xâu $S$.
+Thuật toán Manacher sẽ xử lý bài toán trên với độ phức tạp thời gian $O(n)$.</p>
+<h2 class="editable"><a class="anchor" id="một-số-khái-niệm-và-ký-hiệu-trong-bài" href="#một-số-khái-niệm-và-ký-hiệu-trong-bài"></a>Một số khái niệm và ký hiệu trong bài</h2>
+<ul>
+<li>Xâu đối xứng (palindrome) là xâu mà khi đọc ngược lại thì vẫn là chính nó, ví dụ như $tacocat$, $aaaaaaa$, $2002$</li>
+<li>Điểm chính giữa của xâu đối xứng là vị trí mà khi lật ngược xâu đối xứng đó thì vị trí của điểm đó trong xâu đó không thay đổi.
+<ul>
+<li>Trong xâu đối xứng có độ dài lẻ, điểm chính giữa là một chữ cái trong xâu. Ví dụ xâu $aabaa$ có điểm chính giữa là chữ $b$</li>
+<li>Trong xâu đối xứng có độ dài chẵn, điểm chính giữa là khoảng trống (vị trí giữa của hai chữ cái liên tiếp). Ví dụ xâu $aabbaa$ có điểm chính giữa là khoảng trống giữa hai chữ $b$</li>
+<li>Nếu điểm chính giữa của xâu $T$ nào đó là $i$, ta có thể nói xâu $T$ đối xứng qua $i$</li>
+</ul>
+</li>
+<li>$S_i$ là chữ cái thứ $i$ của xâu $S$. $S_{i…j}$ là xâu con từ vị trí thứ $i$ đến $j$ của $S$, bao gồm cả $i$ và $j$</li>
+</ul>
+<p><img src="../../../../i.imgur.com/bSE3TvQ.jpg" /></p>
+<h1 class="editable"><a class="anchor" id="thuật-toán-ngây-thơ" href="#thuật-toán-ngây-thơ"></a>Thuật toán ngây thơ</h1>
+<h2 class="editable"><a class="anchor" id="sai-lầm-thường-gặp" href="#sai-lầm-thường-gặp"></a>Sai lầm thường gặp</h2>
+<p>Lưu ý, vì có thể có $O(n^2)$ xâu con đối xứng trong một xâu nên có thể dễ dàng lầm tưởng rằng không thể tạo ra thuật toán có độ phức tạp tốt hơn $O(n^2)$ cho bài toán này. Tuy nhiên, với một xâu đối xứng, chúng ta có các xâu con ở phía trong cũng là đối xứng.</p>
+<p>Cụ thể, giả sử xâu con $S_{i…j}$ là một xâu đối xứng. Nếu $i+1 \leq j-1$ thì ta có $S_{(i+1)…(j-1)}$ cũng là một xâu đối xứng. Ví dụ, xâu $abcdcba$ đối xứng thì có thể dễ dàng thấy được rằng các xâu $bcdcb$, $cdc$ hay $d$ đều đối xứng.</p>
+<p>Như vậy, với mỗi điểm chính giữa của một xâu con đối xứng $mid$, chúng ta có thể lưu lại độ dài dài nhất $d[mid]$ sao cho $S_{(mid-d)…(mid+d)}$ là một xâu đối xứng.</p>
+<p>Điểm chính giữa là điểm mà khi đảo ngược trật tự của xâu thì vị trí của điểm này trong xâu không thay đổi. Điểm chính giữa này có thể là một chữ cái hoặc một khoảng trống, tương ứng với xâu đối xứng có độ dài lẻ hoặc chẵn.</p>
+<h2 class="editable"><a class="anchor" id="thuật-toán-ngây-thơ-1" href="#thuật-toán-ngây-thơ-1"></a>Thuật toán ngây thơ</h2>
+<p>Như vậy, từ quan sát trên, chúng ta có thể ngay lập tức đưa ra thuật toán có độ phức tạp $O(n^2)$. Xét tất cả các vị trí trong xâu (một chữ cái hoặc một khoảng trống), và chạy về hai phía đến khi nào xâu không còn đối xứng nữa.</p>
+<p>Cũng như rất nhiều thuật toán liên quan đến xâu khác như <em>Z</em> hay <em>KMP</em>, khi xử lý ở từng vị trí trên xâu, kết quả ở những vị trí trước cho ta rất nhiều dữ liệu để xử lý ở vị trí tiếp theo. Trong bài toán này, chúng ta có thể tận dụng dữ kiện xâu đối xứng như hình vẽ dưới đây.</p>
+<div class="kdmath">$$
+\ldots\
+\overbrace{
+S_{l}\ \ldots\
+\underbrace{
+S_{l+i-d_[l+i]}\ \ldots\ S_{l+i}\ \ldots\ S_{l+i+d[l+i]}\
+}_\text{đối xứng}\
+\ldots\ S_{mid} \ldots\
+\underbrace{
+S_{r-i-d[l+i]}\ \ldots\ S_{r-i}\ \ldots\ S_{r-i+d[l+i]}\
+}_\text{đối xứng}\
+\ldots\ S_{r}\
+}^\text{đối xứng}\
+\ldots
+$$</div>
+<p>Giả sử chúng ta có một xâu đối xứng qua $mid$ kéo từ $l$ đến $r$ như hình vẽ trên. Để tính $d[r-i]$ (đã biết hết các giá trị $d$ trước đó), chúng ta có thể dựa vào $S[l+i]$.</p>
+<p>Do $l+i$ và $r-i$ đối xứng qua $mid$ nên có thể tận dụng kết quả đã tính với vị trí $l+i$ để tính toán $r-i$ một cách tiết kiệm hơn. Trên đây là ý tưởng chính của thuật toán Manacher. Tiếp theo chúng ta sẽ đi vào chi tiết về thuật toán cũng như cách cài đặt.</p>
+<h3 class="editable"><a class="anchor" id="code-mẫu" href="#code-mẫu"></a>Code mẫu</h3>
+<pre class="highlight"><code><span class="cp">#include&lt;bits/stdc++.h&gt;
+</span><span class="k">using</span> <span class="k">namespace</span> <span class="n">std</span><span class="p">;</span>
+
+<span class="k">const</span> <span class="kt">int</span> <span class="n">MaxN</span> <span class="o">=</span> <span class="mf">5e3</span> <span class="o">+</span> <span class="mi">5</span><span class="p">;</span>
+<span class="kt">int</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">MaxN</span><span class="p">];</span>
+<span class="kt">int</span> <span class="n">D_even</span><span class="p">[</span><span class="n">MaxN</span><span class="p">];</span>
+<span class="n">string</span> <span class="n">S</span><span class="p">;</span>
+<span class="kt">int</span> <span class="n">N</span><span class="p">;</span>
+
+<span class="kt">void</span> <span class="nf">Calc_D_odd</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span> <span class="p">;</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="n">N</span> <span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+        <span class="k">while</span><span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="o">&amp;&amp;</span> <span class="n">i</span> <span class="o">+</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">N</span> <span class="o">&amp;&amp;</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span> <span class="p">{</span>
+            <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">++</span><span class="p">;</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span> <span class="nf">Calc_D_even</span><span class="p">()</span> <span class="p">{</span>
+    <span class="kt">int</span> <span class="n">L</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span>
+    <span class="kt">int</span> <span class="n">R</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+    <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span> <span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">N</span> <span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+        <span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span>
+        <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+        <span class="k">while</span><span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="o">&amp;&amp;</span> <span class="n">j</span> <span class="o">+</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">N</span> <span class="o">&amp;&amp;</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]]</span> <span class="o">==</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]])</span> <span class="p">{</span>
+            <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">++</span><span class="p">;</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">signed</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="n">ios_base</span><span class="o">::</span><span class="n">sync_with_stdio</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+    <span class="n">cin</span><span class="p">.</span><span class="n">tie</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span> <span class="n">cout</span><span class="p">.</span><span class="n">tie</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+    <span class="n">cin</span> <span class="o">&gt;&gt;</span> <span class="n">S</span><span class="p">;</span>
+    <span class="n">N</span> <span class="o">=</span> <span class="n">S</span><span class="p">.</span><span class="n">length</span><span class="p">();</span>
+    <span class="n">S</span> <span class="o">=</span> <span class="sc">' '</span> <span class="o">+</span> <span class="n">S</span><span class="p">;</span> <span class="c1">// for 1-base</span>
+    <span class="n">Calc_D_odd</span><span class="p">();</span>
+    <span class="n">Calc_D_even</span><span class="p">();</span>
+    <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span> <span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">N</span> <span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="sc">' '</span> <span class="o">&lt;&lt;</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">&lt;&lt;</span> <span class="sc">' '</span><span class="p">;</span>
+    <span class="p">}</span>
+    <span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">N</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span></code></pre>
+<h1 class="editable"><a class="anchor" id="thuật-toán-manacher" href="#thuật-toán-manacher"></a>Thuật toán Manacher</h1>
+<h2 class="editable"><a class="anchor" id="tìm-các-xâu-đối-xứng-có-độ-dài-lẻ" href="#tìm-các-xâu-đối-xứng-có-độ-dài-lẻ"></a>Tìm các xâu đối xứng có độ dài lẻ</h2>
+<p>Do xâu đối xứng độ dài lẻ có điểm chính giữa là một chữ cái, việc xử lý và tính toán sẽ dễ dàng hơn so với trường hợp xâu đối xứng có độ dài chẵn (điểm chính giữa là khoảng trống giữa hai chữ cái). Vì vậy, chúng ta sẽ giải quyết trường hợp này trước.</p>
+<p>Chúng ta sẽ tính giá trị $d$ với tất cả các vị trí chứa các ký tự trong xâu (tìm các xâu đối xứng có độ dài lẻ) theo thứ tự lần lượt từ đầu đến cuối xâu với các bước như sau. Chúng ta sẽ đánh số các ký tự của xâu $S$ bắt đầu từ $1$.</p>
+<ul>
+<li>Đặt $l=1$ và $r=0$ (chưa có xâu con đối xứng nào)</li>
+<li>Duy trì giá trị $l$ và $r$ thỏa mãn xâu con từ $l$ đến $r$ là xâu đối xứng với $r$ lớn nhất đã được tìm thấy. Chúng ta luôn có $(l+r)/2 &lt; i$ ($i$ nằm ở phía bên phải của xâu đối xứng)</li>
+<li>Tại điểm $i$,
+<ul>
+<li>nếu $i &gt; r$, thì chạy trâu để tìm $d[i]$ như trong thuật toán có độ phức tạp $O(n^2)$</li>
+<li>nếu $i \leq r$, ta lấy giá trị $d[l+(r-i)]$ (điểm đối xứng với $i$ qua $mid$). Tại đây, trong phần lớn trường hợp, chúng ta có thể gán luôn $d[i] = d[l+(r-i)]$. Tuy vậy, vẫn có trường hợp đặc biệt sau đây cần lưu ý (Xem hình vẽ dưới)</li>
+</ul>
+</li>
+</ul>
+<p><span class="kdmath">$\ldots\
+\overbrace{
+\underbrace{
+S_{l}\ \ldots\ S_{l+(r-i)}\ \ldots\ S_{l+2*(r-i)}\
+}_\text{đối xứng}\
+\underbrace{
+\ldots\ S_{mid} \ldots
+}_\text{Kiểm tra tiếp}
+\underbrace{
+S_{i-(r-i)}\ \ldots\ S_{i}\ \ldots\ S_{r}\
+}_\text{đối xứng}\
+}^\text{đối xứng}\
+\underbrace{
+\ldots \ldots \ldots \ldots \ldots
+}_\text{Kiểm tra tiếp}$</span></p>
+<ul>
+<li>Nếu xâu đối xứng dài nhất ở vị trí $l+r-i$ không kéo dài đến $l$, thì xâu đối xứng dài nhất tương ứng qua $mid$ ở vị trí $i$ cũng không kéo dài đến $r$.</li>
+<li>Từ đó ta có thể khẳng định, nếu tiếp tục mở rộng ra thì phạm vi của hai xâu này vẫn nằm trong xâu đối xứng to kéo từ $l$ đến $r$.</li>
+<li>Do vậy, khi tiếp tục mở rộng về hai phía thì xâu con được mở rộng ở vị trí $i$ vẫn sẽ giống với $(l+(r-i))$ và không còn đối xứng nữa.</li>
+<li>Tuy nhiên, nếu xâu đối xứng dài nhất ở $(l+(r-i))$ kéo dài quá $l$, chúng ta chỉ có thể tạm thời xét $d[i] = r-i$ do không thể đảm bảo các chữ ở phía ngoài giống nhau.</li>
+<li>Tại thời điểm này, chúng ta chạy trâu tiếp từ vị trí $r$ để tìm được $d[i]$.</li>
+<li>Cập nhật lại $l$ và $r$ nếu cần thiết.</li>
+</ul>
+<h2 class="editable"><a class="anchor" id="tìm-các-xâu-đối-xứng-có-độ-dài-chẵn" href="#tìm-các-xâu-đối-xứng-có-độ-dài-chẵn"></a>Tìm các xâu đối xứng có độ dài chẵn</h2>
+<p>Hoàn toàn tương tự với việc tìm xâu có độ dài lẻ, chúng ta xét các khoảng ở giữa hai ký tự (có thể coi khoảng này là một ký tự). Tuy nhiên, chi tiết cài đặt cần cẩn thận để có được kết quả chính xác.</p>
+<p>Để tránh phải xử lý cẩn thận trong trường hợp xâu đối xứng độ dài chẵn, bạn đọc có thể cân nhắc sử dụng cách làm như sau.</p>
+<p>Thêm các ký tự đặc biệt giữa hai ký tự liên tiếp trong xâu, khi đó các xâu đối xứng độ dài chẵn sẽ là các xâu đối xứng độ dài lẻ với điểm chính giữa là một ký tự đặc biệt. Các xâu đối xứng độ dài lẻ vẫn là các xâu đối xứng độ dài lẻ với điểm chính giữa là các chữ cái ban đầu trong xâu.</p>
+<p>Ký tự đặc biệt được thêm cần phải giống nhau (để đảm bảo tính đối xứng) và khác với tất cả các ký tự được dùng trong xâu. Ví dụ, $mike4235$ có thể chuyển thành $m.i.k.e.4.2.3.5$</p>
+<h2 class="editable"><a class="anchor" id="độ-phức-tạp" href="#độ-phức-tạp"></a>Độ phức tạp</h2>
+<p>Ở mỗi lần tính $d[i]$, nếu $d[i] + i &lt; r$ thì chúng ta chỉ mất $O(1)$. Tuy nhiên, nếu $d[i] + i &gt; r$ thì chúng ta sẽ đặt lại giá trị của $r$ thành $d[i] + i$. Do $r$ không giảm và $r \leq n$ nên tổng độ phức tạp không vượt quá $O(n)$.</p>
+<h2 class="editable"><a class="anchor" id="cài-đặt" href="#cài-đặt"></a>Cài đặt</h2>
+<p>Dưới đây là code mẫu của thuật toán Manacher cho bài toán được nêu trong phần <strong>Giới thiệu</strong>. Các bạn có thể tự cài đặt và nộp ở link sau: <a href="https://judge.yosupo.jp/problem/enumerate_palindromes">Library checker - Enumerate Palindromes</a></p>
+<h3 class="editable"><a class="anchor" id="code-mẫu-1" href="#code-mẫu-1"></a>Code mẫu</h3>
+<pre class="highlight"><code><span class="cp">#include&lt;bits/stdc++.h&gt;
+</span><span class="k">using</span> <span class="k">namespace</span> <span class="n">std</span><span class="p">;</span>
+
+<span class="k">const</span> <span class="kt">int</span> <span class="n">MaxN</span> <span class="o">=</span> <span class="mf">5e5</span> <span class="o">+</span> <span class="mi">5</span><span class="p">;</span>
+<span class="kt">int</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">MaxN</span><span class="p">];</span>
+<span class="kt">int</span> <span class="n">D_even</span><span class="p">[</span><span class="n">MaxN</span><span class="p">];</span>
+<span class="n">string</span> <span class="n">S</span><span class="p">;</span>
+<span class="kt">int</span> <span class="n">N</span><span class="p">;</span>
+
+<span class="kt">void</span> <span class="nf">Calc_D_odd</span><span class="p">()</span> <span class="p">{</span>
+    <span class="kt">int</span> <span class="n">L</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span>
+    <span class="kt">int</span> <span class="n">R</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+    <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span> <span class="p">;</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="n">N</span> <span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+        <span class="k">if</span><span class="p">(</span><span class="n">i</span> <span class="o">&gt;</span> <span class="n">R</span><span class="p">)</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+        <span class="k">else</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">R</span> <span class="o">-</span> <span class="n">i</span><span class="p">,</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">L</span> <span class="o">+</span> <span class="p">(</span><span class="n">R</span> <span class="o">-</span> <span class="n">i</span><span class="p">)]);</span>
+        <span class="k">while</span><span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="o">&amp;&amp;</span> <span class="n">i</span> <span class="o">+</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">N</span> <span class="o">&amp;&amp;</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span> <span class="p">{</span>
+            <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">++</span><span class="p">;</span>
+        <span class="p">}</span>
+        
+        <span class="k">if</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">R</span><span class="p">)</span> <span class="p">{</span>
+            <span class="n">R</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+            <span class="n">L</span> <span class="o">=</span> <span class="n">i</span> <span class="o">-</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span> <span class="nf">Calc_D_even</span><span class="p">()</span> <span class="p">{</span>
+    <span class="kt">int</span> <span class="n">L</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span>
+    <span class="kt">int</span> <span class="n">R</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+    <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span> <span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">N</span> <span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+        <span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span>
+        <span class="k">if</span><span class="p">(</span><span class="n">j</span> <span class="o">&gt;</span> <span class="n">R</span><span class="p">)</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+        <span class="k">else</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">R</span> <span class="o">-</span> <span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">D_even</span><span class="p">[</span><span class="n">L</span> <span class="o">+</span> <span class="p">(</span><span class="n">R</span> <span class="o">-</span> <span class="n">j</span><span class="p">)]);</span>
+        <span class="k">while</span><span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="o">&amp;&amp;</span> <span class="n">j</span> <span class="o">+</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">N</span> <span class="o">&amp;&amp;</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]]</span> <span class="o">==</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span> <span class="o">+</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]])</span> <span class="p">{</span>
+            <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">++</span><span class="p">;</span>
+        <span class="p">}</span>
+        <span class="k">if</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">R</span><span class="p">)</span> <span class="p">{</span>
+            <span class="n">R</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+            <span class="n">L</span> <span class="o">=</span> <span class="n">j</span> <span class="o">-</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">signed</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="n">ios_base</span><span class="o">::</span><span class="n">sync_with_stdio</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+    <span class="n">cin</span><span class="p">.</span><span class="n">tie</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span> <span class="n">cout</span><span class="p">.</span><span class="n">tie</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+    <span class="n">cin</span> <span class="o">&gt;&gt;</span> <span class="n">S</span><span class="p">;</span>
+    <span class="n">N</span> <span class="o">=</span> <span class="n">S</span><span class="p">.</span><span class="n">length</span><span class="p">();</span>
+    <span class="n">S</span> <span class="o">=</span> <span class="sc">' '</span> <span class="o">+</span> <span class="n">S</span><span class="p">;</span> <span class="c1">// for 1-base</span>
+    <span class="n">Calc_D_odd</span><span class="p">();</span>
+    <span class="n">Calc_D_even</span><span class="p">();</span>
+    <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span> <span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">N</span> <span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="sc">' '</span> <span class="o">&lt;&lt;</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">&lt;&lt;</span> <span class="sc">' '</span><span class="p">;</span>
+    <span class="p">}</span>
+    <span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">N</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span></code></pre>
+<h1 class="editable"><a class="anchor" id="ví-dụ" href="#ví-dụ"></a>Ví dụ</h1>
+<p><a href="https://codeforces.com/contest/1080/problem/E">CF Sonya and Matrix Beauty</a></p>
+<h2 class="editable"><a class="anchor" id="tóm-tắt-đề-bài" href="#tóm-tắt-đề-bài"></a>Tóm tắt đề bài</h2>
+<p>Cho hai số nguyên dương $n, m \leq 250$ và một ma trận kích thước $n * m$ gồm các chữ cái thường trong bảng chữ cái tiếng Anh.</p>
+<p>Một ma trận con $(i_1, j_1, i_2, j_2)$ $(1 \leq i_1 \leq i_2 \leq n, 1 \leq j_1 \leq j_2 \leq m)$ là ma trận gồm các phần tử $a_{ij}$ của ma trận ban đầu sao cho $i_1 \leq i \leq i_2$ và $j_1 \leq j \leq j_2$.</p>
+<p>Một ma trận con được định nghĩa là <strong>đẹp</strong> nếu có cách để thay đổi thứ tự các chữ cái trên các hàng (không thay đổi thứ tự trên các cột) sao cho tất cả các hàng và cột của ma trận đều con đó đều là xâu đối xứng.</p>
+<p>Xác định số ma trận con <strong>đẹp</strong> trong ma trận đã cho.</p>
+<h2 class="editable"><a class="anchor" id="gợi-ý" href="#gợi-ý"></a>Gợi ý</h2>
+<ul>
+<li>Từ điều kiện đề bài, thử tìm cách sắp xếp một ma trận con và xác định điều kiện để tạo ra xâu đối xứng trên hàng và cột.</li>
+<li>Do các chữ cái trên một hàng chỉ thay đổi thứ tự, khi nào thì hai hàng được coi là "bằng nhau"?</li>
+</ul>
+<h2 class="editable"><a class="anchor" id="lời-giải" href="#lời-giải"></a>Lời giải</h2>
+<ul>
+<li>Trước hết, chúng ta có nhận xét rằng để ma trận con thỏa mãn điều kiện thì các hàng phải sắp xếp lại được thành xâu đối xứng (có $0$ hoặc $1$ chữ cái có số lần xuất hiện lẻ).</li>
+<li>Để cả ma trận con đối xứng thì hai hàng đối xứng qua điểm đối xứng $mid$ phải có số lần xuất hiện bằng nhau với tất cả các chữ cái.</li>
+<li>Như vậy, khi đã có cách so sánh hai hàng "bằng nhau", chúng ta sẽ có thể đếm số ma trận con thỏa mãn bằng cách cố định hai cột bất kỳ và đếm số xâu đối xứng.</li>
+<li>Khi đó, chúng ta có thể sử dụng thuật toán Manacher trên các hàng.</li>
+<li>Lưu ý, cần đảm bảo các điều kiện về hàng có thể đối xứng.</li>
+<li>Như vậy độ phức tạp là $O(n^3 * 26)$, trong đó $O(n^2)$ là số cặp cột, $O(n)$ cho thuật toán Manacher và $O(26)$ để so sánh giữa 2 hàng (26 là kích thước bảng chữ cái).</li>
+</ul>
+<h2 class="editable"><a class="anchor" id="code-mẫu-2" href="#code-mẫu-2"></a>Code mẫu</h2>
+<pre class="highlight"><code><span class="cp">#include&lt;bits/stdc++.h&gt;
+</span><span class="k">using</span> <span class="k">namespace</span> <span class="n">std</span><span class="p">;</span>
+<span class="k">const</span> <span class="kt">int</span> <span class="n">MaxN</span> <span class="o">=</span> <span class="mi">255</span><span class="p">;</span>
+<span class="kt">int</span> <span class="n">Cnt</span><span class="p">[</span><span class="n">MaxN</span><span class="p">][</span><span class="mi">26</span><span class="p">];</span>
+<span class="kt">int</span> <span class="n">Cnt_Odd</span><span class="p">[</span><span class="n">MaxN</span><span class="p">];</span>
+<span class="kt">int</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">MaxN</span><span class="p">];</span>
+<span class="kt">int</span> <span class="n">D_even</span><span class="p">[</span><span class="n">MaxN</span><span class="p">];</span>
+<span class="kt">char</span> <span class="n">c</span><span class="p">[</span><span class="n">MaxN</span><span class="p">][</span><span class="n">MaxN</span><span class="p">];</span>
+<span class="kt">bool</span> <span class="n">Ok</span><span class="p">[</span><span class="n">MaxN</span><span class="p">];</span>
+<span class="kt">int</span> <span class="n">N</span><span class="p">,</span><span class="n">M</span><span class="p">;</span>
+<span class="kt">int</span> <span class="n">Ans</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+<span class="kt">bool</span> <span class="nf">Equal</span><span class="p">(</span><span class="kt">int</span> <span class="n">Row1</span><span class="p">,</span> <span class="kt">int</span> <span class="n">Row2</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">if</span><span class="p">(</span><span class="o">!</span><span class="n">Ok</span><span class="p">[</span><span class="n">Row1</span><span class="p">])</span> <span class="k">return</span> <span class="nb">false</span><span class="p">;</span>
+    <span class="k">if</span><span class="p">(</span><span class="o">!</span><span class="n">Ok</span><span class="p">[</span><span class="n">Row2</span><span class="p">])</span> <span class="k">return</span> <span class="nb">false</span><span class="p">;</span>
+    <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span> <span class="p">;</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="mi">26</span> <span class="p">;</span> <span class="n">j</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+        <span class="k">if</span><span class="p">(</span><span class="n">Cnt</span><span class="p">[</span><span class="n">Row1</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">!=</span> <span class="n">Cnt</span><span class="p">[</span><span class="n">Row2</span><span class="p">][</span><span class="n">j</span><span class="p">])</span> <span class="k">return</span> <span class="nb">false</span><span class="p">;</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="nb">true</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="kt">void</span> <span class="nf">Calc_D_odd</span><span class="p">()</span> <span class="p">{</span>
+    <span class="kt">int</span> <span class="n">L</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span>
+    <span class="kt">int</span> <span class="n">R</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+    <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span> <span class="p">;</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="n">N</span> <span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+        <span class="k">if</span><span class="p">(</span><span class="n">i</span> <span class="o">&gt;</span> <span class="n">R</span><span class="p">)</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+        <span class="k">else</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">R</span> <span class="o">-</span> <span class="n">i</span><span class="p">,</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">L</span> <span class="o">+</span> <span class="p">(</span><span class="n">R</span> <span class="o">-</span> <span class="n">i</span><span class="p">)]);</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">Ok</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">while</span><span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="o">&amp;&amp;</span> <span class="n">i</span> <span class="o">+</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">N</span> <span class="o">&amp;&amp;</span> <span class="n">Equal</span><span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span> <span class="p">{</span>
+            <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">++</span><span class="p">;</span>
+        <span class="p">}</span>
+        <span class="n">Ans</span> <span class="o">+=</span> <span class="p">(</span><span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">Ok</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+        <span class="k">if</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">R</span><span class="p">)</span> <span class="p">{</span>
+            <span class="n">R</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+            <span class="n">L</span> <span class="o">=</span> <span class="n">i</span> <span class="o">-</span> <span class="n">D_odd</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span> <span class="nf">Calc_D_even</span><span class="p">()</span> <span class="p">{</span>
+    <span class="c1">// D_even[i] is the value for the space between i and i + 1</span>
+    <span class="kt">int</span> <span class="n">L</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span>
+    <span class="kt">int</span> <span class="n">R</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+    <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span> <span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">N</span> <span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+        <span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span>
+        <span class="k">if</span><span class="p">(</span><span class="n">j</span> <span class="o">&gt;</span> <span class="n">R</span><span class="p">)</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+        <span class="k">else</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">min</span><span class="p">(</span><span class="n">R</span> <span class="o">-</span> <span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">D_even</span><span class="p">[</span><span class="n">L</span> <span class="o">+</span> <span class="p">(</span><span class="n">R</span> <span class="o">-</span> <span class="n">j</span><span class="p">)]);</span>
+        <span class="k">while</span><span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="o">&amp;&amp;</span> <span class="n">j</span> <span class="o">+</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">N</span> <span class="o">&amp;&amp;</span> <span class="n">Equal</span><span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">j</span> <span class="o">+</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]))</span> <span class="p">{</span>
+            <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">++</span><span class="p">;</span>
+        <span class="p">}</span>
+        <span class="n">Ans</span> <span class="o">+=</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+        <span class="k">if</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">R</span><span class="p">)</span> <span class="p">{</span>
+            <span class="n">R</span> <span class="o">=</span> <span class="n">i</span> <span class="o">+</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+            <span class="n">L</span> <span class="o">=</span> <span class="n">j</span> <span class="o">-</span> <span class="n">D_even</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+<span class="kt">signed</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="n">ios_base</span><span class="o">::</span><span class="n">sync_with_stdio</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+    <span class="n">cin</span><span class="p">.</span><span class="n">tie</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span> <span class="n">cout</span><span class="p">.</span><span class="n">tie</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+    <span class="n">cin</span> <span class="o">&gt;&gt;</span> <span class="n">N</span> <span class="o">&gt;&gt;</span> <span class="n">M</span><span class="p">;</span>
+    <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span> <span class="p">;</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="n">N</span> <span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">cin</span> <span class="o">&gt;&gt;</span> <span class="n">c</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span>
+    <span class="p">}</span>
+    <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">c1</span> <span class="o">=</span> <span class="mi">1</span> <span class="p">;</span> <span class="n">c1</span> <span class="o">&lt;=</span> <span class="n">M</span> <span class="p">;</span> <span class="n">c1</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+        <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">c2</span> <span class="o">=</span> <span class="n">c1</span> <span class="p">;</span> <span class="n">c2</span> <span class="o">&lt;=</span> <span class="n">M</span> <span class="p">;</span> <span class="n">c2</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+            <span class="kt">bool</span> <span class="n">ok</span> <span class="o">=</span> <span class="nb">true</span><span class="p">;</span>
+            <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span> <span class="p">;</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="n">N</span> <span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+                <span class="kt">int</span> <span class="n">t</span> <span class="o">=</span> <span class="n">c</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">c2</span><span class="p">]</span> <span class="o">-</span> <span class="sc">'a'</span><span class="p">;</span>
+                <span class="n">Cnt</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">t</span><span class="p">]</span><span class="o">++</span><span class="p">;</span>
+                
+                <span class="k">if</span><span class="p">(</span><span class="n">Cnt</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">t</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="n">Cnt_Odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">++</span><span class="p">;</span>
+                <span class="k">else</span> <span class="n">Cnt_Odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">--</span><span class="p">;</span>
+                
+                <span class="k">if</span><span class="p">(</span><span class="n">Cnt_Odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="p">((</span><span class="n">c2</span> <span class="o">-</span> <span class="n">c1</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">))</span> <span class="n">Ok</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="nb">false</span><span class="p">;</span>
+                <span class="k">else</span> <span class="n">Ok</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="nb">true</span><span class="p">;</span>
+            <span class="p">}</span>
+            <span class="n">Calc_D_odd</span><span class="p">();</span>
+            <span class="n">Calc_D_even</span><span class="p">();</span>
+        <span class="p">}</span>
+        <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span> <span class="p">;</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="n">N</span> <span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+            <span class="k">for</span><span class="p">(</span><span class="kt">int</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span> <span class="p">;</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="mi">26</span> <span class="p">;</span> <span class="n">j</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+                <span class="n">Cnt</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+            <span class="p">}</span>    
+            <span class="n">Cnt_Odd</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+    <span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">Ans</span><span class="p">;</span>
+<span class="p">}</span></code></pre>
+<h1 class="editable"><a class="anchor" id="nhận-xét-về-thuật-toán" href="#nhận-xét-về-thuật-toán"></a>Nhận xét về thuật toán</h1>
+<ul>
+<li>Thuật toán Manacher là thuật toán có ý tưởng khá đơn giản: tận dụng các dữ liệu có sẵn để giảm độ phức tạp khi tính toán trên xâu.</li>
+<li>Chúng ta đã từng gặp ý tưởng tương tự khi tính toán <a href="kmp.html"><em>Z-function</em></a> hay <a href="z-algo.html"><em>prefix function</em></a>.</li>
+<li>Thuật toán Manacher có thể được sử dụng trong hơi ít các bài toán. Tuy nhiên, thuật toán có ý tưởng tự nhiên và dễ cài đặt nên có thể có ích khi thi đấu.</li>
+</ul>
+<p><img src="../../../../i.imgur.com/5AC7Eew.png" /></p>
+<h1 class="editable"><a class="anchor" id="bài-tập-luyện-tập" href="#bài-tập-luyện-tập"></a>Bài tập luyện tập</h1>
+<ul>
+<li><a href="https://cses.fi/problemset/task/1111">CSES Longest palindrome</a></li>
+<li><a href="https://onlinejudge.org/index.php?option=com_onlinejudge&amp;Itemid=8&amp;category=26&amp;page=show_problem&amp;problem=2470">UVA Extend to Palindrome</a></li>
+<li><a href="https://codeforces.com/gym/101806/problem/Q">Gym QueryreuQ</a></li>
+<li><a href="https://codeforces.com/contest/1326/problem/D2">CF Prefix-Suffix Palindrome</a></li>
+<li><a href="https://www.spoj.com/problems/NUMOFPAL/">SPOJ Number of Palindromes</a></li>
+<li><a href="https://open.kattis.com/problems/palindromes">Kattis Palindromes</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div id="footer" class="pt-4">
+</div>
+</div>
+<hr><br>
+<div class="fb-like" data-href="/wiki/algo/string/manacher" data-width="1080" data-layout="button_count" data-action="like" data-size="large" data-show-faces="true" data-share="true"></div>
+<div class="fb-save" data-uri="/wiki/algo/string/manacher" data-size="large"></div>
+<br>
+<div class="fb-comments" data-href="vnoi.info//wiki/algo/string/manacher" data-width="100%" data-numposts="5"></div>
+</div>
+</div>
+</body>
+
+<!-- Mirrored from vnoi.info/wiki/algo/string/manacher by HTTrack Website Copier/3.x [XR&CO'2014], Wed, 13 Sep 2023 00:26:37 GMT -->
+</html>

@@ -1,0 +1,788 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+	<!-- Google tag (gtag.js) -->
+	<script async src="../gtag/js?id=G-FGCS5L5LF0"></script>
+	<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag(){dataLayer.push(arguments);}
+		gtag('js', new Date());
+
+		gtag('config', 'G-FGCS5L5LF0');
+	</script>
+
+	<meta charset="UTF-8">
+
+	<title>
+		  Advanced Python: Using decorators, argparse, and inspect to build a CLI argument parser library - Travis Luong	</title>
+
+	<meta name="description" content="Full Stack Developer">
+	<meta name="author" content="Travis Luong">
+	<meta content="True" name="HandheldFriendly">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+	<meta name="viewport" content="width=device-width">
+
+	<link rel="shortcut icon" href="../wp-content/themes/travisluong/favicon.ico?v=2">
+	<link rel="stylesheet" href="../wp-content/themes/travisluong/style.css">
+	<link rel="pingback" href="https://www.travisluong.com/xmlrpc.php">
+
+	<meta name='robots' content='max-image-preview:large'>
+	<style>img:is([sizes="auto" i], [sizes^="auto," i]) { contain-intrinsic-size: 3000px 1500px }</style>
+	<link rel="alternate" type="application/rss+xml" title="Travis Luong &raquo; Advanced Python: Using decorators, argparse, and inspect to build a CLI argument parser library Comments Feed" href="feed/index.htm">
+<script type="text/javascript">
+/* <![CDATA[ */
+window._wpemojiSettings = {"baseUrl":"https:\/\/s.w.org\/images\/core\/emoji\/15.1.0\/72x72\/","ext":".png","svgUrl":"https:\/\/s.w.org\/images\/core\/emoji\/15.1.0\/svg\/","svgExt":".svg","source":{"concatemoji":"https:\/\/www.travisluong.com\/wp-includes\/js\/wp-emoji-release.min.js?ver=6.8.1"}};
+/*! This file is auto-generated */
+!function(i,n){var o,s,e;function c(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(o,JSON.stringify(t))}catch(e){}}function p(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data),r=(e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0),new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data));return t.every(function(e,t){return e===r[t]})}function u(e,t,n){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\uddfa\ud83c\uddf3","\ud83c\uddfa\u200b\ud83c\uddf3")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!n(e,"\ud83d\udc26\u200d\ud83d\udd25","\ud83d\udc26\u200b\ud83d\udd25")}return!1}function f(e,t,n){var r="undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):i.createElement("canvas"),a=r.getContext("2d",{willReadFrequently:!0}),o=(a.textBaseline="top",a.font="600 32px Arial",{});return e.forEach(function(e){o[e]=t(a,e,n)}),o}function t(e){var t=i.createElement("script");t.src=e,t.defer=!0,i.head.appendChild(t)}"undefined"!=typeof Promise&&(o="wpEmojiSettingsSupports",s=["flag","emoji"],n.supports={everything:!0,everythingExceptFlag:!0},e=new Promise(function(e){i.addEventListener("DOMContentLoaded",e,{once:!0})}),new Promise(function(t){var n=function(){try{var e=JSON.parse(sessionStorage.getItem(o));if("object"==typeof e&&"number"==typeof e.timestamp&&(new Date).valueOf()<e.timestamp+604800&&"object"==typeof e.supportTests)return e.supportTests}catch(e){}return null}();if(!n){if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&URL.createObjectURL&&"undefined"!=typeof Blob)try{var e="postMessage("+f.toString()+"("+[JSON.stringify(s),u.toString(),p.toString()].join(",")+"));",r=new Blob([e],{type:"text/javascript"}),a=new Worker(URL.createObjectURL(r),{name:"wpTestEmojiSupports"});return void(a.onmessage=function(e){c(n=e.data),a.terminate(),t(n)})}catch(e){}c(n=f(s,u,p))}t(n)}).then(function(e){for(var t in e)n.supports[t]=e[t],n.supports.everything=n.supports.everything&&n.supports[t],"flag"!==t&&(n.supports.everythingExceptFlag=n.supports.everythingExceptFlag&&n.supports[t]);n.supports.everythingExceptFlag=n.supports.everythingExceptFlag&&!n.supports.flag,n.DOMReady=!1,n.readyCallback=function(){n.DOMReady=!0}}).then(function(){return e}).then(function(){var e;n.supports.everything||(n.readyCallback(),(e=n.source||{}).concatemoji?t(e.concatemoji):e.wpemoji&&e.twemoji&&(t(e.twemoji),t(e.wpemoji)))}))}((window,document),window._wpemojiSettings);
+/* ]]> */
+</script>
+<style id='wp-emoji-styles-inline-css' type='text/css'>
+
+	img.wp-smiley, img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+</style>
+<link rel='stylesheet' id='wp-block-library-css' href='../wp-includes/css/dist/block-library/style.min.css?ver=6.8.1' type='text/css' media='all'>
+<style id='classic-theme-styles-inline-css' type='text/css'>
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+</style>
+<style id='global-styles-inline-css' type='text/css'>
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgba(6,147,227,1) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgba(252,185,0,1) 0%,rgba(255,105,0,1) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgba(255,105,0,1) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgba(255, 255, 255, 1), 6px 6px rgba(0, 0, 0, 1);--wp--preset--shadow--crisp: 6px 6px 0px rgba(0, 0, 0, 1);}:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
+:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}
+:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}
+:root :where(.wp-block-pullquote){font-size: 1.5em;line-height: 1.6;}
+</style>
+<link rel="https://api.w.org/" href="../wp-json/index.htm"><link rel="alternate" title="JSON" type="application/json" href="../wp-json/wp/v2/posts/2759"><link rel="EditURI" type="application/rsd+xml" title="RSD" href="../xmlrpc.php?rsd">
+<meta name="generator" content="WordPress 6.8.1">
+<link rel="canonical" href="index.htm">
+<link rel='shortlink' href='index.htm?p=2759'>
+<link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="../wp-json/oembed/1.0/embed-40?url=https%3A%2F%2Fwww.travisluong.com%2Fadvanced-python-using-decorators-argparse-and-inspect-to-build-fastarg-a-command-line-argument-parser-library%2F">
+<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="../wp-json/oembed/1.0/embed-41?url=https%3A%2F%2Fwww.travisluong.com%2Fadvanced-python-using-decorators-argparse-and-inspect-to-build-fastarg-a-command-line-argument-parser-library%2F&#038;format=xml">
+</head>
+
+<body>
+
+<div id="header-container">
+	<div id="header-inner-container">
+		<div id="header">
+			<a href="../index.htm"><img src="../wp-content/themes/travisluong/logo.svg" alt="logo"></a>
+			<div class="screen-reader">Travis Luong</div>
+			<div class="description screen-reader">Full Stack Developer</div>
+		</div>
+		<nav id="main-nav">
+			<div class="menu-main-nav-container"><ul id="menu-main-nav" class="menu"><li id="menu-item-1360" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-home menu-item-1360"><a href="../index.htm">Home</a></li>
+<li id="menu-item-1359" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-1359"><a href="../about/index.htm">About</a></li>
+<li id="menu-item-1342" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-1342"><a href="../portfolio/index.htm">Portfolio</a></li>
+<li id="menu-item-920" class="menu-item menu-item-type-post_type menu-item-object-page current_page_parent menu-item-920"><a href="../blog/index.htm">Blog</a></li>
+<li id="menu-item-971" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-971"><a href="../archives/index.htm">Archives</a></li>
+</ul></div>		</nav>
+	</div>
+</div>
+<div id="page-wrap">
+	<div id="content" class="cfx">
+
+<div id="single">
+      <h1>Advanced Python: Using decorators, argparse, and inspect to build a CLI argument parser library</h1>
+    <div class="date">
+      03.13.2022    </div>
+    
+<p>I would like to announce the initial release of Fastarg, an open source, lightweight argparse wrapper for building CLI tools.</p>
+
+
+
+<p><a href="https://github.com/travisluong/fastarg">https://github.com/travisluong/fastarg</a></p>
+
+
+
+<p><a href="https://pypi.org/project/fastarg/">https://pypi.org/project/fastarg/</a></p>
+
+
+
+<p>There are no dependencies required to run Fastarg, as it is built on Python&#8217;s standard argparse library.</p>
+
+
+
+<p>Fastarg follows a nearly identical API to Typer, another popular library for building CLI applications. Typer was the primary inspiration for Fastarg.</p>
+
+
+
+<p>Fastarg was developed out of pure curiosity. I wanted to understand the magic of the <code>@</code> decorator syntax that was so prevalent in many of the frameworks I used regularly.</p>
+
+
+
+<p>This all led me down the rabbit hole of metaprogramming, introspection, and inevitably building the first prototype of Fastarg.</p>
+
+
+
+<p>In this article, I will go over some of the lessons I learned in that journey. But first, I must give the disclaimer. Use the library and the information provided here at your own risk.</p>
+
+
+
+<h2 class="wp-block-heading">Decorators</h2>
+
+
+
+<p>The first concept I had to <em>wrap</em> my head around was decorators. In Python, functions are first class objects, which means they can be passed as parameters into other functions and wrapped with additional logic.</p>
+
+
+
+<p>For example, a decorator can be created without using the <code>@</code> syntax:</p>
+
+
+
+<pre class="wp-block-code"><code>def deco(func):
+    def inner():
+        print("running inner()")
+        func()
+    return inner
+
+def target():
+    print('running target()')
+
+target = deco(target)
+
+target()</code></pre>
+
+
+
+<p>The above code snippet is essentially the same as this:</p>
+
+
+
+<pre class="wp-block-code"><code>def deco(func):
+    def inner():
+        print("running inner()")
+        func()
+    return inner
+
+@deco
+def target():
+    print('running target()')
+
+target()</code></pre>
+
+
+
+<p>The <code>@deco</code> above the target function is syntactic sugar for <code>target = deco(target</code>). Both code snippets will return the same output:</p>
+
+
+
+<pre class="wp-block-code"><code>running inner()
+running target()</code></pre>
+
+
+
+<p>When we pass <code>target</code> into <code>deco</code>, we are wrapping the <code>target</code> function with the <code>inner</code> function of <code>deco</code> and returning that as a new function. That also creates a closure, but that&#8217;s outside the <em>scope</em> of this article.</p>
+
+
+
+<h2 class="wp-block-heading">argparse</h2>
+
+
+
+<p>argparse is a standard Python library used for building user friendly command line interfaces, however the interface of argparse itself is quite verbose. Here is a sample from the argparse docs:</p>
+
+
+
+<pre class="wp-block-code"><code>import argparse
+
+# create the top-level parser
+parser = argparse.ArgumentParser(prog='PROG')
+parser.add_argument('--foo', action='store_true', help='foo help')
+subparsers = parser.add_subparsers(help='sub-command help')
+# create the parser for the "a" command
+parser_a = subparsers.add_parser('a', help='a help')
+parser_a.add_argument('bar', type=int, help='bar help')
+# create the parser for the "b" command
+parser_b = subparsers.add_parser('b', help='b help')
+parser_b.add_argument('--baz', choices='XYZ', help='baz help')
+subparsers_b = parser_b.add_subparsers(help='parser b sub commands')
+
+parser_c = subparsers_b.add_parser('c', help='c help')
+parser_c.add_argument('qux', type=str, help='qux help')
+
+# parse some argument lists
+args = parser.parse_args()
+print(args)
+args = parser.parse_args()
+print(args)
+</code></pre>
+
+
+
+<p>While this provides a lot out of the box, such as help text, positional argument parsing, and optional argument parsing, it isn&#8217;t so readable. Once you start building non-trivial CLI applications, this can get unwieldy extremely fast.</p>
+
+
+
+<p>However, it does provide the parsing logic and help text generation, which it does exceptionally well. This is a step up from manually parsing arguments with <code>sys.argv</code>. For that reason, I have used argparse as the foundation for Fastarg.</p>
+
+
+
+<h2 class="wp-block-heading">Introspection</h2>
+
+
+
+<p>It is much easier to understand the purpose of a tool when you understand why you need a tool in the first place. So first, I will start with the why.</p>
+
+
+
+<p>The Typer library introduced to me the idea of using function parameters to parse command line arguments. For example:</p>
+
+
+
+<pre class="wp-block-code"><code>import typer
+
+app = typer.Typer()
+
+
+@app.command()
+def hello(name: str):
+    typer.echo(f"Hello {name}")
+
+
+@app.command()
+def goodbye(name: str, formal: bool = False):
+    if formal:
+        typer.echo(f"Goodbye Ms. {name}. Have a good day.")
+    else:
+        typer.echo(f"Bye {name}!")
+
+
+if __name__ == "__main__":
+    app()</code></pre>
+
+
+
+<p>The script could then be executed like so:</p>
+
+
+
+<pre class="wp-block-code"><code>$ python main.py hello Camila
+$ python main.py goodbye --formal Camila</code></pre>
+
+
+
+<p>The <code>hello</code> subcommand takes one positional argument of <code>name</code>. The <code>goodbye</code> subcommand takes a positional argument of name and an optional argument of <code>formal</code>.</p>
+
+
+
+<p>It has always perplexed me as to how it was able to convert the function parameters into argument parsing logic. After a bit of research, I came across another standard Python module called <code>inspect</code>. This module allows you to inspect live objects, such as functions and classes. It contains a very useful method called <code>signature</code>, which allows you to see the signature of a method.</p>
+
+
+
+<p>For example, I can now see exactly the name and type of each of my function parameters:</p>
+
+
+
+<pre class="wp-block-code"><code>from inspect import signature
+
+def cli(func):
+    sig = signature(func)
+    for name, param in sig.parameters.items():
+        print(param.kind, ':', name, '=', param.default)
+        annotation = param.annotation
+        print(annotation)
+
+@cli
+def target(foo: str, bar: int = 1):
+    print(f"foo: {foo} bar: {bar}")</code></pre>
+
+
+
+<p>If you execute the above script, you will see this output:</p>
+
+
+
+<pre class="wp-block-code"><code>POSITIONAL_OR_KEYWORD : foo = &lt;class 'inspect._empty'&gt;
+&lt;class 'str'&gt;
+POSITIONAL_OR_KEYWORD : bar = 1
+&lt;class 'int'&gt;</code></pre>
+
+
+
+<p>Perhaps you can already predict where I am headed with this. Now that you are able to introspect into the details of a function, you can pass that information into argparse to set up your argument parsing logic.</p>
+
+
+
+<h2 class="wp-block-heading">The argparse decorator prototype</h2>
+
+
+
+<p>The code block below is the original prototype of Fastarg. It was developed using the concepts in this article. The general idea is being able to use decorators to enable CLI argument parsing using a concise function parameter syntax.</p>
+
+
+
+<pre class="wp-block-code"><code>import sys
+import inspect
+import argparse
+import functools
+from inspect import signature
+
+parser = argparse.ArgumentParser(prog="prog", description="cli tool")
+subparsers = parser.add_subparsers(help="subparser help")
+commands = &#91;]
+
+def cli(func):
+    global commands
+    commands.append(func.__name__)
+
+    sig = signature(func)
+    parser_a = subparsers.add_parser(func.__name__, help=func.__doc__)
+    for name, param in sig.parameters.items():
+        print(param.kind, ':', name, '=', param.default)
+        annotation = param.annotation
+        if annotation is bool:
+            action = argparse.BooleanOptionalAction
+        else:
+            action = None
+        
+        if param.default is inspect._empty:
+            arg_name = name
+            parser_a.add_argument(arg_name, type=annotation, help=f"type: {annotation.__name__}", default=param.default, action=action)
+        else:
+            arg_name = '--' + name
+            parser_a.add_argument(arg_name, type=annotation, help=f"type: {annotation.__name__}", default=param.default, action=action)
+
+    def wrapped(*args, **kwargs):
+        args = parser.parse_args()
+        ka = dict(args._get_kwargs())
+        func(**ka)
+    return wrapped
+
+@cli
+def hello(name: str):
+    print("hello " + name)
+
+@cli
+def goodbye(name: str, formal: bool = False):
+    if formal:
+        print(f"Goodbye Ms. {name}. Have a good day.")
+    else:
+        print(f"Bye {name}!")
+
+if __name__ == "__main__":
+    if len(sys.argv) &gt; 1 and sys.argv&#91;1] != '-h':
+        a = sys.argv&#91;1]
+        print(a)
+        print(commands)
+        command = a
+        locals()&#91;command]()
+    else:
+        args = parser.parse_args()</code></pre>
+
+
+
+<h2 class="wp-block-heading">Nested subcommands</h2>
+
+
+
+<p>We have achieved a prototype, but we&#8217;re still lacking many key features, such as nested subcommands and the ability to easily separate them into modules.</p>
+
+
+
+<p>For example, we want the ability to do this:</p>
+
+
+
+<p>main.py</p>
+
+
+
+<pre class="wp-block-code"><code>import fastarg
+import commands.todo as todo
+import commands.user as user
+
+app = fastarg.Fastarg(description="productivity app", prog="todo")
+
+@app.command()
+def hello_world(name: str):
+    """hello world"""
+    print("hello " + name)
+
+app.add_fastarg(todo.app, name="todo")
+app.add_fastarg(user.app, name="user")
+
+if __name__ == "__main__":
+    app.run()</code></pre>
+
+
+
+<p>commands/address.py</p>
+
+
+
+<pre class="wp-block-code"><code>import fastarg
+
+app = fastarg.Fastarg(description="address", help="manage addresses")
+
+@app.command()
+def create_address(
+    user_id: int, 
+    address: str, 
+    city: str = fastarg.Option("", help="city (e.g. Seattle)"), 
+    state: str = fastarg.Option("", help="state (e.g. WA)"), 
+    zip: str = fastarg.Option("", help="zip")
+    ):
+    """create address for user"""
+    print(f"creating address for user {user_id}")
+    print(f"{address} {city} {state} {zip}")</code></pre>
+
+
+
+<p>commands/todo.py</p>
+
+
+
+<pre class="wp-block-code"><code>import fastarg
+
+app = fastarg.Fastarg(description="to do", help="manage todos")
+
+@app.command()
+def create_todo(title: str, completed: bool = False):
+    """create a todo"""
+    print(f"create todo: {title} - {completed}")
+
+@app.command()
+def update_todo(
+    id: int = fastarg.Argument(help="the primary key of todo"), 
+    completed: bool = fastarg.Option(False, help="completed status")
+    ):
+    """update a todo"""
+    print(f"update todo: {id} - {completed}")</code></pre>
+
+
+
+<p>commands/user.py</p>
+
+
+
+<pre class="wp-block-code"><code>import fastarg
+import commands.address as address
+
+app = fastarg.Fastarg(description="user", help="manage users")
+
+@app.command()
+def create_user(email: str, password: str, gold: float):
+    """create a user"""
+    print(f"creating {email}/{password} with {gold} gold")
+
+@app.command()
+def delete_user(email: str):
+    """delete a user"""
+    print(f"deleting user {email}")
+
+app.add_fastarg(address.app, name="address")</code></pre>
+
+
+
+<p>The ability to easily create arbitrarily large trees of subcommands is what made Typer such a great library for building CLI tools. I wanted to replicate that functionality for Fastarg.</p>
+
+
+
+<h2 class="wp-block-heading">Data structures</h2>
+
+
+
+<h3 class="wp-block-heading">Tree</h3>
+
+
+
+<p>Achieving the nested subcommand feature requires storing each Fastarg object into a tree-like structure.</p>
+
+
+
+<p>The tree structure from the above code would look something like this:</p>
+
+
+
+<ul class="wp-block-list"><li>Fastarg(prog=&#8221;todo&#8221;)<ul><li>commands<ul><li>hello_world</li></ul></li><li>fastargs<ul><li>Fastarg(name=&#8221;todo&#8221;)<ul><li>commands<ul><li>create_todo</li><li>update_todo</li></ul></li></ul></li><li>Fastarg(name=&#8221;user&#8221;)<ul><li>commands<ul><li>create_user</li><li>update_user</li></ul></li><li>fastargs<ul><li>Fastarg(name=&#8221;address&#8221;)<ul><li>commands:<ul><li>create_address</li></ul></li></ul></li></ul></li></ul></li></ul></li></ul></li></ul>
+
+
+
+<h3 class="wp-block-heading">Queue</h3>
+
+
+
+<p>When we parse the arguments of a command which looks like this:</p>
+
+
+
+<pre class="wp-block-code"><code>python3 main.py user address create_address 123 "456 main st" --city bellevue --state wa --zip 98004</code></pre>
+
+
+
+<p>We must store the arguments in a queue and search the entire tree for the correct subcommand to invoke. For example, we first search for <code>user</code>. We search the root Fastarg to find a Fastarg object named <code>user</code> and then recursively search both its Fastarg objects and commands for the next argument which is <code>address</code>. We continue traversing the tree until we find a subcommand that matches. In this case, it is the <code>create_address</code> subcommand, which is invoked.</p>
+
+
+
+<p>Here is the recursive code snippet taken straight from the source code of Fastarg:</p>
+
+
+
+<pre class="wp-block-code"><code>def run(self):
+    # recursively parse all child fastargs
+
+    # if root fastarg, then generate the root parser object
+    self.parser = argparse.ArgumentParser(prog=self.prog, description=self.description)
+
+    # after root is generated, traverse tree of fastargs
+    self.traverse_fastargs(self)
+
+    # finally, parse the arguments
+    args = self.parser.parse_args()
+
+    argqueue = sys.argv&#91;1:]
+
+    # traverse tree of fastargs for the subparser or command to invoke
+    self.search_to_invoke(self, argqueue, args)
+
+def search_to_invoke(self, fastarg, argqueue, commandargs):
+    arg = None
+    if len(argqueue) &gt; 0:
+        arg = argqueue.pop(0)
+
+    if not arg:
+        return
+
+    # search fastargs for name of current sys argv
+    for cfastarg in fastarg.fastargs:
+        if cfastarg.name == arg:
+            # if match, recurse on the fastarg with same name
+            self.search_to_invoke(cfastarg, argqueue, commandargs)
+            return
+
+
+    # if no match, search commands for current sys argv
+    for command in fastarg.commands:
+        if command.get_name() == arg:
+            # if found, invoke the function
+            ka = dict(commandargs._get_kwargs())
+            command.function(**ka)</code></pre>
+
+
+
+<h2 class="wp-block-heading">Unpacking argument list</h2>
+
+
+
+<p>The double star aka double splat aka **-operator is used in the above code to pass a dictionary of key value pairs into the stored function as keyword arguments.</p>
+
+
+
+<p>We get the arguments from argparse from this line <code><meta charset="utf-8">ka = dict(commandargs._get_kwargs())</code> and pass them into the function using <code>command.function(**ka)</code>.</p>
+
+
+
+<p>The <code>command</code> is referencing a Fastarg <code>Command</code> object. Check out the <a href="https://github.com/travisluong/fastarg">source code</a> for more context.</p>
+
+
+
+<h2 class="wp-block-heading">Help Text</h2>
+
+
+
+<h3 class="wp-block-heading">Arguments and Options</h3>
+
+
+
+<p>One of Typer&#8217;s other great features I wanted to copy was the ability to add help text to arguments via a default parameter.</p>
+
+
+
+<p>For example:</p>
+
+
+
+<pre class="wp-block-code"><code><meta charset="utf-8">@app.command()
+def update_todo(
+    id: int = fastarg.Argument(help="the primary key of todo"), 
+    completed: bool = fastarg.Option(False, help="completed status")
+    ):
+    """update a todo"""
+    print(f"update todo: {id} - {completed}")</code></pre>
+
+
+
+<p>Running this:</p>
+
+
+
+<pre class="wp-block-code"><code>$ python main.py todo update_todo -h</code></pre>
+
+
+
+<p>Should give us this help text:</p>
+
+
+
+<pre class="wp-block-code"><code>usage: todo todo update_todo &#91;-h] &#91;--completed | --no-completed] id
+
+positional arguments:
+  id                    &#91;int] the primary key of todo
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --completed, --no-completed
+                        &#91;bool] completed status (default: False)</code></pre>
+
+
+
+<h3 class="wp-block-heading">Subparser descriptions</h3>
+
+
+
+<p>Running this:</p>
+
+
+
+<pre class="wp-block-code"><code>$ python main.py todo -h</code></pre>
+
+
+
+<p>Should show this:</p>
+
+
+
+<pre class="wp-block-code"><code>usage: todo todo &#91;-h] {create_todo,update_todo} ...
+
+positional arguments:
+  {create_todo,update_todo}
+    create_todo         create a todo
+    update_todo         update a todo
+
+optional arguments:
+  -h, --help            show this help message and exit</code></pre>
+
+
+
+<p>The implementation for adding help text to arguments and subparsers was fairly straightforward as it involved defining an <code>Argument</code> class and <code>Option</code> class. Then we store the help text into these instances and pass them into the right argparse parameters during the <code>traverse_fastargs</code> method call which constructs the entire Fastarg tree.</p>
+
+
+
+<h2 class="wp-block-heading">Python Packaging</h2>
+
+
+
+<p>The last step in building the library was packaging it and publishing it to PyPI. I recommend following the <a href="https://packaging.python.org/en/latest/tutorials/packaging-projects/">official tutorial</a> as-is before attempting to package your own library. Making sure the module is properly exported can be tricky.</p>
+
+
+
+<p>Here is a tip:</p>
+
+
+
+<p>src/fastarg/__init__.py</p>
+
+
+
+<pre class="wp-block-code"><code>from .main import Fastarg
+from .main import Argument
+from .main import Option</code></pre>
+
+
+
+<p>In <code>__init__.py</code> import the classes from the main module <code>src/fastarg/main.py</code>. This will make the Fastarg classes available from the fastarg package. Yes, I did look at the Typer source code to figure this part out. I suppose that is the beauty of open source.</p>
+
+
+
+<p>Once a package is uploaded to PyPI, anyone will be able to install it into any Python project.</p>
+
+
+
+<pre class="wp-block-code"><code>pip install fastarg</code></pre>
+
+
+
+<h2 class="wp-block-heading">Conclusion</h2>
+
+
+
+<p>It was a lot of fun working on this open-source project. It was a great learning opportunity.</p>
+
+
+
+<p>If you need a lightweight argument parser with virtually no other dependencies, then give Fastarg a try.</p>
+
+
+
+<p>Check out the completed project on GitHub and PyPI:</p>
+
+
+
+<p><a href="https://github.com/travisluong/fastarg">https://github.com/travisluong/fastarg</a></p>
+
+
+
+<p><a href="https://pypi.org/project/fastarg/">https://pypi.org/project/fastarg/</a></p>
+
+
+
+<p>Hope you found this content useful.</p>
+
+
+
+<p>Thanks for reading.</p>
+
+
+
+<h2 class="wp-block-heading">References</h2>
+
+
+
+<ol class="wp-block-list"><li>Packaging python projects. <a href="https://packaging.python.org/en/latest/tutorials/packaging-projects/">https://packaging.python.org/en/latest/tutorials/packaging-projects/</a>.</li><li>Code structure. <a href="https://docs.python-guide.org/writing/structure/">https://docs.python-guide.org/writing/structure/</a>.</li><li>Typer. <a href="https://github.com/tiangolo/typer">https://github.com/tiangolo/typer</a>.</li><li>Python decorators. <a href="https://realpython.com/primer-on-python-decorators/">https://realpython.com/primer-on-python-decorators/</a>.</li><li>Fluent Python: Clear, Concise, and Effective Programming. <a href="https://github.com/fluentpython">https://github.com/fluentpython</a>.</li><li>argparse. <a href="https://docs.python.org/3/library/argparse.html">https://docs.python.org/3/library/argparse.html</a>.</li><li>Python inspect. <a href="https://docs.python.org/3/library/inspect.html">https://docs.python.org/3/library/inspect.html</a>.</li><li>Unpacking argument lists. <a href="https://docs.python.org/3/tutorial/controlflow.html#unpacking-argument-lists">https://docs.python.org/3/tutorial/controlflow.html#unpacking-argument-lists</a></li></ol>
+
+
+
+<p></p>
+    <div class="navigation-single cfx">
+      <div class="prev-post cfx">Previous: <a href="../fastapi-vs-fastify-vs-spring-boot-vs-gin-benchmark/index.htm" rel="prev">FastAPI vs. Fastify vs. Spring Boot vs. Gin Benchmark</a></div>
+      <div class="next-post cfx">Next: <a href="../shadriz-full-stack-typescript-automation-inspired-by-ruby-on-rails/index.htm" rel="next">shadriz &#8211; Full Stack TypeScript Automation Inspired by Ruby on Rails</a></div>
+    </div>
+      
+</div>
+
+</div> 
+<div id="footer">
+	<div class="footer-section">
+	<div class="menu-footer-column-1-container"><ul id="menu-footer-column-1" class="menu"><li id="menu-item-2905" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-2905"><a href="https://www.fullstackbook.com/">Full Stack Book</a></li>
+<li id="menu-item-2907" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-2907"><a href="https://www.youtube.com/@fullstackbook">YouTube</a></li>
+<li id="menu-item-2906" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-2906"><a href="https://www.udemy.com/user/travis-luong/">Udemy</a></li>
+<li id="menu-item-2935" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-2935"><a href="https://linktr.ee/travisluong">Linktree</a></li>
+</ul></div>	</div>
+
+	<div class="footer-section">
+	<div class="menu-footer-column-2-container"><ul id="menu-footer-column-2" class="menu"><li id="menu-item-2908" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-2908"><a href="https://github.com/travisluong">GitHub</a></li>
+<li id="menu-item-2909" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-2909"><a href="https://leetcode.com/u/travisluong/">LeetCode</a></li>
+<li id="menu-item-2910" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-2910"><a href="https://stackoverflow.com/users/1909628/travisluong">Stack Overflow</a></li>
+<li id="menu-item-2936" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-2936"><a href="https://www.deetcode.com/">DeetCode</a></li>
+</ul></div>	</div>
+
+	<div class="footer-section">
+	<div class="menu-footer-column-3-container"><ul id="menu-footer-column-3" class="menu"><li id="menu-item-2911" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-2911"><a href="https://www.linkedin.com/in/travisluong">LinkedIn</a></li>
+<li id="menu-item-2912" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-2912"><a href="https://x.com/TravisLuong">Twitter</a></li>
+<li id="menu-item-2937" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-2937"><a href="https://www.instagram.com/travis.luong">Instagram</a></li>
+<li id="menu-item-2913" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-2913"><a href="https://tr.ee/rLiMQNbrvp">Contact</a></li>
+</ul></div>	</div>
+</div>
+<div id="footer-copyright">
+	<p>&copy; 2011 - 2025 Travis Luong</p>
+</div>
+
+</div>
+<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"\/*"},{"not":{"href_matches":["\/wp-*.php","\/wp-admin\/*","\/wp-content\/uploads\/*","\/wp-content\/*","\/wp-content\/plugins\/*","\/wp-content\/themes\/travisluong\/*","\/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+
+</body>
+</html>

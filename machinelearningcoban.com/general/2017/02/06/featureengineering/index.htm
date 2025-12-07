@@ -1,0 +1,1132 @@
+﻿<!DOCTYPE html>
+<html>
+<head prefix="og: http://ogp.me/ns# fb: http://ogp.me/ns/fb# article: http://ogp.me/ns/article#">
+<meta charset="utf-8">
+<meta http-equiv='X-UA-Compatible' content='IE=edge'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0'>
+<title>Machine Learning cơ bản</title>
+  <link rel="stylesheet" href="../../../../../bootstrap/3.3.7/css/bootstrap.min.css">
+  <script src="../../../../../ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+  <script src="../../../../../bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <link href="../../../../../css?family=Open+Sans+Condensed:300" rel="stylesheet">
+  <!-- <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> -->
+  <link href="../../../../../css-1?family=Roboto|Source+Sans+Pro" rel="stylesheet">
+  <link href="../../../../../css-2?family=Ubuntu" rel="stylesheet">
+  <link href="../../../../../css-3?family=Fira+Sans" rel="stylesheet">
+
+<!-- Include CSS SCSS -->
+
+   <link rel="stylesheet" type="text/css" href="../../../../../style/post.css">
+   <link rel="stylesheet" type="text/css" href="../../../../../css%20%281%29/monokai.css">
+   <link rel="stylesheet" type="text/css" href="../../../../../css%20%281%29/mystyle.css">
+   <!-- <link rel="stylesheet" type="text/css" href="/css/github.css" /> -->
+
+
+<title>Bài 11: Giới thiệu về Feature Engineering</title>
+<!-- <script>
+var pageProperties = {
+    
+    category: "General",
+    
+    url: "/general/2017/02/06/featureengineering/",
+    title: "Bài 11: Giới thiệu về Feature Engineering",
+    scripts: [
+        
+    ],
+};
+
+</script>
+<script src="/scripts/modules.js" async></script>
+ -->
+
+<link rel="icon" type="image/png" href="../../../../../tiepvupsu/tiepvupsu.github.io/master/assets/latex/new_logo9.png" sizes="32x32">
+<link rel="canonical" href="index.htm">
+<meta name="author" content="Tiep Vu ">
+
+
+   <meta property="og:title" content="Bài 11: Giới thiệu về Feature Engineering">
+   <meta property="og:site_name" content="Tiep Vu's blog">
+   <meta property="og:url" content="https://machinelearningcoban.com/general/2017/02/06/featureengineering/">
+   <meta property="og:description" content="">
+   
+   <meta property="og:type" content="article">
+   <meta property="article:published_time" content="2017-02-06">
+   
+
+   <meta property="article:author" content="Tiep Vu">
+   <meta property="article:section" content="General">
+   
+      <meta property="article:tag" content="General">
+   
+      <meta property="article:tag" content="Feature-extraction">
+   
+
+
+<link rel="alternate" type="application/atom+xml" title="Tiep Vu's blog - Atom feed" href="../../../../../feed.xml">
+
+
+
+<!-- Google Analytics -->
+
+<script>
+(function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+(i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+})(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+ga('create', 'UA-89509207-1', 'auto');
+// ga('send', 'pageview');
+ga('send', 'pageview', {
+'page': '/general/2017/02/06/featureengineering/',
+'title': 'Bài 11: Giới thiệu về Feature Engineering'
+});
+</script>
+
+
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KTCD8BX');</script>
+<!-- End Google Tag Manager -->
+</head>
+
+<body>
+	<div id="fb-root"></div>
+<script>(function(d, s, id) {
+  var js, fjs = d.getElementsByTagName(s)[0];
+  if (d.getElementById(id)) return;
+  js = d.createElement(s); js.id = id;
+  js.src = "//connect.facebook.net/en_US/sdk.js#xfbml=1&version=v2.9";
+  fjs.parentNode.insertBefore(js, fjs);
+}(document, 'script', 'facebook-jssdk'));</script>
+    <br>
+    <div class="container">
+      	<div class="row">
+	        <div class="col-md-2 hidden-xs hidden-sm">
+	          	<a href="../../../../../index.htm">
+            <!-- <img width="80%" src="/images/logo.svg" /> -->
+            <!-- <img width="100%" src="/images/logoTet.png" /> -->
+            <!-- <img width="100%" src="/images/logo2.png" /> -->
+            <!-- <img width="100%" style="padding-bottom: 3mm;" src="/images/logo_new.png" /> </a> -->
+            <img width="100%" style="padding-bottom: 3mm;" src="../../../../../assets/latex/new_logo92.png"> </a>
+          <!-- <img width="100%" style="padding-bottom: 3mm;" src="/assets/latex/new_logo2_rau.png" /> </a> -->
+
+            <br>
+            <a href="../../../../../buymeacoffee/index.htm">
+            <img width="100%" style="padding-bottom: 3mm;" src="../../../../../images/Buymeacoffee_blue.png">
+
+            <br>
+            <a href="../../../../../ebook/index.htm">
+            <img width="100%" style="padding-bottom: 3mm;" src="../../../../../images/ebook_logo.png">
+
+
+            <!-- <script type='text/javascript' src='https://ko-fi.com/widgets/widget_2.js'></script><script type='text/javascript'>kofiwidget2.init('Buy Me a Coffee', '#074B80', 
+            'A40822MV');kofiwidget2.draw();</script>  --><!-- 
+            <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_top">
+            <input type="hidden" name="cmd" value="_donations">
+            <input type="hidden" name="business" value="vuhuutiep@gmail.com">
+            <input type="hidden" name="lc" value="US">
+            <input type="hidden" name="item_name" value="I find machinelearningcoban.com helpful. I'd like to buy Tiep Vu a coffee ^^. (Thank you so much for your support.)">
+            <input type="hidden" name="no_note" value="0">
+            <input type="hidden" name="currency_code" value="USD">
+            <input type="hidden" name="bn" value="PP-DonationsBF:Buymeacoffee.png:NonHostedGuest">
+            <input type="image" src="/images/Buymeacoffee_blue.png" border="0" style="padding-bottom: -9mm;" width = 100% name="submit" alt="PayPal - The safer, easier way to pay online!">
+            </form> -->
+
+            <!-- <script type='text/javascript' src='https://ko-fi.com/widgets/widget_2.js'></script><script type='text/javascript'>kofiwidget2.init('Buy Me a Coffee', '#805007', 'A40822MV');kofiwidget2.draw();</script>  -->
+
+          </a>
+
+          <!-- Google search -->
+         <!--  <table border="0">
+          <div id = "top-widget" style="width: 292px; margin-left: -13.5px; margin-top: -10px; margin-bottom: -15px;">
+         <script>
+           (function() {
+             var cx = '012053542614118746585:ktgei4l2oek';
+             var gcse = document.createElement('script');
+             gcse.type = 'text/javascript';
+             gcse.async = true;
+             gcse.src = 'https://cse.google.com/cse.js?cx=' + cx;
+             var s = document.getElementsByTagName('script')[0];
+             s.parentNode.insertBefore(gcse, s);
+           })();
+         </script>
+         <gcse:search></gcse:search>
+          </div>
+          </table> -->
+
+          <!-- <nav>
+          
+            <div class="header">Popular</div>
+            <ul>
+              <li> (**): > 10k views</li>
+              <li> (*) : > 5k views</li>
+            </ul>
+          </nav> -->
+          
+
+          
+          <nav>
+          
+            <div class="header">Latest by category</div>
+            <ul>
+              
+                
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="../../../../../2017/06/22/qns1/index.htm">Q1. Quick Notes 1</a></li>
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="../../../../../2017/03/04/overfitting/index.htm">15. Overfitting</a></li>
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="index.htm">11. Feature Engineering</a></li>
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="../../../../../2016/12/27/categories/index.htm">2. Phân nhóm các thuật toán Machine Learning</a></li>
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="../../../../../2016/12/26/introduce/index.htm">1. Giới thiệu về Machine Learning</a></li>
+                  
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+            </ul>
+          </nav>
+          
+
+
+
+          <nav>
+            <div class="header">Latest</div>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../lifesofar2/index.htm">Con đường học PhD của tôi</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2018/10/03/conv2d.html">37. Tích chập hai chiều</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2018/09/11/forum/index.htm">Diễn đàn</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2018/07/06/deeplearning/index.htm">36. Keras</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2018/06/22/deeplearning/index.htm">35. Lược sử Deep Learning</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2018/03/22/phuonghoagiang/index.htm">Con đường học Khoa học dữ liệu của một sinh viên Kinh tế</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2018/01/14/id3/index.htm">34. Decision Trees (1): ID3</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/08/31/evaluation/index.htm">33. Đánh giá hệ thống phân lớp</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/10/20/fundaml_vectors/index.htm">FundaML 3: Các mảng ngẫu nhiên</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/10/20/fundaml_matrices/index.htm">FundaML 2: Ma trận</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/10/12/fundaml_vectors/index.htm">FundaML 1: Mảng một chiều</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/09/24/fundaml/index.htm">FundaML.com</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/08/08/nbc/index.htm">32. Naive Bayes Classifier</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/08/05/phdlife/index.htm">Viết và nhận xét các bài báo khoa học</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/07/17/mlemap/index.htm">31. Maximum Likelihood và Maximum A Posteriori</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../lifesofar/index.htm">Con đường học Toán của tôi</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/07/09/prob/index.htm">30. Ôn tập Xác Suất</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/07/02/tl/index.htm">Q2. Transfer Learning</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/06/30/lda/index.htm">29. Linear Discriminant Analysis</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/06/22/qns1/index.htm">Q1. Quick Notes 1</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/06/21/pca2/index.htm">28. Principal Component Analysis (2/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/06/15/pca/index.htm">27. Principal Component Analysis (1/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/06/07/svd/index.htm">26. Singular Value Decomposition</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/05/31/matrixfactorization/index.htm">25. Matrix Factorization Collaborative Filtering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/05/24/collaborativefiltering/index.htm">24. Neighborhood-Based Collaborative Filtering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/05/17/contentbasedrecommendersys/index.htm">23. Content-based Recommendation Systems</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/04/28/multiclasssmv/index.htm">22. Multi-class SVM</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/04/22/kernelsmv/index.htm">21. Kernel SVM</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/04/13/softmarginsmv/index.htm">20. Soft Margin SVM</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/04/09/smv/index.htm">19. Support Vector Machine</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/04/02/duality/index.htm">18. Duality</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/03/19/convexopt/index.htm">17. Convex Optimization Problems</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/03/12/convexity/index.htm">16. Convex sets và convex functions</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/03/04/overfitting/index.htm">15. Overfitting</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/02/24/mlp/index.htm">14. Multi-layer Perceptron và Backpropagation</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/02/17/softmax/index.htm">13. Softmax Regression</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/02/11/binaryclassifiers/index.htm">12. Binary Classifiers</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="index.htm">11. Feature Engineering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/02/02/howdoIcreatethisblog/index.htm"></a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/01/27/logisticregression/index.htm">10. Logistic Regression</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/01/21/perceptron/index.htm">9. Perceptron Learning Algorithm</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/01/16/gradientdescent2/index.htm">8. Gradient Descent (2/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/01/12/gradientdescent/index.htm">7. Gradient Descent (1/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/01/08/knn/index.htm">6. K-nearest neighbors</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/01/04/kmeans2/index.htm">5. K-means Clustering - Applications</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2017/01/01/kmeans/index.htm">4. K-means Clustering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2016/12/28/linearregression/index.htm">3. Linear Regression</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2016/12/27/categories/index.htm">2. Phân nhóm các thuật toán Machine Learning</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../../2016/12/26/introduce/index.htm">1. Giới thiệu về Machine Learning</a></li>
+              
+            
+          </nav>
+
+          
+          
+          <!-- <img style = "transform: scaleX(1); width:100%; margin-left:00px;position: absolute;" src = "/images/mai.jpg"> -->
+         
+         <!--   
+            <nav>
+              <div class="header">Previous by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #074B80;" href="/2017/02/02/howdoIcreatethisblog/">Blog và các bài viết được tạo như thế nào</a></li>
+              </ul>
+            </nav>
+           
+           
+            <nav>
+              <div class="header">Next by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #074B80;" href="/2017/02/11/binaryclassifiers/">Bài 12: Binary Classifiers cho các bài toán Classification</a></li>
+              </ul>
+            </nav>
+            -->
+		       
+	        </div>
+	        <div class="col-md-8 col-xs-12" style="z-index: 1">
+	        	 <!-- <br> -->
+ <nav class="navbar navbar-inverse" style="background-color: #074B80">
+  <div class="container-fluid">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#myNavbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span> 
+      </button>
+      <a class="navbar-brand" href="../../../../../index.htm"><span style="color: #fff">Machine Learning cơ bản</span></a>
+        <!-- <form class="navbar-form navbar-left" role="search">
+            <div class="form-group" align="right">
+                <input type="text" class="form-control" placeholder="Search">
+            </div>
+            <button type="submit" class="btn btn-default">
+                <span></span>
+            </button>
+        </form> -->
+        
+
+
+    </div>
+    <div class="collapse navbar-collapse navbar-right" id="myNavbar">
+      <ul class="nav navbar-nav">
+        <li><a href="../../../../../about/index.htm"><span style="color: #fff"> About</span></a></li>
+        <li><a href="../../../../../index/index.htm"><span style="color: #fff">Index</span></a></li>
+        <li><a href="../../../../../tags/index.htm"><span style="color: #fff">Tags</span></a></li>
+        <li><a href="../../../../../categories/index.htm"><span style="color: #fff">Categories</span></a></li>
+        <li><a href="../../../../../archive/index.htm"><span style="color: #fff">Archive</span></a></li>
+        <li><a href="../../../../../math/index.htm"><span style="color: #fff">Math</span></a></li>
+        <!-- <li><a href="https://docs.google.com/forms/d/e/1FAIpQLScq3GkxM1I2fDevR7gth-O9QqxM7grf4AFc0WT1hFORv4flaw/viewform"><span style = "color: #fff">Survey</span></a></li> -->
+        <li><a href="../../../../../copyrights/index.htm"><span style="color: #fff">Copyrights</span></a></li>
+        <!-- <li><a href="/faqs/"><span style = "color: #fff">FAQs</span></a></li> -->
+        <li><a href="../../../../../ebook/index.htm"><span style="color: #fff">ebook</span></a></li>
+        <li><a href="../../../../../search/index.htm"><span style="color: #fff">Search</span></a></li>
+        <!-- <li><a href="https://github.com/tiepvupsu/tiepvupsu.github.io/blob/master/assets/latex/book.pdf"><span style = "color: #fff">Book</span></a></li> -->
+        <!-- <li><a href="https://www.facebook.com/groups/257768141347267/"><span style = "color: #fff">Forum</span></a></li> -->
+        <!-- <li><a href="/subscribe/">Subscribe</a></li> -->
+
+        <li> 
+      </li></ul>
+    </div>
+  </div>
+</nav>
+
+	            <!-- <div class = "row"> -->
+   <!-- <div class = "col-xs-12 hidden-md hidden-lg"> -->
+      <!-- previous and next posts -->
+      <div class="PageNavigation">
+         
+            <a class="prev" style="color: #074B80;" href="../../../../../2017/02/02/howdoIcreatethisblog/index.htm">&laquo; Blog và các bài viết được tạo như thế nào</a>
+         <!-- <hr> -->
+         
+         
+            <a class="next" style="float: right; color: #074B80;" href="../../../../../2017/02/11/binaryclassifiers/index.htm">Bài 12: Binary Classifiers cho các bài toán Classification &raquo;</a>
+         <hr>
+         
+      </div>
+  <!-- </div> -->
+<!-- </div> -->
+<h1 itemprop="name" class="post-title">Bài 11: Giới thiệu về Feature Engineering</h1>
+
+
+<ul class="tags">
+   
+      <a href="../../../../../tags/index.htm#General" class="tag">General</a>
+   
+      <a href="../../../../../tags/index.htm#Feature-extraction" class="tag">Feature-extraction</a>
+   
+</ul>
+
+
+
+<span class="post-date" style="color: gray; font-style: italic;">Feb 6, 2017
+            </span>
+<!-- Main content -->
+<br>
+<br>
+
+
+
+<div itemprop="articleBody">
+   <p><strong>Trong trang này:</strong></p>
+
+<!-- MarkdownTOC -->
+
+<ul>
+  <li><a href="#-gioi-thieu">1. Giới thiệu</a></li>
+  <li><a href="#-mo-hinh-chung-cho-cac-bai-toan-machine-learning">2. Mô hình chung cho các bài toán Machine Learning</a>
+    <ul>
+      <li><a href="#training-phase">TRAINING PHASE</a>
+        <ul>
+          <li><a href="#feature-extractor">Feature Extractor</a></li>
+          <li><a href="#main-algorithms">Main Algorithms</a></li>
+        </ul>
+      </li>
+      <li><a href="#testing-phase">TESTING PHASE</a></li>
+    </ul>
+  </li>
+  <li><a href="#-mot-so-vi-du-ve-feature-engineering">3. Một số ví dụ về Feature Engineering</a>
+    <ul>
+      <li><a href="#truc-tiep-lay-raw-data">Trực tiếp lấy raw data</a></li>
+      <li><a href="#feature-selection">Feature selection</a></li>
+      <li><a href="#dimensionality-reduction">Dimensionality reduction</a></li>
+      <li><a href="#bag-of-words">Bag-of-words</a></li>
+      <li><a href="#bag-of-words-trong-computer-vision">Bag-of-Words trong Computer Vision</a></li>
+      <li><a href="#feature-scaling-and-normalization">Feature Scaling and Normalization</a>
+        <ul>
+          <li><a href="#rescaling">Rescaling</a></li>
+          <li><a href="#standardization">Standardization</a></li>
+          <li><a href="#scaling-to-unit-length">Scaling to unit length</a></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li><a href="#-thao-luan">4. Thảo luận</a></li>
+  <li><a href="#-tai-lieu-tham-khao">5. Tài liệu tham khảo</a></li>
+</ul>
+
+<!-- /MarkdownTOC -->
+
+<p><a name="-gioi-thieu"></a></p>
+
+<h2 id="1-giới-thiệu">1. Giới thiệu</h2>
+
+<p>Cho tới lúc này, tôi đã trình bày 5 thuật toán Machine Learning cơ bản: <a href="../../../../../2016/12/28/linearregression/index.htm">Linear Regression</a>, <a href="../../../../../2017/01/01/kmeans/index.htm">K-means Clusterning</a>, <a href="../../../../../2017/01/08/knn/index.htm">K-nearest neighbors</a>, <a href="../../../../../2017/01/21/perceptron/index.htm">Perceptron Learning Algorithm</a> và <a href="../../../../../2017/01/27/logisticregression/index.htm">Logistic Regression</a>. Trong tất cả các thuật toán này, tôi đều giả sử các điểm dữ liệu được biểu diễn bằng các vector, được gọi là <em>feature vector</em> hay <em>vector đặc trưng</em>, có độ dài bằng nhau, và cùng là vector cột hoặc vector hàng. Tuy nhiên, trong các bài toán thực tế, mọi chuyện không được tốt đẹp như vậy!</p>
+
+<p>Với các bài toán về Computer Vision, các bức ảnh là các ma trận có kích thước khác nhau. Thậm chí để nhận dạng vật thể trong ảnh, ta cần thêm một bước nữa là <em>object detection</em>, tức là tìm cái khung chứa vật thể chúng ta cần dự đoán. Ví dụ, trong bài toán nhận dạng khuôn mặt, chúng ta cần tìm được vị trí các khuôn mặt trong ảnh và <em>crop</em> các khuôn mặt đó trước khi làm các bước tiếp theo. Ngay cả khi đã xác định được các khung chứa các khuôn mặt (và có thể resize các khung đó về cùng một kích thước), ta vẫn phải làm rất nhiều việc nữa vì hình ảnh của khuôn mặt còn phụ thưộc vào góc chụp, ánh sáng, … và rất nhiều yếu tố khác nữa.</p>
+
+<p>Các bài toán NLP (Natural Language Processing - Xử lý ngôn ngữ tự nhiên) cũng có khó khăn tương tự khi độ dài của các văn bản là khác nhau, thậm chí có những từ rất hiếm gặp hoặc không có trong từ điển. Cũng có khi thêm một vài từ vào văn bản mà nội dung của văn bản không đổi hoặc hoàn toàn mang nghĩa ngược lại. Hoặc cùng là một câu nói nhưng tốc độ, âm giọng của mỗi người là khác nhau, thậm chí của cùng một người nhưng lúc ốm lúc khỏe cũng khác nhau.</p>
+
+<p>Khi làm việc với các bài toán Machine Learning thực tế, nhìn chung chúng ta chỉ có được dữ liệu thô (raw) chưa qua chỉnh sửa, chọn lọc. Chúng ta cần phải tìm một phép biến đổi để loại ra những dữ liệu nhiễu (noise), và để đưa dữ liệu thô với số chiều khác nhau về cùng một chuẩn (cùng là các vector hoặc ma trận). Dữ liệu chuẩn mới này phải đảm bảo giữ được những thông tin đặc trưng (features) cho dữ liệu thô ban đầu. Không những thế, tùy vào từng bài toán, ta cần <em>thiết kế</em> những phép biến đổi để có những features phù hợp. Quá trình quan trọng này được gọi là <em>Feature Extraction</em>, hoặc <em>Feature Engineering</em>, một số tài liệu tiếng Việt gọi nó là <em>trích chọn đặc trưng</em>.</p>
+
+<p>Tôi xin trích một câu nói của thầy Andrew Ng và xin phép thêm không dịch ra tiếng Việt (Nguồn <a href="https://en.wikipedia.org/wiki/Feature_engineering">Feature Engineering - wiki</a>):</p>
+
+<blockquote>
+  <p>Coming up with features is difficult, time-consuming, requires expert knowledge. “Applied machine learning” is basically feature engineering.</p>
+</blockquote>
+
+<p>Để giúp các bạn có cái nhìn tổng quan hơn, trong phần tiếp theo tôi xin đặt bước Feature Engineering này trong một bức tranh lớn hơn.</p>
+
+<p><a name="-mo-hinh-chung-cho-cac-bai-toan-machine-learning"></a></p>
+
+<h2 id="2-mô-hình-chung-cho-các-bài-toán-machine-learning">2. Mô hình chung cho các bài toán Machine Learning</h2>
+<p>Phần lớn các bài toán Machine Learning có thể được thể hiện trong hình vẽ dưới đây:</p>
+
+<div class="imgcap">
+<img src="../../../../../assets/FeatureEngineering/ML_models.png" align="center" width="800">
+<div class="thecap">Hình 1: Mô hình chung cho các bài toán Machine Learning.</div>
+</div>
+
+<p>Có hai phases lớn là Training phase và Testing phase. Xin nhắc lại là với các bài toán Supervised learning, ta có các cặp dữ liệu (<em>input, output</em>), với các bài toán Unsupervised learing, ta chỉ có <em>input</em> mà thôi.</p>
+
+<p><a name="training-phase"></a></p>
+
+<h3 id="training-phase">TRAINING PHASE</h3>
+<p>Có hai khối có nền màu xanh lục chúng ta cần phải thiết kế:</p>
+
+<p><a name="feature-extractor"></a></p>
+
+<h4 id="feature-extractor">Feature Extractor</h4>
+<p><strong>ĐẦU RA</strong></p>
+
+<p>Tôi xin đề cập đầu ra của khối này trước vì mục đích của Feature Engineering là tạo ra một Feature Extractor biến dữ liệu thô ban đầu thành dữ liệu phù hợp với từng mục đích khác nhau.</p>
+
+<p><strong>ĐẦU VÀO</strong></p>
+
+<ul>
+  <li>
+    <p><strong><em>raw training input</em></strong>. Raw input là tất cả các thông tin ta biết về dữ liệu. Ví dụ: với ảnh thì là giá trị của từng pixel; với văn bản thì là từng từ, từng câu; với file âm thanh thì nó là một đoạn tín hiệu; với cơ sở dữ liệu <a href="../../../../../2017/01/08/knn/index.htm#bo-co-so-du-lieu-iris-iris-flower-dataset">Iris</a> thì nó là độ dài các cánh hoa và đài hoa, … Dữ liệu thô này thường không ở dạng vector, không có số chiều như nhau. Thậm chí có thể có số chiều như nhau nhưng số chiều quá lớn, như một bức ảnh màu 1000 pixel x 1000 pixel thì số <em>elements</em> đã là \(3 \times 10^6\) (3 vì ảnh màu thường có 3 channels: Red, Green, Blue). Đây là một con số quá lớn, không lợi cho lưu trữ và tính toán.</p>
+  </li>
+  <li>
+    <p><strong>(optional) <em>output</em> của <em>training set</em></strong>. Trong các bài toán Unsupervised
+learning, ta không biết <em>output</em> nên hiển nhiên sẽ không có đầu vào này. Trong
+các bài toán Supervised learning, có khi dữ liệu này cũng không được sử dụng.
+Ví dụ: nếu <em>raw input</em> đã có cùng số chiều rồi nhưng số chiều quá lớn,  ta
+muốn giảm số chiều của nó thì cách đơn giản nhất là <em>chiếu</em> vector đó xuống
+một không gian có số chiều nhỏ hơn bằng cách lấy một ma trận ngẫu nhiên nhân
+với nó. Ma trận này thường là ma trận <em>béo</em> (số hàng ít hơn số cột, tiếng Anh - fat matrices) để đảm bảo số chiều thu được nhỏ hơn số chiều ban đầu. Việc
+làm này mặc dù làm mất đi thông tin, trong nhiều trường hợp vẫn mang lại hiệu
+quả vì đã giảm được lượng tính toán ở phần sau. Đôi khi <em>ma trận chiếu</em> không
+phải là ngẫu nhiên mà có thể được <em>học</em> dựa trên toàn bộ <em>raw input</em>, ta sẽ có
+bài toán tìm ma trận chiếu để lượng thông tin mất đi là ít nhất. Trong nhiều
+trường hợp, dữ liệu <em>output</em> của <em>training set</em> cũng được sử dụng để tạo ra
+Feature Extractor. Ví dụ: trong bài toán classification, ta không quan tâm
+nhiều đến việc mất thông tin hay không, ta chỉ quan tâm đến việc những thông
+tin còn lại có đặc trưng cho từng class hay không. Ví dụ, dữ liệu thô là các
+hình vuông và hình tam giác có màu đỏ và xanh. Trong bài toán phân loại đa
+giác, các output là <em>tam giác</em> và <em>vuông</em>,  thì ta không quan tâm tới màu sắc
+mà chỉ quan tâm tới số cạnh của đa giác. Ngược lại, trong bài toán phân loại
+màu, các class là <em>xanh</em> và <em>đỏ</em>, ta không quan tâm tới số cạnh mà chỉ quan
+tâm đến màu sắc thôi.</p>
+  </li>
+  <li>
+    <p><strong>(optional) <em>Prior knowledge about data</em></strong>: Đôi khi những giả thiết khác về dữ liệu cũng mang lại lợi ích. Ví dụ, trong bài toán classification, nếu ta biết dữ liệu là (gần như) <a href="../../../../../2017/01/21/perceptron/index.htm#bai-toan-perceptron"> <em>linearly separable</em></a> thì ta sẽ đi tìm một ma trận chiếu sao cho ở trong không gian mới, dữ liệu vẫn đảm bảo tính <em>linearly separable</em>, việc này thuận tiện hơn cho phần classification vì các thuật toán linear, nhìn chung, đơn giản hơn.</p>
+  </li>
+</ul>
+
+<p>Sau khi <em>học</em> được feature extractor thì ta cũng sẽ thu được <em>extracted features</em> cho <em>raw input data</em>. Những <em>extracted features</em> này được dùng để huấn luyện các thuật toán Classification, Clustering, Regression,… ở phía sau.</p>
+
+<p><a name="main-algorithms"></a></p>
+
+<h4 id="main-algorithms">Main Algorithms</h4>
+<p>Khi có được <em>extracted features</em> rồi, chúng ta sử dụng những thông tin này cùng
+với (optional) <em>training output</em> và (optional) <em>prior knowledge</em> để tạo ra các
+mô hình phù hợp, điều mà chúng ta đã làm ở những bài trước.</p>
+
+<p><strong>Chú ý:</strong> Trong một số thuật toán cao cấp hơn, việc <em>huấn luyện</em> feature extractor và main algorithm được thực hiện cùng lúc với nhau chứ không phải từng bước như trên.</p>
+
+<p><strong>Một điểm rất quan trọng: khi xây dựng bộ <em>feature extractor</em> và <em>main
+algorithms</em>, chúng ta không được sử dụng bất kỳ thông tin nào trong tập <em>test
+data</em>. Ta phải giả sử rằng những thông tin trong <em>test data</em> chưa được nhìn thấy
+bao giờ. Nếu sử dụng thêm thông tin về <em>test data</em> thì rõ ràng ta đã <em>ăn gian</em>!
+Tôi từng đánh giá các bài báo khoa học quốc tế, rất nhiều tác giả xây dựng mô
+hình dùng cả dữ liệu <em>test data</em>, sau đó lại dùng chính mô hình đó để kiểm tra
+trên <em>test data</em> đó. Việc <em>ăn gian</em> này là lỗi rất nặng và hiển nhiên những bài
+báo đó bị từ chối (reject).</strong></p>
+
+<p><a name="testing-phase"></a></p>
+
+<h3 id="testing-phase">TESTING PHASE</h3>
+<p>Bước này đơn giản hơn nhiều. Với <em>raw input</em> mới, ta sử dụng feature extractor
+đã tạo được ở trên (tất nhiên không được sử dụng <em>output</em> của nó vì <em>output</em> là
+cái ta đang đi tìm) để tạo ra feature vector tương ứng. Feature vector được đưa
+vào <em>main algorithm</em> đã được học ở training phase để dự đoán <em>output</em>.</p>
+
+<p><a name="-mot-so-vi-du-ve-feature-engineering"></a></p>
+
+<h2 id="3-một-số-ví-dụ-về-feature-engineering">3. Một số ví dụ về Feature Engineering</h2>
+<p><a name="truc-tiep-lay-raw-data"></a></p>
+
+<h3 id="trực-tiếp-lấy-raw-data">Trực tiếp lấy raw data</h3>
+<p>Với bài toán phân loại chữ số viết tay trong bộ cơ sở dữ liệu
+<a href="../../../../../2017/01/04/kmeans2/index.htm#bo-co-so-du-lieu-mnist">MNIST</a>, mỗi bức ảnh có số chiều là
+28 pixel x 28 pixel (tất nhiên việc <em>crop</em> và chỉnh sửa mỗi bức ảnh đã được thực
+hiện từ trước rồi, đó đã là một phần của feature engineering rồi). Một cách đơn
+giản thường được dùng là <em>kéo dài</em> ma trận 28x28 này để được 1 vector có số
+chiều 784. Trong cách này, các cột (hoặc hàng) của ma trận ảnh được đặt chồng
+lên (hoặc cạnh nhau) để được 1 vector dài. Vector dài này được trực tiếp sử dụng
+làm feature đưa vào các bộ classifier/clustering/regression/… Lúc này, giá trị
+của mỗi pixel ảnh được coi là một feature.</p>
+
+<p>Rõ ràng việc làm đơn giản này đã làm mất thông tin về <em>không gian</em> (spatial information) giữa các điểm ảnh, tuy nhiên, trong nhiều trường hợp, nó vẫn mang lại kết quả khả quan. 
+<a name="feature-selection"></a></p>
+
+<h3 id="feature-selection">Feature selection</h3>
+<p>Giả sử rằng các điểm dữ liệu có số features khác nhau (do kích thước dữ liệu
+khác nhau hay do một số feature mà điểm dữ liệu này có nhưng điểm dữ liệu kia
+lại không thu thập được), và số lượng features là cực lớn. Chúng ta cần <em>chọn</em>
+ra một số lượng nhỏ hơn các feature phù hợp với bài toán. <em>Chọn thế nào</em> và <em>thế
+nào là phù hợp</em> lại là một bài toán khác, tôi sẽ không bàn thêm ở đây.</p>
+
+<p><a name="dimensionality-reduction"></a></p>
+
+<h3 id="dimensionality-reduction">Dimensionality reduction</h3>
+<p>Một phương pháp nữa tôi đã đề cập đó là làm giảm số chiều của dữ liệu để giảm bộ
+nhớ và khối lượng tính toán. Việc giảm số chiều này có thể được thực hiện bằng
+nhiều cách, trong đó <em>random projection</em> là cách đơn giản nhất. Tức chọn một <em>ma
+trận chiếu</em> (projection matrix) ngẫu nhiên (ma trận béo) rồi nhân nó với từng
+điểm dữ liệu (giả sử dữ liệu ở dạng vector cột) để được các vector có số chiều
+thấp hơn. Ví dụ, vector ban đầu có số chiều là 784, chọn <em>ma trận chiếu</em> có kích
+thước (100x784), khi đó nếu nhân ma trận chéo này với vector ban đầu, ta sẽ được
+một vector mới có số chiều là 100, nhỏ hơn số chiều ban đầu rất nhiều. Lúc này,
+có thể ta không có tên gọi cho mỗi feature nữa vì các feature ở vector ban đầu
+đã được trộn lẫn với nhau theo một tỉ lệ nào đó rồi lưu vào vector mới này. Mỗi
+thành phần của vector mới này được coi là một feature (không tên).</p>
+
+<p>Việc chọn một ma trận chiếu ngẫu nhiên đôi khi mang lại kết quả tệ không mong
+muốn vì thông tin bị mất đi quá nhiều. Một phương pháp được sử dụng nhiều để hạn
+chế lượng thông tin mất đi có tên là <a href="https://en.wikipedia.org/wiki/Principal_component_analysis">Principle Component
+Analysis</a> sẽ được
+tôi trình bày sau đây khoảng 1-2 tháng.</p>
+
+<p><strong>Chú ý:</strong> Feature learning không nhất thiết phải làm giảm số chiều dữ liệu, đôi
+khi feature vector còn có số chiều lớn hơn raw data. Random projection cũng có
+thể làm được việc này nếu ma trận chiếu là một ma trận <em>cao</em> (số cột ít hơn số
+hàng).</p>
+
+<p><a name="bag-of-words"></a></p>
+
+<h3 id="bag-of-words">Bag-of-words</h3>
+<p>Hẳn rất nhiều bạn đã tự đặt câu hỏi: Với một văn bản thì feature vector sẽ có
+dạng như thế nào? Làm sao đưa các từ, các câu, đoạn văn ở dạng <em>text</em> trong các
+văn bản về một vector mà mỗi phần tử là một số?</p>
+
+<p>Có một phương pháp rất phổ biến giúp bạn trả lời những câu hỏi này. Phương pháp đó có tên là <em>Bag of Words (BoW)</em> (<em>Túi đựng Từ</em>).</p>
+
+<p>Vẫn theo thói quen, tôi bắt đầu bằng một ví dụ. Giả sử chúng ta có bài toán phân loại tin rác. Ta thấy rằng nếu một tin có chứa các từ <em>khuyến mại, giảm giá, trúng thưởng, miễn phí, quà tặng, tri ân, …</em> thì nhiều khả năng đó là một tin nhắn rác. Vậy phương pháp đơn giản nhất là <em>đếm</em> xem trong tin đó có bao nhiêu từ thuộc vào các từ trên, nếu nhiều hơn 1 ngưỡng nào đó thì ta quyết định đó là tin rác. (Tất nhiên bài toán thực tế phức tạp hơn nhiều khi các từ có thể được viết dưới dạng không dấu, hoặc bị cố tình viết sai chính tả, hoặc dùng ngôn ngữ teen). Với các loại văn bản khác nhau thì lượng từ liên quan tới từng chủ đề cũng khác nhau. Từ đó có thể dựa vào số lượng các từ trong từng loại để làm các vector đặc trưng cho từng văn bản.</p>
+
+<p>Tôi xin lấy ví dụ cụ thể hơn về cách tạo ra vector đặc trưng cho mỗi văn bản dựa trên BoW và xin được lấy tiếng Anh làm ví dụ (nguồn <a href="https://en.wikipedia.org/wiki/Bag-of-words_model">Bag of Words wiki</a>. Tiếng Việt khó hơn vì một từ có thể có nhiều âm tiết, tiếng Anh thì thường cứ gặp dấu cách là kết thúc một từ).</p>
+
+<p>Giả sử chúng ta có hai văn bản đơn giản:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(1) John likes to watch movies. Mary likes movies too.
+</code></pre></div></div>
+
+<p>và</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(2) John also likes to watch football games.
+</code></pre></div></div>
+<p>Dựa trên hai văn bản này, ta có danh sách các từ được sử dụng, được gọi là <em>từ điển</em> với 10 <em>từ</em> như sau:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>["John", "likes", "to", "watch", "movies", "also", "football", "games", "Mary", "too"]
+</code></pre></div></div>
+<p>Với mỗi văn bản, ta sẽ tạo ra một vector đặc trưng có số chiều bằng 10, mỗi phần tử đại diện cho số từ tương ứng xuất hiện trong văn bản đó. Với hai văn bản trên, ta sẽ có hai vector đặc trưng là:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(1) [1, 2, 1, 1, 2, 0, 0, 0, 1, 1]
+(2) [1, 1, 1, 1, 0, 1, 1, 1, 0, 0]
+</code></pre></div></div>
+<p>Văn bản (1) có 1 từ “John”, 2 từ “likes”, 0 từ “also”, 0 từ “football”, … nên ta thu được vector tương ứng như trên.</p>
+
+<p>Có một vài điều cần lưu ý trong BoW:</p>
+
+<ul>
+  <li>
+    <p>Với những ứng dụng thực tế, <em>từ điền</em> có nhiều hơn 10 từ rất nhiều, có thể đến một trăm nghìn hoặc cả triệu, như vậy vector đặc trưng thu được sẽ rất <em>dài</em>. Một văn bản chỉ có 1 câu, và 1 tiểu thuyết nghìn trang đều được biểu diễn bằng các vector có số chiều bằng 100 nghìn hoặc 1 triệu.</p>
+  </li>
+  <li>
+    <p>Có rất nhiều từ trong từ điển không xuất hiện trong một văn bản. Như vậy các vector đặc trưng thu được thường có rất nhiều phần tử bằng 0. Các vector có nhiều phần tử bằng 0 được gọi là <em>sparse vector</em> (sparse hiểu theo nghĩa là <em>thưa thớt, rải rác</em>, tôi xin phép chỉ sử dụng khái niệm này bằng tiếng Anh). Để việc lưu trữ được hiệu quả hơn, ta không lưu cả vector đó mà chỉ lưu <em>vị trí</em> của các phần tử khác 0 và <em>giá trị</em> tương ứng. Lưu ý: nếu có hơn 50% số phần tử khác 0, việc làm này lại phản tác dụng!</p>
+  </li>
+  <li>
+    <p>Thi thoảng có những từ hiếm gặp không nằm trong từ điển, vậy ta sẽ làm gì? Một cách thường được dùng là <em>mở rộng</em> vector đặc trưng thêm 1 phần tử, gọi là phẩn tử <code class="language-plaintext highlighter-rouge">&lt;Unknown&gt;</code>. Mọi từ không có trong từ điền đều được coi là <code class="language-plaintext highlighter-rouge">&lt;Unknown&gt;</code>.</p>
+  </li>
+  <li>
+    <p>Nghĩ kỹ một chút, những từ hiếm đôi khi lại mang những thông tin quan trọng nhất mà chỉ loại văn bản đó có. Đây là một nhược điểm của BoW. Có một phương pháp cải tiến khác giúp khắc phục nhược điểm này có tên là Term Frequency-Inverse Document Frequency (TF-IDF) dùng để xác định tầm quan trọng của một từ trong một văn bản dựa trên toàn bộ văn bản trong cơ sở dữ liệu (corpus). Bạn đọc muốn tìm hiểu thêm có thể xem <a href="https://www.gitbook.com/book/lizrush/algorithms-for-webdevs-ebook/details">5 Algorithms Every Web Developer Can Use and Understand, section 5.</a></p>
+  </li>
+  <li>
+    <p>Nhược điểm lớn nhất của BoW là nó không mang thông tin về thứ tự của các từ. Cũng như sự liên kết giữa các câu, các đoạn văn trong văn bản. Ví dụ, ba câu sau đây: “<em>Em yêu anh không?</em>”, “<em>Em không yêu anh</em>”, và “<em>Không, (nhưng) anh yêu em</em>” khi được trích chọn đặc trưng bằng BoW sẽ cho ra ba vector giống hệt nhau, mặc dù ý nghĩa khác hẳn nhau.</p>
+  </li>
+</ul>
+
+<p><strong>Bonus:</strong> hình dưới đây là tần suất sử dụng các từ (coi mỗi âm tiết là một từ) trong Truyện Kiều (<a href="https://bitbucket.org/tiepvupsu/vietnamese/src/c6f3af6050f8ca911ed0fa209220ce3c99010075/TruyenKieu2.txt?at=master&fileviewer=file-view-default">theo bản này</a>) nếu ta chỉ sử dụng 30 từ có tần suất cao nhất. :</p>
+<div class="imgcap">
+<img src="../../../../../assets/FeatureEngineering/truyenkieu.png" align="center" width="400">
+<div class="thecap">Hình 2: Bag of Words cho Truyện Kiều với 30 từ có tần suất cao nhất.</div>
+</div>
+
+<p><a name="bag-of-words-trong-computer-vision"></a></p>
+
+<h3 id="bag-of-words-trong-computer-vision">Bag-of-Words trong Computer Vision</h3>
+<p>Bags of Words cũng được áp dụng trong Computer Vision với cách định nghĩa <em>words</em> và từ điển khác.</p>
+
+<p>Xét các ví dụ sau:</p>
+
+<p><strong>Ví dụ 1:</strong></p>
+
+<p>Có hai class ảnh, một class là ảnh các khu rừng, một class là ảnh các sa mạc. Phân loại một bức ảnh là rừng hay sa mạc (giả sử ta biết rằng nó thuộc một trong hai loại này) một cách trực quan nhất là dựa vào màu sắc. Màu xanh nhiều thì là rừng, màu đỏ và vàng nhiều thì là sa mạc. Vậy chúng ta có thể có một mô hình đơn giản để trích chọn đặc trưng như sau:</p>
+
+<ul>
+  <li>
+    <p>Với một bức ảnh, chuẩn bị một vector \(\mathbf{x}\) có số chiều bằng 3, đại diện cho 3 màu xanh (\(x_1\)), đỏ (\(x_2\)), và vàng (\(x_3\)).</p>
+  </li>
+  <li>
+    <p>Với mỗi điểm ảnh trong bức ảnh đó, xem nó gần với màu xanh, đỏ hay vàng nhất dựa trên giá trị của pixel đó. Nếu nó gần điểm xanh nhất, tăng \(x_1\) lên 1; gần đỏ nhất, tăng \(x_2\) lên 1; gần vàng nhất, tăng \(x_3\) lên 1.</p>
+  </li>
+  <li>
+    <p>Sau khi xem xét tất cả các điểm ảnh, dù cho bức ảnh có kích thước thế nào, ta vẫn thu được một vector có độ dài bằng 3, mỗi phần tử thể hiện việc có bao nhiêu pixel trong bức ảnh có màu tương ứng. Vector cuối này còn được gọi là vector histogram của bức ảnh tương ứng với ba màu xanh, đỏ, vàng. Dựa vào vector này, ta có thể quyết định bức ảnh đó là ảnh rừng hay sa mạc.</p>
+  </li>
+</ul>
+
+<p><strong>Ví dụ 2:</strong></p>
+
+<p>Trên thực tế, các bài toán xử lý ảnh không đơn giản như ví dụ 1 trên đây. Mắt người thực ra nhạy với các đường nét, hình dáng hơn là màu sắc. Một cái (ảnh) cây dù không có màu vẫn là một cái (ảnh) cây! Vì vậy, xem xét giá trị từng điểm ảnh một không mang lại kết quả khả quan vì lượng thông tin bị mất quá nhiều.</p>
+
+<p>Có một cách khắc phục là thay vì xem xét một điểm ảnh, ta xem xét một <em>cửa sổ</em> nhỏ trong ảnh (trong Computer Vision, cửa sổ này được gọi là patch) là một hình chữ nhật chứa nhiều điểm ảnh gần nhau. Cửa sổ này đủ lớn để có thể chứa được các bộ phận có thể mô tả được vật thể trong ảnh.</p>
+
+<p>Ví dụ với mặt người, các patch nên đủ lớn để chứa được các phần của khuôn mặt như mắt, mũi, miệng như hình dưới đây.</p>
+
+<div class="imgcap">
+<img src="../../../../../assets/FeatureEngineering/bow_face.png" align="center" width="800">
+<div class="thecap">Hình 3: Bag of Words cho ảnh chứa mặt người. (Nguồn <a href="http://www.robots.ox.ac.uk/~az/icvss08_az_bow.pdf"> Bag of visual words model: recognizing object categories</a>)</div>
+</div>
+
+<p>Tương tự thế, với ảnh là ô tô, các patch thu được có thể là bánh xe, khung xe, cửa xe, … như hàng trên trong hình dưới đây.</p>
+
+<div class="imgcap">
+<img src="../../../../../assets/FeatureEngineering/bow_car.png" align="center" width="800">
+<div class="thecap">Hình 4: Bag of Words cho ảnh ô tô. (Nguồn: tôi cố gắng tìm nguồn cho hình này nhưng tất cả các tài liệu tôi tìm được đều ghi "Source: B. Leibe", tôi cũng xin được trích nguồn tương tự)</div>
+</div>
+
+<p>Có một câu hỏi đặt ra là, trong xử lý văn bản, hai từ được coi là như nhau nếu nó được biểu diễn bởi các ký tự giống nhau. Vậy trong xử lý ảnh, hai patches được coi là như nhau khi nào? Khi mọi pixel trong hai patches có giá trị bằng nhau sao?</p>
+
+<p>Câu trả lời là không. Xác suất để hai patches giống hệt nhau từng pixel là rất thấp vì có thể một phần của vật thể trong một patch bị lệch đi vài pixel so với phần đó trong patch kia; hoặc phần vật thể trong patch bị méo, hoặc có độ sáng khác nhau, mặc dù ta vẫn nhìn thấy hai patches đó <em>rất giống nhau</em>. Vậy thì hai patch được coi là như nhau khi nào? Và <em>từ điển</em> ở đây được định nghĩa như thế nào?</p>
+
+<p>Câu trả lời ngắn: hai patches là gần giống nhau nếu khoảng cách Euclid giữa hai vector tạo bởi hai patches đó gần nhau. Từ điển (codebook) sẽ có số phần tử do ta tự chọn. Số phần tử càng cao thì độ sai lệch càng ít, nhưng sẽ nặng về tính toán hơn.</p>
+
+<p>Câu trả lời dài: chúng ta có thể áp dụng <a href="../../../../../2017/01/01/kmeans/index.htm">K-means clustering</a>. Với rất nhiều patches thu được, giả sử ta muốn xây dựng một <em>codebook</em> với chỉ khoảng 1000 <em>words</em>. Vậy thì ta cho \(k = 1000\) rồi thực hiện K-means clustering trên toàn bộ số patches thu được (từ tập training). Sau khi thực hiện K-means clustering, ta thu được 1000 clusters và 1000 centers tương ứng. Mỗi centers này được coi là một <em>words</em>, và tất cả những điểm rơi vào cùng một cluster được coi là cùng một bag. Với ảnh trong tập test data, ta cũng lấy các patches rồi xem chúng rơi vào những bags nào. Từ đó suy ra vector đặc trưng cho mỗi bức ảnh. Chú ý rằng với \(k = 1000\), mỗi bức ảnh sẽ được <em>mô tả</em> bởi một vector có số chiều 1000, tức là mỗi điểm dữ liệu bây giờ đã có số chiều bằng nhau, mặc dù ảnh thô đầu vào có thể có kích thước khác nhau.
+<a name="feature-scaling-and-normalization"></a></p>
+
+<h3 id="feature-scaling-and-normalization">Feature Scaling and Normalization</h3>
+<p>(Tham khảo <a href="https://en.wikipedia.org/wiki/Feature_scaling">Feature Scaling wiki</a>).</p>
+
+<p>Các điểm dữ liệu đôi khi được đo đạc với những đơn vị khác nhau, m và feet chẳng hạn. Hoặc có hai thành phần (của vector dữ liệu) chênh lệch nhau quá lớn, một thành phần có khoảng giá trị từ 0 đến 1000, thành phần kia chỉ có khoảng giá trị từ 0 đến 1 chẳng hạn. Lúc này, chúng ta cần chuẩn hóa dữ liệu trước khi thực hiện các bước tiếp theo.</p>
+
+<p><strong>Chú ý:</strong> việc chuẩn hóa này chỉ được thực hiện khi vector dữ liệu đã có cùng chiều.</p>
+
+<p>Một vài phương pháp chuẩn hóa thường dùng:
+<a name="rescaling"></a></p>
+
+<h4 id="rescaling">Rescaling</h4>
+<p>Phương pháp đơn giản nhất là đưa tất cả các thành phần về cùng một khoảng, \([0, 1]\) hoặc \([-1, 1]\) chẳng hạn, tùy thuộc vào ứng dụng. Nếu muốn đưa một thành phần (feature) về khoảng \([0, 1]\), công thức sẽ là: 
+\[
+x’ = \frac{x - \min(x)}{\max(x) - \min(x)}
+\]
+trong đó \(x\) là giá trị ban đầu, \(x’\) là giá trị sau khi chuẩn hóa. \(\min(x), \max(x)\) được tính trên toàn bộ dữ liệu training data ở cùng một thành phần. Việc này được thực hiện trên từng thành phần của vector dữ liệu \(\mathbf{x}\).</p>
+
+<p><a name="standardization"></a></p>
+
+<h4 id="standardization">Standardization</h4>
+<p>Một phương pháp nữa cũng hay được sử dụng là giả sử mỗi thành phần đều có phân phối chuẩn với kỳ vọng là 0 và phương sai là 1. Khi đó, công thức chuẩn hóa sẽ là: 
+\[
+x’ = \frac{x - \bar{x}}{\sigma}
+\]
+với \(\bar{x}, \sigma\) lần lượt là kỳ vọng và phương sai (standard deviation) của thành phần đó trên toàn bộ training data. 
+<a name="scaling-to-unit-length"></a></p>
+
+<h4 id="scaling-to-unit-length">Scaling to unit length</h4>
+<p>Một lựa chọn khác nữa cũng được sử dụng rộng rãi là chuẩn hóa các thành phần của mỗi vector dữ liệu sao cho toàn bộ vector có độ lớn (Euclid, tức <a href="../../../../../math/index.htm#norm2">norm 2</a>) bằng 1. Việc này có thể được thực hiện bằng:
+\[
+\mathbf{x}’ = \frac{\mathbf{x}}{||\mathbf{x}||_2}
+\]</p>
+
+<p><a name="-thao-luan"></a></p>
+
+<h2 id="4-thảo-luận">4. Thảo luận</h2>
+<p>Xem ra thế giới Machine Learning rất rộng lớn và có rất nhiều thứ chúng ta cần làm. Và
+vẫn có khá nhiều thứ tôi có thể viết được. Tuy nhiên, blog này sẽ không tập trung nhiều vào Feature Learning, mặc dù sẽ có một vài bài nói về Dimensionality Reduction. Tôi sẽ sử dụng các bộ dữ liệu có sẵn, và đã qua bước Feature Learning.</p>
+
+<p><a name="-tai-lieu-tham-khao"></a></p>
+
+<h2 id="5-tài-liệu-tham-khảo">5. Tài liệu tham khảo</h2>
+<ol>
+  <li><a href="https://en.wikipedia.org/wiki/Feature_engineering">Feature Enginieering - wiki</a></li>
+  <li><a href="https://en.wikipedia.org/wiki/Feature_scaling">Feature Scaling wiki</a></li>
+  <li>Csurka, Gabriella, et al. “<a href="../../../../../~efros/courses/AP06/Papers/csurka-eccv-04.pdf">Visual categorization with bags of keypoints.</a>” Workshop on statistical learning in computer vision, ECCV. Vol. 1. No. 1-22. 2004.</li>
+  <li><a href="https://en.wikipedia.org/wiki/Bag-of-words_model">Bag of Words model - wiki</a></li>
+  <li><a href="https://www.kaggle.com/c/word2vec-nlp-tutorial/details/part-1-for-beginners-bag-of-words">Bag of Words Meets Bags of Popcorn</a></li>
+</ol>
+
+
+</div>
+
+<hr> 
+<em>Nếu có câu hỏi, Bạn có thể để lại comment bên dưới hoặc trên <a href="https://www.facebook.com/groups/257768141347267/">Forum</a> để nhận được câu trả lời sớm hơn.</em>
+<br>
+<em>Bạn đọc có thể ủng hộ blog qua <a href="../../../../../buymeacoffee/index.htm">'Buy me a cofee'</a> ở góc trên bên trái của blog.
+</em>
+
+<br>
+<em>Tôi vừa hoàn thành cuốn ebook 'Machine Learning cơ bản', bạn có thể đặt sách <a href="../../../../../ebook/index.htm">tại đây</a>.
+
+Cảm ơn bạn.</em>
+
+<hr>
+
+<!-- previous and next posts -->
+<div class="PageNavigation">
+   
+      <a class="prev" style="color: #204081;" href="../../../../../2017/02/02/howdoIcreatethisblog/index.htm">&laquo; Blog và các bài viết được tạo như thế nào</a>
+   
+   
+      <a class="next" style="float: right; color: #204081;" href="../../../../../2017/02/11/binaryclassifiers/index.htm">Bài 12: Binary Classifiers cho các bài toán Classification &raquo;</a>
+   
+</div>
+
+
+<!-- disqus comments -->
+
+      <hr>
+   
+<div id="disqus_thread"></div>
+<script type="text/javascript">
+  var disqus_shortname  = 'tiepvu';
+  var disqus_identifier = 'tiepvupsu.github.io' + '/general/2017/02/06/featureengineering/';
+
+  (function() {
+    var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+    dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+    (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+  })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+    <script id="dsq-count-scr" src="../../../../../count.js" async></script>
+
+
+
+
+
+   <!-- Start of StatCounter Code for Default Guide -->
+<script type="text/javascript">
+var sc_project=11243833; 
+var sc_invisible=0; 
+var sc_security="bf1d62ec"; 
+var sc_text=2; 
+var scJsHost = (("https:" == document.location.protocol) ?
+"https://secure." : "http://www.");
+document.write("Total visits: <sc"+"ript type='text/javascript' src='" +
+scJsHost+
+"statcounter.com/counter/counter.js'> </"+"script>");
+</script>
+<noscript><div class="statcounter"><a title="web analytics" href="http://statcounter.com/" target="_blank"><img class="statcounter" src="../../../../../11243833/0/bf1d62ec/0/index.htm" alt="web
+analytics"></a> </div></noscript>
+<!-- End of StatCounter Code for Default Guide -->
+
+<!-- <script type="text/javascript" src="//cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script> -->
+
+<script type="text/javascript" async src="../../../../../ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-MML-AM_CHTML">
+</script>
+<!-- 
+<script type="text/javascript" async
+  src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?...">
+</script> -->
+	        </div>
+	        <div class="col-md-2 hidden-xs hidden-sm">
+	        	
+          <!-- Google search -->
+<!--           <table border="0">
+          <div id = "top-widget" style="width: 252px; margin-left: -13.5px; margin-top: -10px; margin-bottom: -15px;">
+         <script>
+           (function() {
+             var cx = '012053542614118746585:ktgei4l2oek';
+             var gcse = document.createElement('script');
+             gcse.type = 'text/javascript';
+             gcse.async = true;
+             gcse.src = 'https://cse.google.com/cse.js?cx=' + cx;
+             var s = document.getElementsByTagName('script')[0];
+             s.parentNode.insertBefore(gcse, s);
+           })();
+         </script>
+         <gcse:search></gcse:search>
+          </div>
+          </table> -->
+
+          
+
+         <!--  
+          <nav>
+          
+            <div class="header">Latest by category</div>
+            <ul>
+              
+                
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2017/06/22/qns1/">Quick Notes 1</a></li>
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2017/03/04/overfitting/">Bài 15: Overfitting</a></li>
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/general/2017/02/06/featureengineering/">Bài 11: Giới thiệu về Feature Engineering</a></li>
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2016/12/27/categories/">Bài 2: Phân nhóm các thuật toán Machine Learning</a></li>
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2016/12/26/introduce/">Bài 1: Giới thiệu về Machine Learning</a></li>
+                  
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+            </ul>
+          </nav>
+          
+
+
+
+          <nav>
+            <div class="header">Latest</div>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/lifesofar2/">Con đường học PhD của tôi</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/10/03/conv2d">Bài 37: Tích chập hai chiều</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/09/11/forum/">Giới thiệu Diễn đàn Machine Learning cơ bản</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/07/06/deeplearning/">Bài 36. Giới thiệu về Keras</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/06/22/deeplearning/">Bài 35: Lược sử Deep Learning</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/03/22/phuonghoagiang/">Bạn đọc viết: Con đường học Khoa học dữ liệu của một sinh viên Kinh tế</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/01/14/id3/">Bài 34: Decision Trees (1): Iterative Dichotomiser 3</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/08/31/evaluation/">Bài 33: Các phương pháp đánh giá một hệ thống phân lớp</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/10/20/fundaml_vectors/">FundaML 3: Làm việc với các mảng ngẫu nhiên</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/10/20/fundaml_matrices/">FundaML 2: Làm việc với ma trận</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/10/12/fundaml_vectors/">FundaML 1: Làm việc với mảng một chiều</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/09/24/fundaml/">Giới thiệu trang web FundaML.com</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/08/08/nbc/">Bài 32: Naive Bayes Classifier</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/08/05/phdlife/">PhD life 1: Quá trình viết và nhận xét các bài báo khoa học</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/07/17/mlemap/">Bài 31: Maximum Likelihood và Maximum A Posteriori estimation</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/lifesofar/">Con đường học Toán của tôi</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/07/09/prob/">Bài 30: Ôn tập Xác Suất cho Machine Learning</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/07/02/tl/">Quick Note 2: Transfer Learning cho bài toán phân loại ảnh</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/06/30/lda/">Bài 29: Linear Discriminant Analysis</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/06/22/qns1/">Quick Notes 1</a></li>
+              
+            </ul>
+          </nav> -->
+
+          <aside class="social">
+          <div class="header">Share</div>
+          <div class="share-page">
+    <!-- <b>Share this on:</b>  <br> -->
+
+    <!-- Facebook -->
+    <!-- <a href="https://facebook.com/sharer/sharer.php?u=https://machinelearningcoban.com/general/2017/02/06/featureengineering/" rel="nofollow" target="_blank" title="Share on Facebook"><img src = "/assets/images/facebook.png" width="25"></a> -->
+
+    <div class="fb-share-button" data-href="https://machinelearningcoban.com/general/2017/02/06/featureengineering/" data-layout="button_count" data-size="small" data-mobile-iframe="true"><a class="fb-xfbml-parse-ignore" target="_blank" href="https://facebook.com/sharer/sharer.php?u=https://machinelearningcoban.com/general/2017/02/06/featureengineering/">Share</a></div>
+
+
+    <!-- Twitter -->
+    <!-- <a href="https://twitter.com/intent/tweet?text=Bài 11: Giới thiệu về Feature Engineering&url=https://machinelearningcoban.com/general/2017/02/06/featureengineering/&via=&related=" rel="nofollow" target="_blank" title="Share on Twitter" width="25" ><img src = "/assets/images/twitter.png" width="25"></a> -->
+
+    <!-- Google -->
+    <!-- <a href="https://plus.google.com/share?url=https://machinelearningcoban.com/general/2017/02/06/featureengineering/" rel="nofollow" target="_blank" title="Share on Google+"><img src = "/assets/images/google.png" width="25"></a> -->
+
+    
+    <!-- LinkedIn -->
+    <!-- <a href="http://www.linkedin.com/shareArticle?mini=true&amp;url=https://machinelearningcoban.com/general/2017/02/06/featureengineering/" target="_blank"> <img src="/assets/images/linkedin.png" alt="LinkedIn" width="25"/> -->
+    <!-- </a> -->
+
+    <!-- Email -->
+    <a href="../../../../../cdn-cgi/l/email-protection.html#635c301601090600175e300a0e130f0643300b02110643211617170c0d1045020e1358210c071a5e2a465153100214465153170b0a10465153020d07465153170b0c16040b174651530c054651531a0c1642465153430b17171310594c4c0e02000b0a0d060f0602110d0a0d04000c01020d4d000c0e4c04060d0611020f4c515352544c53514c53554c05060217161106060d040a0d0606110a0d044c">
+        <img src="../../../../../assets/images/email.png" alt="Email" width="25">
+    </a>
+    <!-- Print -->
+    <a href="javascript:;" onclick="window.print()">
+        <img src="../../../../../assets/images/print.png" alt="Print" width="25">
+    </a>
+   </div>
+          </aside>
+          
+           <nav>
+            <div class="header">Diễn đàn</div>
+            <a href="https://forum.machinelearningcoban.com">
+            <img width="100%" src="../../../../../assets/latex/new_logo9-2.png">  </a>
+          </nav>
+          
+          <nav>
+            <div class="header">Interactive Learning</div>
+            <a href="https://fundaml.com">
+            <img width="100%" src="../../../../../images/fundaml_web.png">  </a>
+          </nav>
+
+          <nav>
+          <div class="header" with="100%">Facebook page</div>
+          <!-- <a href = "https://www.facebook.com/machinelearningbasicvn/" target="_blank" title="Follow us"><img src = "/assets/images/facebook.png" width="30"></a> -->
+          <!-- facebook page -->
+
+         <div class="fb-page" data-href="https://www.facebook.com/machinelearningbasicvn/" data-width="250" data-small-header="false" data-adapt-container-width="true" data-hide-cover="false" data-show-facepile="false"><blockquote cite="https://www.facebook.com/machinelearningbasicvn/" class="fb-xfbml-parse-ignore"><a style="color: #204081" href="https://www.facebook.com/machinelearningbasicvn/">Machine Learning cơ bản</a></blockquote></div>
+          <!--end facebook page -->
+
+          </nav>
+          <nav>
+            <div class="header">Facebook group</div>
+            <a href="https://www.facebook.com/groups/257768141347267/">
+            <img width="100%" src="../../../../../assets/14_mlp/multi_layers.png">  </a>
+          </nav>
+          
+
+
+          <nav>
+
+          <div class="header">Recommended books</div>
+            <ul>
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=1&cad=rja&uact=8&ved=0ahUKEwjd7Y_Q-tzTAhVISyYKHUXyCekQFggvMAA&url=http%3A%2F%2Fusers.isr.ist.utl.pt%2F~wurmd%2FLivros%2Fschool%2FBishop%2520-%2520Pattern%2520Recognition%2520And%2520Machine%2520Learning%2520-%2520Springer%2520%25202006.pdf&usg=AFQjCNEVQzQ_dEpxG4P7NamTWUXnVXzCng&sig2=H1WVtom4rq3uh8UfbGX4oA">"Pattern recognition and Machine Learning.", C. Bishop </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://github.com/tpn/pdfs/blob/master/The%20Elements%20of%20Statistical%20Learning%20-%20Data%20Mining%2C%20Inference%20and%20Prediction%20-%202nd%20Edition%20(ESLII_print4).pdf">"The Elements of Statistical Learning", T. Hastie et al.  </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://www.computervisionmodels.com/">"Computer Vision:  Models, Learning, and Inference", Simon J.D. Prince </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://stanford.edu/~boyd/cvxbook/">"Convex Optimization", Boyd and Vandenberghe</a></li>
+
+            </ul>
+          </nav>
+
+          <nav>
+          <div class="header">Recommended courses</div>
+
+          <ul>
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.coursera.org/learn/machine-learning?utm_source=gg&utm_medium=sem&campaignid=693373197&adgroupid=36745103515&device=c&keyword=machine%20learning%20andrew%20ng&matchtype=e&network=g&devicemodel=&adpostion=1t1&creativeid=156061453588&hide_mobile_promo&gclid=Cj0KEQjwt6fHBRDtm9O8xPPHq4gBEiQAdxotvNEC6uHwKB5Ik_W87b9mo-zTkmj9ietB4sI8-WWmc5UaAi6a8P8HAQ">"Machine Learning", Andrew Ng </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://web.stanford.edu/class/cs224n/">CS224n: Natural Language Processing with Deep Learning</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://cs231n.stanford.edu/">CS231n: Convolutional Neural Networks for Visual Recognition</a></li>           
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://web.stanford.edu/class/cs246/">CS246: Mining Massive Data Sets</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://web.stanford.edu/class/cs20si/syllabus.html">CS20SI: Tensorflow for Deep Learning Research </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.edx.org/course/introduction-computer-science-mitx-6-00-1x-10">Introduction to Computer Science and Programming Using Python</a></li>           
+
+            </ul>
+          </nav>
+
+          <nav>
+          <div class="header">Others</div>
+          <ul>
+              <li> <a style="text-align: left; color: #074B80;" href="https://github.com/ZuzooVn/machine-learning-for-software-engineers">Top-down learning path: Machine Learning for Software Engineers</a></li>
+              
+              <li> <a style="text-align: left; color: #074B80;" href="../../../../../2017/02/02/howdoIcreatethisblog/index.htm">Blog này được tạo như thế nào?</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://thepresentwriter.com/chung-toi-da-apply-va-hoc-tien-si-nhu-the-nao-phan-1/">Chúng tôi đã apply và học tiến sỹ như thế nào? (1/2)</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://thepresentwriter.com/chung-toi-da-apply-va-hoc-tien-si-nhu-the-nao-phan-2/">Chúng tôi đã apply và học tiến sỹ như thế nào? (2/2)</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://machinelearningmastery.com/inspirational-applications-deep-learning/">8 Inspirational Applications of Deep Learning</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="../../../../../~dattorro/matrixcalc.pdf">Matrix calculus</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://github.com/aymericdamien/TensorFlow-Examples">TensorFlow-Examples</a></li>
+              
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.forbes.com/sites/quora/2017/04/05/eight-easy-steps-to-get-started-learning-artificial-intelligence/#53c29fa5b117">Eight Easy Steps To Get Started Learning Artificial Intelligence</a></li>
+              <li> <a style="text-align: left; color: #074B80;" href="https://adeshpande3.github.io/adeshpande3.github.io/The-9-Deep-Learning-Papers-You-Need-To-Know-About.html">The 9 Deep Learning Papers You Need To Know About</a></li>
+
+                     
+
+            </ul>
+          </nav>
+          <!-- <img style = "transform: scaleX(1); width:100%; margin-left:00px;position: absolute;" src = "/images/mai.jpg"> -->
+         
+         <!--   
+            <nav>
+              <div class="header">Previous by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #074B80;" href="/2017/02/02/howdoIcreatethisblog/">Blog và các bài viết được tạo như thế nào</a></li>
+              </ul>
+            </nav>
+           
+           
+            <nav>
+              <div class="header">Next by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #204081;" href="/2017/02/11/binaryclassifiers/">Bài 12: Binary Classifiers cho các bài toán Classification</a></li>
+              </ul>
+            </nav>
+            -->
+	        <!-- <img style = "transform: scaleX(1); width:250%; margin-left:-100px;" src = "/images/dao.jpg"> -->
+	        <!-- <a href ="https://www.facebook.com/masspvn/?fref=nf&pnref=story">MaSSP</a> -->
+	        </div>
+      	</div>
+    </div>
+<script data-cfasync="false" src="../../../../../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script></body>
+
+</html>

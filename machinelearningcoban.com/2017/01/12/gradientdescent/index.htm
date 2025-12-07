@@ -1,0 +1,1376 @@
+﻿<!DOCTYPE html>
+<html>
+<head prefix="og: http://ogp.me/ns# fb: http://ogp.me/ns/fb# article: http://ogp.me/ns/article#">
+<meta charset="utf-8">
+<meta http-equiv='X-UA-Compatible' content='IE=edge'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0'>
+<title>Machine Learning cơ bản</title>
+  <link rel="stylesheet" href="../../../../bootstrap/3.3.7/css/bootstrap.min.css">
+  <script src="../../../../ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+  <script src="../../../../bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <link href="../../../../css?family=Open+Sans+Condensed:300" rel="stylesheet">
+  <!-- <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> -->
+  <link href="../../../../css-1?family=Roboto|Source+Sans+Pro" rel="stylesheet">
+  <link href="../../../../css-2?family=Ubuntu" rel="stylesheet">
+  <link href="../../../../css-3?family=Fira+Sans" rel="stylesheet">
+
+<!-- Include CSS SCSS -->
+
+   <link rel="stylesheet" type="text/css" href="../../../../style/post.css">
+   <link rel="stylesheet" type="text/css" href="../../../../css%20%281%29/monokai.css">
+   <link rel="stylesheet" type="text/css" href="../../../../css%20%281%29/mystyle.css">
+   <!-- <link rel="stylesheet" type="text/css" href="/css/github.css" /> -->
+
+
+<title>Bài 7: Gradient Descent (phần 1/2)</title>
+<!-- <script>
+var pageProperties = {
+    
+    category: "Optimization",
+    
+    url: "/2017/01/12/gradientdescent/",
+    title: "Bài 7: Gradient Descent (phần 1/2)",
+    scripts: [
+        
+    ],
+};
+
+</script>
+<script src="/scripts/modules.js" async></script>
+ -->
+
+<link rel="icon" type="image/png" href="../../../../tiepvupsu/tiepvupsu.github.io/master/assets/latex/new_logo9.png" sizes="32x32">
+<link rel="canonical" href="index.htm">
+<meta name="author" content="Tiep Vu ">
+
+
+   <meta property="og:title" content="Bài 7: Gradient Descent (phần 1/2)">
+   <meta property="og:site_name" content="Tiep Vu's blog">
+   <meta property="og:url" content="https://machinelearningcoban.com/2017/01/12/gradientdescent/">
+   <meta property="og:description" content="">
+   
+   <meta property="og:type" content="article">
+   <meta property="article:published_time" content="2017-01-12">
+   
+
+   <meta property="article:author" content="Tiep Vu">
+   <meta property="article:section" content="Optimization">
+   
+      <meta property="article:tag" content="GD">
+   
+      <meta property="article:tag" content="Optimization">
+   
+
+
+<link rel="alternate" type="application/atom+xml" title="Tiep Vu's blog - Atom feed" href="../../../../feed.xml">
+
+
+
+<!-- Google Analytics -->
+
+<script>
+(function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+(i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+})(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+ga('create', 'UA-89509207-1', 'auto');
+// ga('send', 'pageview');
+ga('send', 'pageview', {
+'page': '/2017/01/12/gradientdescent/',
+'title': 'Bài 7: Gradient Descent (phần 1/2)'
+});
+</script>
+
+
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KTCD8BX');</script>
+<!-- End Google Tag Manager -->
+</head>
+
+<body>
+	<div id="fb-root"></div>
+<script>(function(d, s, id) {
+  var js, fjs = d.getElementsByTagName(s)[0];
+  if (d.getElementById(id)) return;
+  js = d.createElement(s); js.id = id;
+  js.src = "//connect.facebook.net/en_US/sdk.js#xfbml=1&version=v2.9";
+  fjs.parentNode.insertBefore(js, fjs);
+}(document, 'script', 'facebook-jssdk'));</script>
+    <br>
+    <div class="container">
+      	<div class="row">
+	        <div class="col-md-2 hidden-xs hidden-sm">
+	          	<a href="../../../../index.htm">
+            <!-- <img width="80%" src="/images/logo.svg" /> -->
+            <!-- <img width="100%" src="/images/logoTet.png" /> -->
+            <!-- <img width="100%" src="/images/logo2.png" /> -->
+            <!-- <img width="100%" style="padding-bottom: 3mm;" src="/images/logo_new.png" /> </a> -->
+            <img width="100%" style="padding-bottom: 3mm;" src="../../../../assets/latex/new_logo92.png"> </a>
+          <!-- <img width="100%" style="padding-bottom: 3mm;" src="/assets/latex/new_logo2_rau.png" /> </a> -->
+
+            <br>
+            <a href="../../../../buymeacoffee/index.htm">
+            <img width="100%" style="padding-bottom: 3mm;" src="../../../../images/Buymeacoffee_blue.png">
+
+            <br>
+            <a href="../../../../ebook/index.htm">
+            <img width="100%" style="padding-bottom: 3mm;" src="../../../../images/ebook_logo.png">
+
+
+            <!-- <script type='text/javascript' src='https://ko-fi.com/widgets/widget_2.js'></script><script type='text/javascript'>kofiwidget2.init('Buy Me a Coffee', '#074B80', 
+            'A40822MV');kofiwidget2.draw();</script>  --><!-- 
+            <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_top">
+            <input type="hidden" name="cmd" value="_donations">
+            <input type="hidden" name="business" value="vuhuutiep@gmail.com">
+            <input type="hidden" name="lc" value="US">
+            <input type="hidden" name="item_name" value="I find machinelearningcoban.com helpful. I'd like to buy Tiep Vu a coffee ^^. (Thank you so much for your support.)">
+            <input type="hidden" name="no_note" value="0">
+            <input type="hidden" name="currency_code" value="USD">
+            <input type="hidden" name="bn" value="PP-DonationsBF:Buymeacoffee.png:NonHostedGuest">
+            <input type="image" src="/images/Buymeacoffee_blue.png" border="0" style="padding-bottom: -9mm;" width = 100% name="submit" alt="PayPal - The safer, easier way to pay online!">
+            </form> -->
+
+            <!-- <script type='text/javascript' src='https://ko-fi.com/widgets/widget_2.js'></script><script type='text/javascript'>kofiwidget2.init('Buy Me a Coffee', '#805007', 'A40822MV');kofiwidget2.draw();</script>  -->
+
+          </a>
+
+          <!-- Google search -->
+         <!--  <table border="0">
+          <div id = "top-widget" style="width: 292px; margin-left: -13.5px; margin-top: -10px; margin-bottom: -15px;">
+         <script>
+           (function() {
+             var cx = '012053542614118746585:ktgei4l2oek';
+             var gcse = document.createElement('script');
+             gcse.type = 'text/javascript';
+             gcse.async = true;
+             gcse.src = 'https://cse.google.com/cse.js?cx=' + cx;
+             var s = document.getElementsByTagName('script')[0];
+             s.parentNode.insertBefore(gcse, s);
+           })();
+         </script>
+         <gcse:search></gcse:search>
+          </div>
+          </table> -->
+
+          <!-- <nav>
+          
+            <div class="header">Popular</div>
+            <ul>
+              <li> (**): > 10k views</li>
+              <li> (*) : > 5k views</li>
+            </ul>
+          </nav> -->
+          
+
+          
+          <nav>
+          
+            <div class="header">Latest by category</div>
+            <ul>
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="../../../04/02/duality/index.htm">18. Duality</a></li>
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="../../../03/19/convexopt/index.htm">17. Convex Optimization Problems</a></li>
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="../../../03/12/convexity/index.htm">16. Convex sets và convex functions</a></li>
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="../../16/gradientdescent2/index.htm">8. Gradient Descent (2/2)</a></li>
+                  
+                    <li><a style="text-align: left; color: #074B80;" href="index.htm">7. Gradient Descent (1/2)</a></li>
+                  
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+            </ul>
+          </nav>
+          
+
+
+
+          <nav>
+            <div class="header">Latest</div>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../lifesofar2/index.htm">Con đường học PhD của tôi</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/10/03/conv2d.html">37. Tích chập hai chiều</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/09/11/forum/index.htm">Diễn đàn</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/07/06/deeplearning/index.htm">36. Keras</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/06/22/deeplearning/index.htm">35. Lược sử Deep Learning</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/03/22/phuonghoagiang/index.htm">Con đường học Khoa học dữ liệu của một sinh viên Kinh tế</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2018/01/14/id3/index.htm">34. Decision Trees (1): ID3</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../08/31/evaluation/index.htm">33. Đánh giá hệ thống phân lớp</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../10/20/fundaml_vectors/index.htm">FundaML 3: Các mảng ngẫu nhiên</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../10/20/fundaml_matrices/index.htm">FundaML 2: Ma trận</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../10/12/fundaml_vectors/index.htm">FundaML 1: Mảng một chiều</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../09/24/fundaml/index.htm">FundaML.com</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../08/08/nbc/index.htm">32. Naive Bayes Classifier</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../08/05/phdlife/index.htm">Viết và nhận xét các bài báo khoa học</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../07/17/mlemap/index.htm">31. Maximum Likelihood và Maximum A Posteriori</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../lifesofar/index.htm">Con đường học Toán của tôi</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../07/09/prob/index.htm">30. Ôn tập Xác Suất</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../07/02/tl/index.htm">Q2. Transfer Learning</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/30/lda/index.htm">29. Linear Discriminant Analysis</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/22/qns1/index.htm">Q1. Quick Notes 1</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/21/pca2/index.htm">28. Principal Component Analysis (2/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/15/pca/index.htm">27. Principal Component Analysis (1/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../06/07/svd/index.htm">26. Singular Value Decomposition</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../05/31/matrixfactorization/index.htm">25. Matrix Factorization Collaborative Filtering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../05/24/collaborativefiltering/index.htm">24. Neighborhood-Based Collaborative Filtering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../05/17/contentbasedrecommendersys/index.htm">23. Content-based Recommendation Systems</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/28/multiclasssmv/index.htm">22. Multi-class SVM</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/22/kernelsmv/index.htm">21. Kernel SVM</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/13/softmarginsmv/index.htm">20. Soft Margin SVM</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/09/smv/index.htm">19. Support Vector Machine</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../04/02/duality/index.htm">18. Duality</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../03/19/convexopt/index.htm">17. Convex Optimization Problems</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../03/12/convexity/index.htm">16. Convex sets và convex functions</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../03/04/overfitting/index.htm">15. Overfitting</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../02/24/mlp/index.htm">14. Multi-layer Perceptron và Backpropagation</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../02/17/softmax/index.htm">13. Softmax Regression</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../02/11/binaryclassifiers/index.htm">12. Binary Classifiers</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../general/2017/02/06/featureengineering/index.htm">11. Feature Engineering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../02/02/howdoIcreatethisblog/index.htm"></a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../27/logisticregression/index.htm">10. Logistic Regression</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../21/perceptron/index.htm">9. Perceptron Learning Algorithm</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../16/gradientdescent2/index.htm">8. Gradient Descent (2/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="index.htm">7. Gradient Descent (1/2)</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../08/knn/index.htm">6. K-nearest neighbors</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../04/kmeans2/index.htm">5. K-means Clustering - Applications</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../01/kmeans/index.htm">4. K-means Clustering</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2016/12/28/linearregression/index.htm">3. Linear Regression</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2016/12/27/categories/index.htm">2. Phân nhóm các thuật toán Machine Learning</a></li>
+              
+                <li><a style="text-align: left; color: #074B80" href="../../../../2016/12/26/introduce/index.htm">1. Giới thiệu về Machine Learning</a></li>
+              
+            
+          </nav>
+
+          
+          
+          <!-- <img style = "transform: scaleX(1); width:100%; margin-left:00px;position: absolute;" src = "/images/mai.jpg"> -->
+         
+         <!--   
+            <nav>
+              <div class="header">Previous by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #074B80;" href="/2017/01/08/knn/">Bài 6: K-nearest neighbors</a></li>
+              </ul>
+            </nav>
+           
+           
+            <nav>
+              <div class="header">Next by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #074B80;" href="/2017/01/16/gradientdescent2/">Bài 8: Gradient Descent (phần 2/2)</a></li>
+              </ul>
+            </nav>
+            -->
+		       
+	        </div>
+	        <div class="col-md-8 col-xs-12" style="z-index: 1">
+	        	 <!-- <br> -->
+ <nav class="navbar navbar-inverse" style="background-color: #074B80">
+  <div class="container-fluid">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#myNavbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span> 
+      </button>
+      <a class="navbar-brand" href="../../../../index.htm"><span style="color: #fff">Machine Learning cơ bản</span></a>
+        <!-- <form class="navbar-form navbar-left" role="search">
+            <div class="form-group" align="right">
+                <input type="text" class="form-control" placeholder="Search">
+            </div>
+            <button type="submit" class="btn btn-default">
+                <span></span>
+            </button>
+        </form> -->
+        
+
+
+    </div>
+    <div class="collapse navbar-collapse navbar-right" id="myNavbar">
+      <ul class="nav navbar-nav">
+        <li><a href="../../../../about/index.htm"><span style="color: #fff"> About</span></a></li>
+        <li><a href="../../../../index/index.htm"><span style="color: #fff">Index</span></a></li>
+        <li><a href="../../../../tags/index.htm"><span style="color: #fff">Tags</span></a></li>
+        <li><a href="../../../../categories/index.htm"><span style="color: #fff">Categories</span></a></li>
+        <li><a href="../../../../archive/index.htm"><span style="color: #fff">Archive</span></a></li>
+        <li><a href="../../../../math/index.htm"><span style="color: #fff">Math</span></a></li>
+        <!-- <li><a href="https://docs.google.com/forms/d/e/1FAIpQLScq3GkxM1I2fDevR7gth-O9QqxM7grf4AFc0WT1hFORv4flaw/viewform"><span style = "color: #fff">Survey</span></a></li> -->
+        <li><a href="../../../../copyrights/index.htm"><span style="color: #fff">Copyrights</span></a></li>
+        <!-- <li><a href="/faqs/"><span style = "color: #fff">FAQs</span></a></li> -->
+        <li><a href="../../../../ebook/index.htm"><span style="color: #fff">ebook</span></a></li>
+        <li><a href="../../../../search/index.htm"><span style="color: #fff">Search</span></a></li>
+        <!-- <li><a href="https://github.com/tiepvupsu/tiepvupsu.github.io/blob/master/assets/latex/book.pdf"><span style = "color: #fff">Book</span></a></li> -->
+        <!-- <li><a href="https://www.facebook.com/groups/257768141347267/"><span style = "color: #fff">Forum</span></a></li> -->
+        <!-- <li><a href="/subscribe/">Subscribe</a></li> -->
+
+        <li> 
+      </li></ul>
+    </div>
+  </div>
+</nav>
+
+	            <!-- <div class = "row"> -->
+   <!-- <div class = "col-xs-12 hidden-md hidden-lg"> -->
+      <!-- previous and next posts -->
+      <div class="PageNavigation">
+         
+            <a class="prev" style="color: #074B80;" href="../../08/knn/index.htm">&laquo; Bài 6: K-nearest neighbors</a>
+         <!-- <hr> -->
+         
+         
+            <a class="next" style="float: right; color: #074B80;" href="../../16/gradientdescent2/index.htm">Bài 8: Gradient Descent (phần 2/2) &raquo;</a>
+         <hr>
+         
+      </div>
+  <!-- </div> -->
+<!-- </div> -->
+<h1 itemprop="name" class="post-title">Bài 7: Gradient Descent (phần 1/2)</h1>
+
+
+<ul class="tags">
+   
+      <a href="../../../../tags/index.htm#GD" class="tag">GD</a>
+   
+      <a href="../../../../tags/index.htm#Optimization" class="tag">Optimization</a>
+   
+</ul>
+
+
+
+<span class="post-date" style="color: gray; font-style: italic;">Jan 12, 2017
+            </span>
+<!-- Main content -->
+<br>
+<br>
+
+
+
+<div itemprop="articleBody">
+   <p><strong>Trong trang này:</strong>
+<!-- MarkdownTOC --></p>
+
+<ul>
+  <li><a href="#1-gi%e1%bb%9bi-thi%e1%bb%87u">1. Giới thiệu</a>
+    <ul>
+      <li><a href="#gradient-descent">Gradient Descent</a></li>
+    </ul>
+  </li>
+  <li><a href="#2-gradient-descent-cho-h%c3%a0m-1-bi%e1%ba%bfn">2. Gradient Descent cho hàm 1 biến</a>
+    <ul>
+      <li><a href="#v%c3%ad-d%e1%bb%a5-%c4%91%c6%a1n-gi%e1%ba%a3n-v%e1%bb%9bi-python">Ví dụ đơn giản với Python</a>
+        <ul>
+          <li><a href="#%c4%90i%e1%bb%83m-kh%e1%bb%9fi-t%e1%ba%a1o-kh%c3%a1c-nhau">Điểm khởi tạo khác nhau</a></li>
+          <li><a href="#learning-rate-kh%c3%a1c-nhau">Learning rate khác nhau</a></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li><a href="#3-gradient-descent-cho-h%c3%a0m-nhi%e1%bb%81u-bi%e1%ba%bfn">3. Gradient Descent cho hàm nhiều biến</a>
+    <ul>
+      <li><a href="#quay-l%e1%ba%a1i-v%e1%bb%9bi-b%c3%a0i-to%c3%a1n-linear-regression">Quay lại với bài toán Linear Regression</a></li>
+      <li><a href="#sau-%c4%91%c3%a2y-l%c3%a0-v%c3%ad-d%e1%bb%a5-tr%c3%aan-python-v%c3%a0-m%e1%bb%99t-v%c3%a0i-l%c6%b0u-%c3%bd-khi-l%e1%ba%adp-tr%c3%acnh">Sau đây là ví dụ trên Python và một vài lưu ý khi lập trình</a>
+        <ul>
+          <li><a href="#ki%e1%bb%83m-tra-%c4%91%e1%ba%a1o-h%c3%a0m">Kiểm tra đạo hàm</a>
+            <ul>
+              <li><a href="#gi%e1%ba%a3i-th%c3%adch-b%e1%ba%b1ng-h%c3%acnh-h%e1%bb%8dc">Giải thích bằng hình học</a></li>
+              <li><a href="#gi%e1%ba%a3i-th%c3%adch-b%e1%ba%b1ng-gi%e1%ba%a3i-t%c3%adch">Giải thích bằng giải tích</a></li>
+              <li><a href="#v%e1%bb%9bi-h%c3%a0m-nhi%e1%bb%81u-bi%e1%ba%bfn">Với hàm nhiều biến</a></li>
+            </ul>
+          </li>
+          <li><a href="#%c4%90%c6%b0%e1%bb%9dng-%c4%91%e1%bb%93ng-m%e1%bb%a9c-level-sets">Đường đồng mức (level sets)</a></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li><a href="#4-m%e1%bb%99t-v%c3%ad-d%e1%bb%a5-kh%c3%a1c">4. Một ví dụ khác</a></li>
+  <li><a href="#5-th%e1%ba%a3o-lu%e1%ba%adn">5. Thảo luận</a></li>
+  <li><a href="#6-t%c3%a0i-li%e1%bb%87u-tham-kh%e1%ba%a3o">6. Tài liệu tham khảo</a></li>
+</ul>
+
+<!-- /MarkdownTOC -->
+
+<p><a name="-gioi-thieu"></a></p>
+
+<h2 id="1-giới-thiệu">1. Giới thiệu</h2>
+
+<p>Các bạn hẳn thấy hình vẽ dưới đây quen thuộc:</p>
+
+<div class="imgcap">
+ <img src="https://github.com/tiepvupsu/tiepvupsu.github.io/blob/master/assets/GD/gradient_descent.png?raw=true" align="center" width="600">
+</div>
+
+<p>Điểm màu xanh lục là điểm local minimum (cực tiểu), và cũng là điểm làm cho hàm
+số đạt giá trị nhỏ nhất. Từ đây trở đi, tôi sẽ dùng <em>local minimum</em> để thay cho
+<em>điểm cực tiểu</em>, <em>global minimum</em> để thay cho <em>điểm mà tại đó hàm số đạt giá trị
+nhỏ nhất</em>. Global minimum là một trường hợp đặc biệt của local minimum.</p>
+
+<p>Giả sử chúng ta đang quan tâm đến một hàm số một biến có đạo hàm mọi nơi. Xin
+cho tôi được nhắc lại vài điều đã quá quen thuộc:</p>
+
+<ol>
+  <li>
+    <p>Điểm local minimum \(x^*\) của hàm số là điểm có đạo hàm \(f’(x^*)\)
+bằng 0. Hơn thế nữa, trong lân cận của nó, đạo hàm của các điểm phía bên trái
+\(x^*\) là không dương, đạo hàm của các điểm phía bên phải \(x^*\) là
+không âm.</p>
+  </li>
+  <li>
+    <p>Đường tiếp tuyến với đồ thị hàm số đó tại 1 điểm bất kỳ có hệ số góc chính
+bằng đạo hàm của hàm số tại điểm đó.</p>
+  </li>
+</ol>
+
+<p>Trong hình phía trên, các điểm bên trái của điểm local minimum màu xanh lục có
+đạo hàm âm, các điểm bên phải có đạo hàm dương. Và đối với hàm số này, càng xa
+về phía trái của điểm local minimum thì đạo hàm càng âm, càng xa về phía phải
+thì đạo hàm càng dương.</p>
+
+<p><a name="gradient-descent"></a></p>
+
+<h3 id="gradient-descent">Gradient Descent</h3>
+<p>Trong Machine Learning nói riêng và Toán Tối Ưu nói chung, chúng ta thường xuyên
+phải tìm giá trị nhỏ nhất (hoặc đôi khi là lớn nhất) của một hàm số nào đó. Ví
+dụ như các hàm mất mát trong hai bài <a href="../../../../2016/12/28/linearregression/index.htm">Linear Regression</a> 
+và <a href="../../01/kmeans/index.htm">K-means Clustering</a>. Nhìn chung, việc tìm global
+minimum của các hàm mất mát trong Machine Learning là rất phức tạp, thậm chí là
+bất khả thi. Thay vào đó, người ta thường cố gắng tìm các điểm local minimum, và
+ở một mức độ nào đó, coi đó là nghiệm cần tìm của bài toán.</p>
+
+<p>Các điểm local minimum là nghiệm của phương trình đạo hàm bằng 0. Nếu bằng một
+cách nào đó có thể tìm được toàn bộ (hữu hạn) các điểm cực tiểu, ta chỉ cần thay
+từng điểm local minimum đó vào hàm số rồi tìm điểm làm cho hàm có giá trị nhỏ
+nhất (<em>đoạn này nghe rất quen thuộc, đúng không?</em>). Tuy nhiên, trong hầu hết các
+trường hợp, việc giải phương trình đạo hàm bằng 0 là bất khả thi. Nguyên nhân có
+thể đến từ sự phức tạp của dạng của đạo hàm, từ việc các điểm dữ liệu có số
+chiều lớn, hoặc từ việc có quá nhiều điểm dữ liệu.</p>
+
+<p>Hướng tiếp cận phổ biến nhất là xuất phát từ một điểm mà chúng ta coi là <em>gần</em>
+với nghiệm của bài toán, sau đó dùng một phép toán lặp để <em>tiến dần</em> đến điểm
+cần tìm, tức đến khi đạo hàm gần với 0. Gradient Descent (viết gọn là GD) và các
+biến thể của nó là một trong những phương pháp được dùng nhiều nhất.</p>
+
+<p><a name="large-scale"></a></p>
+
+<p>Vì kiến thức về GD khá rộng nên tôi xin phép được chia thành hai phần. Phần 1
+này giới thiệu ý tưởng phía sau thuật toán GD và một vài ví dụ đơn giản giúp các
+bạn làm quen với thuật toán này và vài khái niệm mới. Phần 2 sẽ nói về các
+phương pháp cải tiến GD và các biến thể của GD trong các bài toán mà số chiều và
+số điểm dữ liệu lớn. Những bài toán như vậy được gọi là <em>large-scale</em>.</p>
+
+<p><a name="-gradient-descent-cho-ham--bien"></a></p>
+
+<h2 id="2-gradient-descent-cho-hàm-1-biến">2. Gradient Descent cho hàm 1 biến</h2>
+
+<p>Quay trở lại hình vẽ ban đầu và một vài quan sát tôi đã nêu. Giả sử
+\(x_{t}\) là điểm ta tìm được sau vòng lặp thứ \(t\). Ta cần tìm một thuật
+toán để đưa \(x_{t}\) về càng gần \(x^*\) càng tốt.</p>
+
+<p>Trong hình đầu tiên, chúng ta lại có thêm hai quan sát nữa:</p>
+
+<ol>
+  <li>
+    <p>Nếu đạo hàm của hàm số tại \(x_{t}\): \(f’(x_{t}) &gt; 0\) thì
+\(x_{t}\) nằm về bên phải so với \(x^*\) (và ngược lại). Để điểm tiếp
+theo \(x_{t+1}\) gần với \(x^*\) hơn, chúng ta cần di chuyển
+\(x_{t}\) về phía bên trái, tức về phía <em>âm</em>. Nói các khác, <strong>chúng ta cần
+di chuyển ngược dấu với đạo hàm</strong>:
+\[
+x_{t+1} = x_{t} + \Delta
+\]
+Trong đó \(\Delta\) là một đại lượng ngược dấu với đạo hàm \(f’(x_{t})\).</p>
+  </li>
+  <li>
+    <p>\(x_{t}\) càng xa \(x^*\) về phía bên phải thì \(f’(x_{t})\) càng lớn
+hơn 0 (và ngược lại). Vậy, lượng di chuyển \(\Delta\), một cách trực quan
+nhất, là tỉ lệ thuận với \(-f’(x_{t})\).</p>
+  </li>
+</ol>
+
+<p>Hai nhận xét phía trên cho chúng ta một cách cập nhật đơn giản là:
+\[
+x_{t+1} = x_{t} - \eta f’(x_{t})
+\]</p>
+
+<p>Trong đó \(\eta\) (đọc là <em>eta</em>) là một số dương được gọi là <em>learning rate</em>
+(tốc độ học). Dấu trừ thể hiện việc chúng ta phải <em>đi ngược</em> với đạo hàm (Đây
+cũng chính là lý do phương pháp này được gọi là Gradient Descent - <em>descent</em>
+nghĩa là <em>đi ngược</em>). Các quan sát đơn giản phía trên, mặc dù không phải đúng
+cho tất cả các bài toán, là nền tảng cho rất nhiều phương pháp tối ưu nói chung
+và thuật toán Machine Learning nói riêng.</p>
+
+<p><a name="vi-du-don-gian-voi-python"></a></p>
+
+<h3 id="ví-dụ-đơn-giản-với-python">Ví dụ đơn giản với Python</h3>
+
+<p>Xét hàm số \(f(x) = x^2 + 5\sin(x)\) với đạo hàm \(f’(x) = 2x + 5\cos(x)\)
+(một lý do tôi chọn hàm này vì nó không dễ tìm nghiệm của đạo hàm bằng 0 như hàm
+phía trên). Giả sử bắt đầu từ một điểm \(x_{0}\) nào đó, tại vòng lặp thứ
+\(t\), chúng ta sẽ cập nhật như sau:
+\[
+x_{t+1} = x_{t} - \eta(2x_{t} + 5\cos(x_{t}))
+\]</p>
+
+<p>Như thường lệ, tôi khai báo vài thư viện quen thuộc</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># To support both python 2 and python 3
+</span><span class="kn">from</span> <span class="nn">__future__</span> <span class="kn">import</span> <span class="n">division</span><span class="p">,</span> <span class="n">print_function</span><span class="p">,</span> <span class="n">unicode_literals</span>
+<span class="kn">import</span> <span class="nn">math</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span> 
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+</code></pre></div></div>
+
+<p>Tiếp theo, tôi viết các hàm số :</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">grad</code> để tính đạo hàm</li>
+  <li><code class="language-plaintext highlighter-rouge">cost</code> để tính giá trị của hàm số. Hàm này không sử dụng trong thuật toán
+nhưng thường được dùng để kiểm tra việc tính đạo hàm của đúng không hoặc để
+xem giá trị của hàm số có giảm theo mỗi vòng lặp hay không.</li>
+  <li><code class="language-plaintext highlighter-rouge">myGD1</code> là phần chính thực hiện thuật toán Gradient Desent nêu phía trên. Đầu
+vào của hàm số này là learning rate và điểm bắt đầu. Thuật toán dừng lại khi
+đạo hàm có độ lớn đủ nhỏ.</li>
+</ol>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">grad</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mi">2</span><span class="o">*</span><span class="n">x</span><span class="o">+</span> <span class="mi">5</span><span class="o">*</span><span class="n">np</span><span class="p">.</span><span class="n">cos</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">cost</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">x</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="mi">5</span><span class="o">*</span><span class="n">np</span><span class="p">.</span><span class="n">sin</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">myGD1</span><span class="p">(</span><span class="n">eta</span><span class="p">,</span> <span class="n">x0</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="p">[</span><span class="n">x0</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">it</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">):</span>
+        <span class="n">x_new</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">eta</span><span class="o">*</span><span class="n">grad</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">grad</span><span class="p">(</span><span class="n">x_new</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">1e-3</span><span class="p">:</span>
+            <span class="k">break</span>
+        <span class="n">x</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">x_new</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">it</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><a name="diem-khoi-tao-khac-nhau"></a></p>
+
+<h4 id="điểm-khởi-tạo-khác-nhau">Điểm khởi tạo khác nhau</h4>
+
+<p>Sau khi có các hàm cần thiết, tôi thử tìm nghiệm với các điểm khởi tạo khác nhau
+là \(x_{0} = -5\) và \(x_{0} = 5\).</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="n">it1</span><span class="p">)</span> <span class="o">=</span> <span class="n">myGD1</span><span class="p">(.</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">5</span><span class="p">)</span>
+<span class="p">(</span><span class="n">x2</span><span class="p">,</span> <span class="n">it2</span><span class="p">)</span> <span class="o">=</span> <span class="n">myGD1</span><span class="p">(.</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">'Solution x1 = %f, cost = %f, obtained after %d iterations'</span><span class="o">%</span><span class="p">(</span><span class="n">x1</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">cost</span><span class="p">(</span><span class="n">x1</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span> <span class="n">it1</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="s">'Solution x2 = %f, cost = %f, obtained after %d iterations'</span><span class="o">%</span><span class="p">(</span><span class="n">x2</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">cost</span><span class="p">(</span><span class="n">x2</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span> <span class="n">it2</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Solution x1 = -1.110667, cost = -3.246394, obtained after 11 iterations
+Solution x2 = -1.110341, cost = -3.246394, obtained after 29 iterations
+</code></pre></div></div>
+
+<p>Vậy là với các điểm ban đầu khác nhau, thuật toán của chúng ta tìm được nghiệm
+gần giống nhau, mặc dù với tốc độ hội tụ khác nhau. Dưới đây là hình ảnh minh
+họa thuật toán GD cho bài toán này (<em>xem tốt trên Desktop ở chế độ full màn
+hình</em>).</p>
+
+<table width="100%" style="border: 0px solid white">
+   <tr>
+        <td width="50%" style="border: 0px solid white"> 
+            <img style="display:block;" width="100%" src="../../../../assets/GD/1dimg_5_0.1_-5.gif">
+        </td>
+        <td width="50%" style="border: 0px solid white">
+            <img style="display:block;" width="100%" src="../../../../assets/GD/1dimg_5_0.1_5.gif">
+        </td>
+    </tr>
+</table>
+
+<p>Từ hình minh họa trên ta thấy rằng ở hình bên trái, tương ứng với \(x_{0} = -5\), nghiệm hội tụ nhanh hơn, vì điểm ban đầu \(x_0\) gần với nghiệm \( x^* \approx -1\)  hơn. Hơn nữa, với \(x_{0} = 5 \) ở hình bên phải, <em>đường đi</em> của nghiệm có chứa một khu vực có đạo hàm khá nhỏ gần điểm có hoành độ bằng 2. Điều này khiến cho thuật toán <em>la cà</em> ở đây khá lâu. Khi vượt qua được điểm này thì mọi việc diễn ra rất tốt đẹp.</p>
+
+<p><a name="learning-rate-khac-nhau"></a></p>
+
+<h4 id="learning-rate-khác-nhau">Learning rate khác nhau</h4>
+
+<p>Tốc độ hội tụ của GD không những phụ thuộc vào điểm khởi tạo ban đầu mà còn phụ thuộc vào <em>learning rate</em>. Dưới đây là một ví dụ với cùng điểm khởi tạo \(x_{0} = -5\) nhưng learning rate khác nhau:</p>
+
+<table width="100%" style="border: 0px solid white">
+   <tr>
+        <td width="50%" style="border: 0px solid white"> 
+            <img style="display:block;" width="100%" src="../../../../assets/GD/1dimg_5_0.01_-5.gif">
+        </td>
+        <td width="50%" style="border: 0px solid white">
+            <img style="display:block;" width="100%" src="../../../../assets/GD/1dimg_5_0.5_-5.gif">
+        </td>
+        <!-- <td width="30%" style = "border: 0px solid white">
+            <img src = "/assets/GD/1dimg_5_0.5_5.gif">
+        </td> -->
+    </tr>
+</table>
+<p>Ta quan sát thấy hai điều:</p>
+
+<ol>
+  <li>Với <em>learning rate</em> nhỏ \(\eta = 0.01\), tốc độ hội tụ rất chậm. Trong ví
+dụ này tôi chọn tối đa 100 vòng lặp nên thuật toán dừng lại trước khi tới
+<em>đích</em>, mặc dù đã rất gần. Trong thực tế, khi việc tính toán trở nên phức
+tạp, <em>learning rate</em> quá thấp sẽ ảnh hưởng tới tốc độ của thuật toán rất
+nhiều, thậm chí không bao giờ tới được đích.</li>
+  <li>Với <em>learning rate</em> lớn \(\eta = 0.5\), thuật toán tiến rất nhanh tới <em>gần
+đích</em> sau vài vòng lặp. Tuy nhiên, thuật toán không hội tụ được vì <em>bước
+nhảy</em> quá lớn, khiến nó cứ <em>quẩn quanh</em> ở đích.</li>
+</ol>
+
+<p>Việc lựa chọn <em>learning rate</em> rất quan trọng trong các bài toán thực tế. Việc
+lựa chọn giá trị này phụ thuộc nhiều vào từng bài toán và phải làm một vài thí
+nghiệm để chọn ra giá trị tốt nhất. Ngoài ra, tùy vào một số bài toán, GD có thể
+làm việc hiệu quả hơn bằng cách chọn ra <em>learning rate</em> phù hợp hoặc chọn
+<em>learning rate</em> khác nhau ở mỗi vòng lặp. Tôi sẽ quay lại vấn đề này ở phần 2.</p>
+
+<p><a name="-gradient-descent-cho-ham-nhieu-bien"></a></p>
+
+<h2 id="3-gradient-descent-cho-hàm-nhiều-biến">3. Gradient Descent cho hàm nhiều biến</h2>
+
+<p>Giả sử ta cần tìm global minimum cho hàm \(f(\mathbf{\theta})\) trong đó
+\(\mathbf{\theta}\) (<em>theta</em>) là một vector, thường được dùng để ký hiệu tập
+hợp các tham số của một mô hình cần tối ưu (trong Linear Regression thì các tham
+số chính là hệ số \(\mathbf{w}\)). Đạo hàm của hàm số đó tại một điểm
+\(\theta\) bất kỳ được ký hiệu là \(\nabla_{\theta}f(\theta)\) (hình tam
+giác ngược đọc là <em>nabla</em>). Tương tự như hàm 1 biến, thuật toán GD cho hàm nhiều
+biến cũng bắt đầu bằng một điểm dự đoán \(\theta_{0}\), sau đó, ở vòng lặp
+thứ \(t\), quy tắc cập nhật là:</p>
+
+<p>\[
+\theta_{t+1} = \theta_{t} - \eta \nabla_{\theta} f(\theta_{t})
+\]</p>
+
+<p>Hoặc viết dưới dạng đơn giản hơn: \(\theta = \theta - \eta \nabla_{\theta} f(\theta)\).</p>
+
+<p>Quy tắc cần nhớ: <strong>luôn luôn đi ngược hướng với đạo hàm</strong>.</p>
+
+<p>Việc tính toán đạo hàm của các hàm nhiều biến là một kỹ năng cần thiết. Một vài đạo hàm đơn giản có thể được <a href="../../../../math/index.htm#bang-cac-dao-ham-co-ban">tìm thấy ở đây</a>.
+<a name="quay-lai-voi-bai-toan-linear-regression"></a></p>
+
+<h3 id="quay-lại-với-bài-toán-linear-regression">Quay lại với bài toán Linear Regression</h3>
+<p>Trong mục này, chúng ta quay lại với bài toán <a href="../../../../2016/12/28/linearregression/index.htm">Linear Regression</a> và thử tối ưu hàm mất mát của nó bằng thuật toán GD.</p>
+
+<p>Hàm mất mát của Linear Regression là: 
+\[
+\mathcal{L}(\mathbf{w}) = \frac{1}{2N}||\mathbf{y - \bar{X}w}||_2^2
+\]</p>
+
+<p><strong>Chú ý</strong>: hàm này có khác một chút so với hàm tôi nêu trong bài <a href="../../../../2016/12/28/linearregression/index.htm">Linear Regression</a>. Mẫu số có thêm \(N\) là số lượng dữ liệu trong training set. Việc lấy trung bình cộng của lỗi này nhằm giúp tránh trường hợp hàm mất mát và đạo hàm có giá trị là một số rất lớn, ảnh hưởng tới độ chính xác của các phép toán khi thực hiện trên máy tính. Về mặt toán học, nghiệm của hai bài toán là như nhau.</p>
+
+<p>Đạo hàm của hàm mất mát là:
+\[
+\nabla_{\mathbf{w}}\mathcal{L}(\mathbf{w}) = 
+\frac{1}{N}\mathbf{\bar{X}}^T \mathbf{(\bar{X}w - y)} ~~~~~(1)
+\]</p>
+
+<p><a name="sau-day-la-vi-du-tren-python-va-mot-vai-luu-y-khi-lap-trinh"></a></p>
+
+<h3 id="sau-đây-là-ví-dụ-trên-python-và-một-vài-lưu-ý-khi-lập-trình">Sau đây là ví dụ trên Python và một vài lưu ý khi lập trình</h3>
+
+<p>Load thư viện</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># To support both python 2 and python 3
+</span><span class="kn">from</span> <span class="nn">__future__</span> <span class="kn">import</span> <span class="n">division</span><span class="p">,</span> <span class="n">print_function</span><span class="p">,</span> <span class="n">unicode_literals</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span> 
+<span class="kn">import</span> <span class="nn">matplotlib</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+<span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Tiếp theo, chúng ta tạo 1000 điểm dữ liệu được chọn <em>gần</em> với đường thẳng \(y = 4 + 3x\), hiển thị chúng và tìm nghiệm theo công thức:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">rand</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="mi">4</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">X</span> <span class="o">+</span> <span class="p">.</span><span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="c1"># noise added
+</span>
+<span class="c1"># Building Xbar 
+</span><span class="n">one</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">ones</span><span class="p">((</span><span class="n">X</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">Xbar</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">concatenate</span><span class="p">((</span><span class="n">one</span><span class="p">,</span> <span class="n">X</span><span class="p">),</span> <span class="n">axis</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">dot</span><span class="p">(</span><span class="n">Xbar</span><span class="p">.</span><span class="n">T</span><span class="p">,</span> <span class="n">Xbar</span><span class="p">)</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">dot</span><span class="p">(</span><span class="n">Xbar</span><span class="p">.</span><span class="n">T</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="n">w_lr</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">dot</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">linalg</span><span class="p">.</span><span class="n">pinv</span><span class="p">(</span><span class="n">A</span><span class="p">),</span> <span class="n">b</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">'Solution found by formula: w = '</span><span class="p">,</span><span class="n">w_lr</span><span class="p">.</span><span class="n">T</span><span class="p">)</span>
+
+<span class="c1"># Display result
+</span><span class="n">w</span> <span class="o">=</span> <span class="n">w_lr</span>
+<span class="n">w_0</span> <span class="o">=</span> <span class="n">w</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">w_1</span> <span class="o">=</span> <span class="n">w</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">x0</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">endpoint</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">y0</span> <span class="o">=</span> <span class="n">w_0</span> <span class="o">+</span> <span class="n">w_1</span><span class="o">*</span><span class="n">x0</span>
+
+<span class="c1"># Draw the fitting line 
+</span><span class="n">plt</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">X</span><span class="p">.</span><span class="n">T</span><span class="p">,</span> <span class="n">y</span><span class="p">.</span><span class="n">T</span><span class="p">,</span> <span class="s">'b.'</span><span class="p">)</span>     <span class="c1"># data 
+</span><span class="n">plt</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="s">'y'</span><span class="p">,</span> <span class="n">linewidth</span> <span class="o">=</span> <span class="mi">2</span><span class="p">)</span>   <span class="c1"># the fitting line
+</span><span class="n">plt</span><span class="p">.</span><span class="n">axis</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">])</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Solution found by formula: w =  [[ 4.00305242  2.99862665]]
+</code></pre></div></div>
+
+<div class="imgcap">
+ <img src="../../../../assets/GD/output_11_1.png" align="center" width="400">
+</div>
+
+<p>Đường thẳng tìm được là đường có màu vàng có phương trình \(y \approx 4 + 2.998x\).</p>
+
+<p>Tiếp theo ta viết đạo hàm và hàm mất mát:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">grad</span><span class="p">(</span><span class="n">w</span><span class="p">):</span>
+    <span class="n">N</span> <span class="o">=</span> <span class="n">Xbar</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">return</span> <span class="mi">1</span><span class="o">/</span><span class="n">N</span> <span class="o">*</span> <span class="n">Xbar</span><span class="p">.</span><span class="n">T</span><span class="p">.</span><span class="n">dot</span><span class="p">(</span><span class="n">Xbar</span><span class="p">.</span><span class="n">dot</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">cost</span><span class="p">(</span><span class="n">w</span><span class="p">):</span>
+    <span class="n">N</span> <span class="o">=</span> <span class="n">Xbar</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">.</span><span class="mi">5</span><span class="o">/</span><span class="n">N</span><span class="o">*</span><span class="n">np</span><span class="p">.</span><span class="n">linalg</span><span class="p">.</span><span class="n">norm</span><span class="p">(</span><span class="n">y</span> <span class="o">-</span> <span class="n">Xbar</span><span class="p">.</span><span class="n">dot</span><span class="p">(</span><span class="n">w</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p><a name="kiem-tra-dao-ham"></a></p>
+
+<h4 id="kiểm-tra-đạo-hàm">Kiểm tra đạo hàm</h4>
+<p>Việc tính đạo hàm của hàm nhiều biến thông thường khá phức tạp và rất dễ mắc lỗi, nếu chúng ta tính sai đạo hàm thì thuật toán GD không thể chạy đúng được. Trong thực nghiệm, có một cách để kiểm tra liệu đạo hàm tính được có chính xác không. Cách này dựa trên định nghĩa của đạo hàm (cho hàm 1 biến):
+\[
+f’(x) = \lim_{\varepsilon \rightarrow 0}\frac{f(x + \varepsilon) - f(x)}{\varepsilon}
+\]</p>
+
+<p>Một cách thường được sử dụng là lấy một giá trị \(\varepsilon \) rất nhỏ, ví dụ \(10^{-6}\), và sử dụng công thức:
+\[
+f’(x) \approx \frac{f(x + \varepsilon) - f(x - \varepsilon)}{2\varepsilon} ~~~~ (2)
+\]</p>
+
+<p>Cách tính này được gọi là <em>numerical gradient</em>.</p>
+
+<p><strong>Câu hỏi: Tại sao công thức xấp xỉ hai phía trên đây lại được sử dụng rộng rãi, sao không sử dụng công thức xấp xỉ đạo hàm bên phải hoặc bên trái?</strong></p>
+
+<p>Có hai các giải thích cho vấn đề này, một bằng hình học, một bằng giải tích.</p>
+
+<p><a name="giai-thich-bang-hinh-hoc"></a></p>
+
+<h5 id="giải-thích-bằng-hình-học">Giải thích bằng hình học</h5>
+<p>Quan sát hình dưới đây:</p>
+
+<div class="imgcap">
+ <img src="../../../../assets/GD/check_grad.png" align="center" width="600">
+</div>
+<p><br>
+Trong hình, vector màu đỏ là đạo hàm <em>chính xác</em> của hàm số tại điểm có hoành độ bằng \(x_0\). Vector màu xanh lam (có vẻ là hơi tím sau khi convert từ .pdf sang .png) thể hiện cách xấp xỉ đạo hàm phía phải. Vector màu xanh lục thể hiện cách xấp xỉ đạo hàm phía trái. Vector màu nâu thể hiện cách xấp xỉ đạo hàm hai phía. Trong ba vector xấp xỉ đó, vector xấp xỉ hai phía màu nâu là gần với vector đỏ nhất nếu xét theo hướng.</p>
+
+<p>Sự khác biệt giữa các cách xấp xỉ còn lớn hơn nữa nếu tại điểm x, hàm số bị <em>bẻ cong</em> mạnh hơn. Khi đó, xấp xỉ trái và phải sẽ khác nhau rất nhiều. Xấp xỉ hai bên sẽ <em>ổn định</em> hơn.</p>
+
+<p><a name="giai-thich-bang-giai-tich"></a></p>
+
+<h5 id="giải-thích-bằng-giải-tích">Giải thích bằng giải tích</h5>
+<p>Chúng ta cùng quay lại một chút với Giải tích I năm thứ nhất đại học: <a href="http://mathworld.wolfram.com/TaylorSeries.html">Khai triển Taylor</a>.</p>
+
+<p>Với \(\varepsilon\) rất nhỏ, ta có hai xấp xỉ sau:</p>
+
+<p>\[
+f(x + \varepsilon) \approx f(x) + f’(x)\varepsilon + \frac{f”(x)}{2} \varepsilon^2 + \dots
+\]</p>
+
+<p>và:
+\[
+f(x - \varepsilon) \approx f(x) - f’(x)\varepsilon + \frac{f”(x)}{2} \varepsilon^2 - \dots
+\]</p>
+
+<p>Từ đó ta có: 
+\[
+\frac{f(x + \varepsilon) - f(x)}{\varepsilon} \approx f’(x) + \frac{f”(x)}{2}\varepsilon + \dots =  f’(x) + O(\varepsilon) ~~ (3)
+\]</p>
+
+<p>\[
+\frac{f(x + \varepsilon) - f(x - \varepsilon)}{2\varepsilon} \approx f’(x) + \frac{f^{(3)}(x)}{6}\varepsilon^2 + \dots =  f’(x) + O(\varepsilon^2) ~~(4)
+\]</p>
+
+<p>Từ đó, nếu xấp xỉ đạo hàm bằng công thức \((3)\) (xấp xỉ đạo hàm phải), sai số sẽ là \(O(\varepsilon)\). Trong khi đó, nếu xấp xỉ đạo hàm bằng công thức \((4)\) (xấp xỉ đạo hàm hai phía), sai số sẽ là \(O(\varepsilon^2) \ll O(\varepsilon)\) nếu \(\varepsilon\) nhỏ.</p>
+
+<p>Cả hai cách giải thích trên đây đều cho chúng ta thấy rằng, xấp xỉ đạo hàm hai
+phía là xấp xỉ tốt hơn.</p>
+
+<p><a name="voi-ham-nhieu-bien"></a></p>
+
+<h5 id="với-hàm-nhiều-biến">Với hàm nhiều biến</h5>
+
+<p>Với hàm nhiều biến, công thức \((2)\) được áp dụng cho từng biến khi các biến
+khác cố định. Cách tính này thường cho giá trị khá chính xác. Tuy nhiên, cách
+này không được sử dụng để tính đạo hàm vì độ phức tạp quá cao so với cách tính
+trực tiếp. Khi so sánh đạo hàm này với đạo hàm chính xác tính theo công thức,
+người ta thường giảm số chiều dữ liệu và giảm số điểm dữ liệu để thuận tiện cho
+tính toán. Một khi đạo hàm tính được rất gần với <em>numerical gradient</em>, chúng ta
+có thể tự tin rằng đạo hàm tính được là chính xác.</p>
+
+<p>Dưới đây là một đoạn code đơn giản để kiểm tra đạo hàm và có thể áp dụng với một
+hàm số (của một vector) bất kỳ với <code class="language-plaintext highlighter-rouge">cost</code> và <code class="language-plaintext highlighter-rouge">grad</code> đã tính ở phía trên.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">numerical_grad</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">cost</span><span class="p">):</span>
+    <span class="n">eps</span> <span class="o">=</span> <span class="mf">1e-4</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)):</span>
+        <span class="n">w_p</span> <span class="o">=</span> <span class="n">w</span><span class="p">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">w_n</span> <span class="o">=</span> <span class="n">w</span><span class="p">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">w_p</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+=</span> <span class="n">eps</span> 
+        <span class="n">w_n</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eps</span>
+        <span class="n">g</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">cost</span><span class="p">(</span><span class="n">w_p</span><span class="p">)</span> <span class="o">-</span> <span class="n">cost</span><span class="p">(</span><span class="n">w_n</span><span class="p">))</span><span class="o">/</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">eps</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">g</span> 
+
+<span class="k">def</span> <span class="nf">check_grad</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">cost</span><span class="p">,</span> <span class="n">grad</span><span class="p">):</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">rand</span><span class="p">(</span><span class="n">w</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">w</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">grad1</span> <span class="o">=</span> <span class="n">grad</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+    <span class="n">grad2</span> <span class="o">=</span> <span class="n">numerical_grad</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">cost</span><span class="p">)</span>
+    <span class="k">return</span> <span class="bp">True</span> <span class="k">if</span> <span class="n">np</span><span class="p">.</span><span class="n">linalg</span><span class="p">.</span><span class="n">norm</span><span class="p">(</span><span class="n">grad1</span> <span class="o">-</span> <span class="n">grad2</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-6</span> <span class="k">else</span> <span class="bp">False</span> 
+
+<span class="k">print</span><span class="p">(</span> <span class="s">'Checking gradient...'</span><span class="p">,</span> <span class="n">check_grad</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">rand</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">cost</span><span class="p">,</span> <span class="n">grad</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Checking gradient... True
+</code></pre></div></div>
+
+<p>(<em>Với các hàm số khác, bạn đọc chỉ cần viết lại hàm <code class="language-plaintext highlighter-rouge">grad</code> và <code class="language-plaintext highlighter-rouge">cost</code> ở phần trên
+rồi áp dụng đoạn code này để kiểm tra đạo hàm. Nếu hàm số là hàm của một ma trận
+thì chúng ta thay đổi một chút trong hàm <code class="language-plaintext highlighter-rouge">numerical_grad</code>, tôi hy vọng không quá
+phức tạp</em>).</p>
+
+<p>Với bài toán Linear Regression, cách tính đạo hàm như trong \((1)\) phía trên
+được coi là đúng vì sai số giữa hai cách tính là rất nhỏ (nhỏ hơn
+\(10^{-6}\)). Sau khi có được đạo hàm chính xác, chúng ta viết hàm cho GD:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">myGD</span><span class="p">(</span><span class="n">w_init</span><span class="p">,</span> <span class="n">grad</span><span class="p">,</span> <span class="n">eta</span><span class="p">):</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="p">[</span><span class="n">w_init</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">it</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">):</span>
+        <span class="n">w_new</span> <span class="o">=</span> <span class="n">w</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">eta</span><span class="o">*</span><span class="n">grad</span><span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">np</span><span class="p">.</span><span class="n">linalg</span><span class="p">.</span><span class="n">norm</span><span class="p">(</span><span class="n">grad</span><span class="p">(</span><span class="n">w_new</span><span class="p">))</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">w_new</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-3</span><span class="p">:</span>
+            <span class="k">break</span> 
+        <span class="n">w</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">w_new</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">it</span><span class="p">)</span> 
+
+<span class="n">w_init</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">]])</span>
+<span class="p">(</span><span class="n">w1</span><span class="p">,</span> <span class="n">it1</span><span class="p">)</span> <span class="o">=</span> <span class="n">myGD</span><span class="p">(</span><span class="n">w_init</span><span class="p">,</span> <span class="n">grad</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">'Solution found by GD: w = '</span><span class="p">,</span> <span class="n">w1</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">].</span><span class="n">T</span><span class="p">,</span> <span class="s">',</span><span class="se">\n</span><span class="s">after %d iterations.'</span> <span class="o">%</span><span class="p">(</span><span class="n">it1</span><span class="o">+</span><span class="mi">1</span><span class="p">))</span>
+</code></pre></div></div>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Solution found by GD: w =  [[ 4.01780793  2.97133693]] ,
+after 49 iterations.
+</code></pre></div></div>
+
+<p>Sau 49 vòng lặp, thuật toán đã hội tụ với một nghiệm khá gần với nghiệm tìm được
+theo công thức.</p>
+
+<p>Dưới đây là hình động minh họa thuật toán GD.</p>
+
+<table width="100%" style="border: 0px solid white">
+   <tr>
+        <td width="40%" style="border: 0px solid white"> 
+        <img style="display:block;" width="100%" src="../../../../assets/GD/img1_1.gif">
+         </td>
+        <td width="40%" style="border: 0px solid white">
+        <img style="display:block;" width="100%" src="../../../../assets/GD/img2_1.gif">
+        </td>
+    </tr>
+</table>
+
+<p>Trong hình bên trái, các đường thẳng màu đỏ là nghiệm tìm được sau mỗi vòng lặp.</p>
+
+<p>Trong hình bên phải, tôi xin giới thiệu một thuật ngữ mới: <em>đường đồng mức</em>.
+<a name="duong-dong-muc-level-sets"></a></p>
+
+<h4 id="đường-đồng-mức-level-sets">Đường đồng mức (level sets)</h4>
+
+<p>Với đồ thị của một hàm số với hai biến đầu vào cần được vẽ trong không gian ba
+chiều, nhều khi chúng ta khó nhìn được nghiệm có khoảng tọa độ bao nhiêu. Trong
+toán tối ưu, người ta thường dùng một cách vẽ sử dụng khái niệm <em>đường đồng mức</em>
+(level sets).</p>
+
+<p>Nếu các bạn để ý trong các bản độ tự nhiên, để miêu tả độ cao của các dãy núi,
+người ta dùng nhiều đường cong kín bao quanh nhau như sau:</p>
+
+<div class="imgcap">
+ <img src="http://files.vforum.vn/2016/T06/img/vforum.vn-324944-hinh-44-lc6b0e1bba3c-c491e1bb93-c491e1bb8ba-hc3acnh-te1bb89-le1bb87-le1bb9bn.png" align="center" width="600">
+ <div class="thecap"> Ví dụ về đường đồng mức trong các bản đồ tự nhiên. (Nguồn: <a href="http://vforum.vn/diendan/showthread.php?90166-Dia-ly-6-Duong-dong-muc-la-nhung-duong-nhu-the-nao-">Địa lý 6: Đường đồng mức là những đường như thế nào?</a>)</div>
+</div>
+
+<p>Các vòng nhỏ màu đỏ hơn thể hiện các điểm ở trên cao hơn.</p>
+
+<p>Trong toán tối ưu, người ta cũng dùng phương pháp này để thể hiện các bề mặt
+trong không gian hai chiều.</p>
+
+<p>Quay trở lại với hình minh họa thuật toán GD cho bài toán Liner Regression bên
+trên, hình bên phải là hình biểu diễn các level sets. Tức là tại các điểm trên
+cùng một vòng, hàm mất mát có giá trị như nhau. Trong ví dụ này, tôi hiển thị
+giá trị của hàm số tại một số vòng. Các vòng màu xanh có giá trị thấp, các vòng
+tròn màu đỏ phía ngoài có giá trị cao hơn. Điểm này khác một chút so với đường
+đồng mức trong tự nhiên là các vòng bên trong thường thể hiện một thung lũng hơn
+là một đỉnh núi (vì chúng ta đang đi tìm giá trị nhỏ nhất).</p>
+
+<p>Tôi thử với <em>learning rate</em> nhỏ hơn, kết quả như sau:</p>
+
+<table width="100%" style="border: 0px solid white">
+   <tr>
+        <td width="40%" style="border: 0px solid white"> 
+        <img style="display:block;" width="100%" src="../../../../assets/GD/img1_0.1.gif">
+         </td>
+        <td width="40%" style="border: 0px solid white">
+        <img style="display:block;" width="100%" src="../../../../assets/GD/img2_0.1.gif">
+        </td>
+    </tr>
+</table>
+
+<p>Tốc độ hội tụ đã chậm đi nhiều, thậm chí sau 99 vòng lặp, GD vẫn chưa tới gần
+được nghiệm tốt nhất. Trong các bài toán thực tế, chúng ta cần nhiều vòng lặp
+hơn 99 rất nhiều, vì số chiều và số điểm dữ liệu thường là rất lớn.</p>
+
+<p><a name="-mot-vi-du-khac"></a></p>
+
+<h2 id="4-một-ví-dụ-khác">4. Một ví dụ khác</h2>
+
+<p>Để kết thúc phần 1 của Gradient Descent, tôi xin nêu thêm một ví dụ khác.</p>
+
+<div class="imgcap">
+ <img src="../../../../assets/GD/img3_0.015.gif" align="center" width="800">
+</div>
+
+<p>Hàm số \(f(x, y) = (x^2 + y - 7)^2 + (x - y + 1)^2\) có hai điểm local minimum
+màu xanh lục tại \((2, 3)\) và \((-3, -2)\), và chúng cũng là hai điểm
+global minimum. Trong ví dụ này, tùy vào điểm khởi tạo mà chúng ta thu được các
+nghiệm cuối cùng khác nhau.</p>
+
+<p><a name="-thao-luan"></a></p>
+
+<h2 id="5-thảo-luận">5. Thảo luận</h2>
+
+<p>Dựa trên GD, có rất nhiều thuật toán phức tạp và hiệu quả hơn được thiết kế cho
+những loại bài toán khác nhau. Vì bài này đã đủ dài, tôi xin phép dừng lại ở
+đây. Mời các bạn đón đọc bài Gradient Descent phần 2 với nhiều kỹ thuật nâng cao
+hơn.</p>
+
+<p><a name="-tai-lieu-tham-khao"></a></p>
+
+<h2 id="6-tài-liệu-tham-khảo">6. Tài liệu tham khảo</h2>
+<ol>
+  <li><a href="http://sebastianruder.com/optimizing-gradient-descent/">An overview of gradient descent optimization algorithms</a></li>
+  <li><a href="http://www.benfrederickson.com/numerical-optimization/">An Interactive Tutorial on Numerical Optimization</a></li>
+  <li><a href="https://www.youtube.com/watch?v=eikJboPQDT0">Gradient Descent by Andrew NG</a></li>
+</ol>
+
+</div>
+
+<hr> 
+<em>Nếu có câu hỏi, Bạn có thể để lại comment bên dưới hoặc trên <a href="https://www.facebook.com/groups/257768141347267/">Forum</a> để nhận được câu trả lời sớm hơn.</em>
+<br>
+<em>Bạn đọc có thể ủng hộ blog qua <a href="../../../../buymeacoffee/index.htm">'Buy me a cofee'</a> ở góc trên bên trái của blog.
+</em>
+
+<br>
+<em>Tôi vừa hoàn thành cuốn ebook 'Machine Learning cơ bản', bạn có thể đặt sách <a href="../../../../ebook/index.htm">tại đây</a>.
+
+Cảm ơn bạn.</em>
+
+<hr>
+
+<!-- previous and next posts -->
+<div class="PageNavigation">
+   
+      <a class="prev" style="color: #204081;" href="../../08/knn/index.htm">&laquo; Bài 6: K-nearest neighbors</a>
+   
+   
+      <a class="next" style="float: right; color: #204081;" href="../../16/gradientdescent2/index.htm">Bài 8: Gradient Descent (phần 2/2) &raquo;</a>
+   
+</div>
+
+
+<!-- disqus comments -->
+
+      <hr>
+   
+<div id="disqus_thread"></div>
+<script type="text/javascript">
+  var disqus_shortname  = 'tiepvu';
+  var disqus_identifier = 'tiepvupsu.github.io' + '/2017/01/12/gradientdescent/';
+
+  (function() {
+    var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+    dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+    (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+  })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+
+    <script id="dsq-count-scr" src="../../../../count.js" async></script>
+
+
+
+
+
+   <!-- Start of StatCounter Code for Default Guide -->
+<script type="text/javascript">
+var sc_project=11216220; 
+var sc_invisible=0; 
+var sc_security="5089fb7c"; 
+var sc_text=2; 
+var scJsHost = (("https:" == document.location.protocol) ?
+"https://secure." : "http://www.");
+document.write("Total visits: <sc"+"ript type='text/javascript' src='" +
+scJsHost+
+"statcounter.com/counter/counter.js'> </"+"script>");
+</script>
+<noscript><div class="statcounter"><a title="web analytics" href="http://statcounter.com/" target="_blank"><img class="statcounter" src="../../../../11216220/0/5089fb7c/0/index.htm" alt="web
+analytics"></a> </div></noscript>
+<!-- End of StatCounter Code for Default Guide -->
+
+<!-- <script type="text/javascript" src="//cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script> -->
+
+<script type="text/javascript" async src="../../../../ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-MML-AM_CHTML">
+</script>
+<!-- 
+<script type="text/javascript" async
+  src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?...">
+</script> -->
+	        </div>
+	        <div class="col-md-2 hidden-xs hidden-sm">
+	        	
+          <!-- Google search -->
+<!--           <table border="0">
+          <div id = "top-widget" style="width: 252px; margin-left: -13.5px; margin-top: -10px; margin-bottom: -15px;">
+         <script>
+           (function() {
+             var cx = '012053542614118746585:ktgei4l2oek';
+             var gcse = document.createElement('script');
+             gcse.type = 'text/javascript';
+             gcse.async = true;
+             gcse.src = 'https://cse.google.com/cse.js?cx=' + cx;
+             var s = document.getElementsByTagName('script')[0];
+             s.parentNode.insertBefore(gcse, s);
+           })();
+         </script>
+         <gcse:search></gcse:search>
+          </div>
+          </table> -->
+
+          
+
+         <!--  
+          <nav>
+          
+            <div class="header">Latest by category</div>
+            <ul>
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2017/04/02/duality/">Bài 18: Duality</a></li>
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2017/03/19/convexopt/">Bài 17: Convex Optimization Problems</a></li>
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2017/03/12/convexity/">Bài 16: Convex sets và convex functions</a></li>
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2017/01/16/gradientdescent2/">Bài 8: Gradient Descent (phần 2/2)</a></li>
+                  
+                    <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif; color: #204081;" href="/2017/01/12/gradientdescent/">Bài 7: Gradient Descent (phần 1/2)</a></li>
+                  
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+                
+              
+            </ul>
+          </nav>
+          
+
+
+
+          <nav>
+            <div class="header">Latest</div>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/lifesofar2/">Con đường học PhD của tôi</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/10/03/conv2d">Bài 37: Tích chập hai chiều</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/09/11/forum/">Giới thiệu Diễn đàn Machine Learning cơ bản</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/07/06/deeplearning/">Bài 36. Giới thiệu về Keras</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/06/22/deeplearning/">Bài 35: Lược sử Deep Learning</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/03/22/phuonghoagiang/">Bạn đọc viết: Con đường học Khoa học dữ liệu của một sinh viên Kinh tế</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2018/01/14/id3/">Bài 34: Decision Trees (1): Iterative Dichotomiser 3</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/08/31/evaluation/">Bài 33: Các phương pháp đánh giá một hệ thống phân lớp</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/10/20/fundaml_vectors/">FundaML 3: Làm việc với các mảng ngẫu nhiên</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/10/20/fundaml_matrices/">FundaML 2: Làm việc với ma trận</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/10/12/fundaml_vectors/">FundaML 1: Làm việc với mảng một chiều</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/09/24/fundaml/">Giới thiệu trang web FundaML.com</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/08/08/nbc/">Bài 32: Naive Bayes Classifier</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/08/05/phdlife/">PhD life 1: Quá trình viết và nhận xét các bài báo khoa học</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/07/17/mlemap/">Bài 31: Maximum Likelihood và Maximum A Posteriori estimation</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/lifesofar/">Con đường học Toán của tôi</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/07/09/prob/">Bài 30: Ôn tập Xác Suất cho Machine Learning</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/07/02/tl/">Quick Note 2: Transfer Learning cho bài toán phân loại ảnh</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/06/30/lda/">Bài 29: Linear Discriminant Analysis</a></li>
+              
+                <li><a style="text-align: left; font-family: 'Open Sans Condensed', sans-serif;color: #204081"  href="/2017/06/22/qns1/">Quick Notes 1</a></li>
+              
+            </ul>
+          </nav> -->
+
+          <aside class="social">
+          <div class="header">Share</div>
+          <div class="share-page">
+    <!-- <b>Share this on:</b>  <br> -->
+
+    <!-- Facebook -->
+    <!-- <a href="https://facebook.com/sharer/sharer.php?u=https://machinelearningcoban.com/2017/01/12/gradientdescent/" rel="nofollow" target="_blank" title="Share on Facebook"><img src = "/assets/images/facebook.png" width="25"></a> -->
+
+    <div class="fb-share-button" data-href="https://machinelearningcoban.com/2017/01/12/gradientdescent/" data-layout="button_count" data-size="small" data-mobile-iframe="true"><a class="fb-xfbml-parse-ignore" target="_blank" href="https://facebook.com/sharer/sharer.php?u=https://machinelearningcoban.com/2017/01/12/gradientdescent/">Share</a></div>
+
+
+    <!-- Twitter -->
+    <!-- <a href="https://twitter.com/intent/tweet?text=Bài 7: Gradient Descent (phần 1/2)&url=https://machinelearningcoban.com/2017/01/12/gradientdescent/&via=&related=" rel="nofollow" target="_blank" title="Share on Twitter" width="25" ><img src = "/assets/images/twitter.png" width="25"></a> -->
+
+    <!-- Google -->
+    <!-- <a href="https://plus.google.com/share?url=https://machinelearningcoban.com/2017/01/12/gradientdescent/" rel="nofollow" target="_blank" title="Share on Google+"><img src = "/assets/images/google.png" width="25"></a> -->
+
+    
+    <!-- LinkedIn -->
+    <!-- <a href="http://www.linkedin.com/shareArticle?mini=true&amp;url=https://machinelearningcoban.com/2017/01/12/gradientdescent/" target="_blank"> <img src="/assets/images/linkedin.png" alt="LinkedIn" width="25"/> -->
+    <!-- </a> -->
+
+    <!-- Email -->
+    <a href="../../../../cdn-cgi/l/email-protection.html#bb84e8ced9d1ded8cf86e8d2d6cbd7de9be8d3dac9de9bf9cecfcfd4d5c89ddad6cb80f9d4dfc286f29e898bc8dacc9e898bcfd3d2c89e898bdad5df9e898bcfd3d4cedcd3cf9e898bd4dd9e898bc2d4ce9a9e898b9bd3cfcfcbc8819494d6dad8d3d2d5ded7dedac9d5d2d5dcd8d4d9dad595d8d4d694898b8a8c948b8a948a8994dcc9dadfd2ded5cfdfdec8d8ded5cf94">
+        <img src="../../../../assets/images/email.png" alt="Email" width="25">
+    </a>
+    <!-- Print -->
+    <a href="javascript:;" onclick="window.print()">
+        <img src="../../../../assets/images/print.png" alt="Print" width="25">
+    </a>
+   </div>
+          </aside>
+          
+           <nav>
+            <div class="header">Diễn đàn</div>
+            <a href="https://forum.machinelearningcoban.com">
+            <img width="100%" src="../../../../assets/latex/new_logo9-2.png">  </a>
+          </nav>
+          
+          <nav>
+            <div class="header">Interactive Learning</div>
+            <a href="https://fundaml.com">
+            <img width="100%" src="../../../../images/fundaml_web.png">  </a>
+          </nav>
+
+          <nav>
+          <div class="header" with="100%">Facebook page</div>
+          <!-- <a href = "https://www.facebook.com/machinelearningbasicvn/" target="_blank" title="Follow us"><img src = "/assets/images/facebook.png" width="30"></a> -->
+          <!-- facebook page -->
+
+         <div class="fb-page" data-href="https://www.facebook.com/machinelearningbasicvn/" data-width="250" data-small-header="false" data-adapt-container-width="true" data-hide-cover="false" data-show-facepile="false"><blockquote cite="https://www.facebook.com/machinelearningbasicvn/" class="fb-xfbml-parse-ignore"><a style="color: #204081" href="https://www.facebook.com/machinelearningbasicvn/">Machine Learning cơ bản</a></blockquote></div>
+          <!--end facebook page -->
+
+          </nav>
+          <nav>
+            <div class="header">Facebook group</div>
+            <a href="https://www.facebook.com/groups/257768141347267/">
+            <img width="100%" src="../../../../assets/14_mlp/multi_layers.png">  </a>
+          </nav>
+          
+
+
+          <nav>
+
+          <div class="header">Recommended books</div>
+            <ul>
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=1&cad=rja&uact=8&ved=0ahUKEwjd7Y_Q-tzTAhVISyYKHUXyCekQFggvMAA&url=http%3A%2F%2Fusers.isr.ist.utl.pt%2F~wurmd%2FLivros%2Fschool%2FBishop%2520-%2520Pattern%2520Recognition%2520And%2520Machine%2520Learning%2520-%2520Springer%2520%25202006.pdf&usg=AFQjCNEVQzQ_dEpxG4P7NamTWUXnVXzCng&sig2=H1WVtom4rq3uh8UfbGX4oA">"Pattern recognition and Machine Learning.", C. Bishop </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://github.com/tpn/pdfs/blob/master/The%20Elements%20of%20Statistical%20Learning%20-%20Data%20Mining%2C%20Inference%20and%20Prediction%20-%202nd%20Edition%20(ESLII_print4).pdf">"The Elements of Statistical Learning", T. Hastie et al.  </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://www.computervisionmodels.com/">"Computer Vision:  Models, Learning, and Inference", Simon J.D. Prince </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://stanford.edu/~boyd/cvxbook/">"Convex Optimization", Boyd and Vandenberghe</a></li>
+
+            </ul>
+          </nav>
+
+          <nav>
+          <div class="header">Recommended courses</div>
+
+          <ul>
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.coursera.org/learn/machine-learning?utm_source=gg&utm_medium=sem&campaignid=693373197&adgroupid=36745103515&device=c&keyword=machine%20learning%20andrew%20ng&matchtype=e&network=g&devicemodel=&adpostion=1t1&creativeid=156061453588&hide_mobile_promo&gclid=Cj0KEQjwt6fHBRDtm9O8xPPHq4gBEiQAdxotvNEC6uHwKB5Ik_W87b9mo-zTkmj9ietB4sI8-WWmc5UaAi6a8P8HAQ">"Machine Learning", Andrew Ng </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://web.stanford.edu/class/cs224n/">CS224n: Natural Language Processing with Deep Learning</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://cs231n.stanford.edu/">CS231n: Convolutional Neural Networks for Visual Recognition</a></li>           
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://web.stanford.edu/class/cs246/">CS246: Mining Massive Data Sets</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://web.stanford.edu/class/cs20si/syllabus.html">CS20SI: Tensorflow for Deep Learning Research </a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.edx.org/course/introduction-computer-science-mitx-6-00-1x-10">Introduction to Computer Science and Programming Using Python</a></li>           
+
+            </ul>
+          </nav>
+
+          <nav>
+          <div class="header">Others</div>
+          <ul>
+              <li> <a style="text-align: left; color: #074B80;" href="https://github.com/ZuzooVn/machine-learning-for-software-engineers">Top-down learning path: Machine Learning for Software Engineers</a></li>
+              
+              <li> <a style="text-align: left; color: #074B80;" href="../../../02/02/howdoIcreatethisblog/index.htm">Blog này được tạo như thế nào?</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://thepresentwriter.com/chung-toi-da-apply-va-hoc-tien-si-nhu-the-nao-phan-1/">Chúng tôi đã apply và học tiến sỹ như thế nào? (1/2)</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://thepresentwriter.com/chung-toi-da-apply-va-hoc-tien-si-nhu-the-nao-phan-2/">Chúng tôi đã apply và học tiến sỹ như thế nào? (2/2)</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="http://machinelearningmastery.com/inspirational-applications-deep-learning/">8 Inspirational Applications of Deep Learning</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="../../../../~dattorro/matrixcalc.pdf">Matrix calculus</a></li>
+
+              <li> <a style="text-align: left; color: #074B80;" href="https://github.com/aymericdamien/TensorFlow-Examples">TensorFlow-Examples</a></li>
+              
+              <li> <a style="text-align: left; color: #074B80;" href="https://www.forbes.com/sites/quora/2017/04/05/eight-easy-steps-to-get-started-learning-artificial-intelligence/#53c29fa5b117">Eight Easy Steps To Get Started Learning Artificial Intelligence</a></li>
+              <li> <a style="text-align: left; color: #074B80;" href="https://adeshpande3.github.io/adeshpande3.github.io/The-9-Deep-Learning-Papers-You-Need-To-Know-About.html">The 9 Deep Learning Papers You Need To Know About</a></li>
+
+                     
+
+            </ul>
+          </nav>
+          <!-- <img style = "transform: scaleX(1); width:100%; margin-left:00px;position: absolute;" src = "/images/mai.jpg"> -->
+         
+         <!--   
+            <nav>
+              <div class="header">Previous by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #074B80;" href="/2017/01/08/knn/">Bài 6: K-nearest neighbors</a></li>
+              </ul>
+            </nav>
+           
+           
+            <nav>
+              <div class="header">Next by date</div>
+              <ul>
+                <li><a style="text-align: left; font-family: 'Roboto Condensed', sans-serif; color: #204081;" href="/2017/01/16/gradientdescent2/">Bài 8: Gradient Descent (phần 2/2)</a></li>
+              </ul>
+            </nav>
+            -->
+	        <!-- <img style = "transform: scaleX(1); width:250%; margin-left:-100px;" src = "/images/dao.jpg"> -->
+	        <!-- <a href ="https://www.facebook.com/masspvn/?fref=nf&pnref=story">MaSSP</a> -->
+	        </div>
+      	</div>
+    </div>
+<script data-cfasync="false" src="../../../../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script></body>
+
+</html>
